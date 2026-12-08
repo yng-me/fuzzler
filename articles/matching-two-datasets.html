@@ -131,17 +131,57 @@ ignoring case:</p>
 <span><span class="co">#&gt;                      email</span></span>
 <span><span class="co">#&gt; 1 amira.haddad@example.org</span></span>
 <span><span class="co">#&gt; 2                     &lt;NA&gt;</span></span></code></pre></div>
+<p>Data already in R imports the same way, without writing a file first.
+Its columns keep their types:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/fz_import_data_frame.html">fz_import_data_frame</a></span><span class="op">(</span><span class="va">p</span>, <span class="va">my_data_frame</span>, name <span class="op">=</span> <span class="st">"survey"</span><span class="op">)</span></span></code></pre></div>
+<p>Parquet files import with <code><a href="../reference/fz_import_parquet.html">fz_import_parquet()</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="map-the-fields">2. Map the Fields<a class="anchor" aria-label="anchor" href="#map-the-fields"></a>
 </h2>
 <p>A Field is a named variable used for matching, with a Field type.
 Each Dataset supplies its source: one column, or several joined with a
-space. Here the clinic splits names into two columns while the registry
-keeps one.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+space.</p>
+<p>A column profile summarises each column’s values, which helps decide
+what to match on: how many are blank, how many differ, and what kind of
+value the column holds.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/fz_profile.html">fz_profile</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"clinic"</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"blank_count"</span>, <span class="st">"approx_distinct"</span>, <span class="st">"value_kind"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;            name blank_count approx_distinct value_kind</span></span>
+<span><span class="co">#&gt; 1    patient_id           0              12       text</span></span>
+<span><span class="co">#&gt; 2    first_name           0              11       text</span></span>
+<span><span class="co">#&gt; 3     last_name           0              12       text</span></span>
+<span><span class="co">#&gt; 4 date_of_birth           0              11       text</span></span>
+<span><span class="co">#&gt; 5      postcode           0              11       text</span></span>
+<span><span class="co">#&gt; 6         email           4               5      email</span></span></code></pre></div>
+<p><code><a href="../reference/fz_suggest_fields.html">fz_suggest_fields()</a></code> drafts Fields from column names and
+profiles. It pairs columns that mean the same thing
+(<code>date_of_birth</code> and <code>birth_date</code>, both dates of
+birth) or have nearly the same name, and types them. Nothing is
+saved:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/fz_choose_datasets.html">fz_choose_datasets</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"clinic"</span>, <span class="st">"registry"</span><span class="op">)</span></span>
-<span></span>
+<span><span class="fu"><a href="../reference/fz_suggest_fields.html">fz_suggest_fields</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"clinic"</span>, <span class="st">"registry"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [[1]]</span></span>
+<span><span class="co">#&gt; &lt;fuzzle field&gt; date_of_birth (date)</span></span>
+<span><span class="co">#&gt;   A: date_of_birth </span></span>
+<span><span class="co">#&gt;   B: birth_date </span></span>
+<span><span class="co">#&gt;   cleaning: placeholders, trim, readDate </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; [[2]]</span></span>
+<span><span class="co">#&gt; &lt;fuzzle field&gt; postcode (postcode)</span></span>
+<span><span class="co">#&gt;   A: postcode </span></span>
+<span><span class="co">#&gt;   B: post_code </span></span>
+<span><span class="co">#&gt;   cleaning: placeholders, uppercase, lettersAndDigits</span></span></code></pre></div>
+<p>The suggestions are a start: they missed that <code>first_name</code>
+and <code>last_name</code> together are the registry’s
+<code>full_name</code>, and that <code>patient_id</code> is the
+registry’s <code>clinic_id</code>. Here the clinic splits names into two
+columns while the registry keeps one, so the Mapping is written out in
+full:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span></span>
 <span><span class="fu"><a href="../reference/fz_choose_datasets.html">fz_save_mapping</a></span><span class="op">(</span><span class="va">p</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/fz_field.html">fz_field</a></span><span class="op">(</span><span class="st">"clinic_id"</span>, <span class="st">"id"</span>, a <span class="op">=</span> <span class="st">"patient_id"</span>, b <span class="op">=</span> <span class="st">"clinic_id"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="../reference/fz_field.html">fz_field</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"person_name"</span>, a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"first_name"</span>, <span class="st">"last_name"</span><span class="op">)</span>, b <span class="op">=</span> <span class="st">"full_name"</span><span class="op">)</span>,</span>
@@ -154,7 +194,7 @@ keeps one.</p>
 </h2>
 <p>Each Field type comes with default Cleaning steps that turn its
 values into comparable ones. The imported data is never changed.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/fz_default_cleaning.html">fz_default_cleaning</a></span><span class="op">(</span><span class="st">"person_name"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [[1]]</span></span>
 <span><span class="co">#&gt; &lt;fuzzle step&gt; placeholders: {"values":["N/A","NA","NULL","NONE","UNKNOWN","-","?",".","0000-00-00"]}</span></span>
@@ -186,7 +226,7 @@ values into comparable ones. The imported data is never changed.</p>
 Field on one side. Person names lose titles and punctuation,
 <code>Family, Given</code> is put in order, and the name is split into
 parts:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/fz_preview_cleaning.html">fz_preview_cleaning</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"name"</span>, side <span class="op">=</span> <span class="st">"b"</span><span class="op">)</span><span class="op">$</span><span class="va">rows</span></span>
 <span><span class="co">#&gt;    record_id             raw         cleaned   given middle   family</span></span>
 <span><span class="co">#&gt; 1          1   Haddad, Amira    amira haddad   amira   &lt;NA&gt;   haddad</span></span>
@@ -201,7 +241,7 @@ parts:</p>
 <span><span class="co">#&gt; 10        10   Fatima Okafor   fatima okafor  fatima   &lt;NA&gt;   okafor</span></span></code></pre></div>
 <p>Dates written several ways all become <code>YYYY-MM-DD</code>, and
 values meaning “unknown” become blank:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/fz_preview_cleaning.html">fz_preview_cleaning</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"dob"</span>, side <span class="op">=</span> <span class="st">"a"</span><span class="op">)</span><span class="op">$</span><span class="va">rows</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"raw"</span>, <span class="st">"cleaned"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;           raw    cleaned</span></span>
 <span><span class="co">#&gt; 1  03/04/1987 1987-04-03</span></span>
@@ -218,7 +258,7 @@ values meaning “unknown” become blank:</p>
 <span><span class="co">#&gt; 12 14/03/1962 1962-03-14</span></span></code></pre></div>
 <p>Any step can be changed or added. For example, to read dates written
 month first, give the Field its own steps:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/fz_field.html">fz_field</a></span><span class="op">(</span><span class="st">"dob"</span>, <span class="st">"date"</span>, a <span class="op">=</span> <span class="st">"date_of_birth"</span>, b <span class="op">=</span> <span class="st">"birth_date"</span>, cleaning <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/fz_step.html">fz_step_placeholders</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="../reference/fz_step.html">fz_step_trim</a></span><span class="op">(</span><span class="op">)</span>,</span>
@@ -226,7 +266,7 @@ month first, give the Field its own steps:</p>
 <span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>When the Mapping is right, apply Cleaning. It cleans every Field of
 both Datasets and stores the result, ready for matching:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/fz_apply_cleaning.html">fz_apply_cleaning</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/fz_apply_cleaning.html">fz_cleaning_status</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "up_to_date"</span></span>
@@ -247,7 +287,7 @@ both Datasets and stores the result, ready for matching:</p>
 must all be equal, and filled, for two Records to match. A pair matches
 when any rule holds. <code><a href="../reference/fz_exact_rule.html">fz_term()</a></code> picks a part, such as the
 family name of a person name or the year of a date.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/fz_exact_rule.html">fz_save_exact_rules</a></span><span class="op">(</span><span class="va">p</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/fz_exact_rule.html">fz_exact_rule</a></span><span class="op">(</span><span class="st">"same clinic id"</span>, <span class="st">"clinic_id"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="../reference/fz_exact_rule.html">fz_exact_rule</a></span><span class="op">(</span><span class="st">"name and date of birth"</span>, <span class="st">"name"</span>, <span class="st">"dob"</span><span class="op">)</span>,</span>
@@ -270,85 +310,268 @@ family name of a person name or the year of a date.</p>
 <p>A value shared by many Records, such as a shared office email, would
 pair everyone who has it. Values held by more Records than the
 Common-value limit are skipped:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/fz_match_settings.html">fz_save_match_settings</a></span><span class="op">(</span><span class="va">p</span>, common_value_limit <span class="op">=</span> <span class="fl">100</span>, large_group_size <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="run-matching">5. Run matching<a class="anchor" aria-label="anchor" href="#run-matching"></a>
+<h2 id="fuzzy-matching">5. Fuzzy matching<a class="anchor" aria-label="anchor" href="#fuzzy-matching"></a>
 </h2>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<p>Exact rules find only Records whose values agree exactly once
+cleaned. Fuzzy matching also finds near misses, such as a misspelt name.
+It works in three steps:</p>
+<ol style="list-style-type: decimal">
+<li>
+<strong>Blocking</strong> finds Candidate pairs: Records sharing the
+value of a Blocking rule’s keys, here the sound of the family name, the
+year of birth, or the postcode. Only Candidate pairs are compared, so
+matching stays fast on large Datasets.</li>
+<li>
+<strong>Comparing</strong> gives each Field of a Candidate pair a
+Comparison level (exact, close, partial, disagree or missing) and a
+Score from 0 to 100, weighing each Field by how much its agreement
+counts. A Field given no comparison is compared with its type’s
+defaults.</li>
+<li>
+<strong>Bands</strong> sort the pairs: those scoring at least the
+upper threshold are a Match, those below the lower threshold a
+Non-match, and those between go to Review. A Hard rule makes a pair a
+Non-match whatever its Score, here when the two years of birth are more
+than one year apart.</li>
+</ol>
+<p>With fuzzy matching to find near misses, the broad Exact rule on date
+of birth and postcode alone can go: a pair it would match is scored
+instead.</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/fz_exact_rule.html">fz_save_exact_rules</a></span><span class="op">(</span><span class="va">p</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/fz_exact_rule.html">fz_exact_rule</a></span><span class="op">(</span><span class="st">"same clinic id"</span>, <span class="st">"clinic_id"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/fz_exact_rule.html">fz_exact_rule</a></span><span class="op">(</span><span class="st">"name and date of birth"</span>, <span class="st">"name"</span>, <span class="st">"dob"</span><span class="op">)</span></span>
+<span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/fz_save_fuzzy_settings.html">fz_save_fuzzy_settings</a></span><span class="op">(</span><span class="va">p</span>,</span>
+<span>  blocking_rules <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/fz_blocking_rule.html">fz_blocking_rule</a></span><span class="op">(</span><span class="st">"family name sound"</span>, <span class="fu"><a href="../reference/fz_blocking_rule.html">fz_key</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"family"</span>, <span class="st">"soundex"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="../reference/fz_blocking_rule.html">fz_blocking_rule</a></span><span class="op">(</span><span class="st">"birth year"</span>, <span class="fu"><a href="../reference/fz_blocking_rule.html">fz_key</a></span><span class="op">(</span><span class="st">"dob"</span>, transform <span class="op">=</span> <span class="st">"year"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="../reference/fz_blocking_rule.html">fz_blocking_rule</a></span><span class="op">(</span><span class="st">"postcode"</span>, <span class="st">"postcode"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  hard_rules <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="../reference/fz_hard_rule.html">fz_hard_rule</a></span><span class="op">(</span><span class="st">"dob"</span>, <span class="st">"year"</span>, amount <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  upper_threshold <span class="op">=</span> <span class="fl">95</span>, lower_threshold <span class="op">=</span> <span class="fl">60</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><code><a href="../reference/fz_try_pair.html">fz_try_pair()</a></code> scores any two Records, before running, to
+see what the settings make of them. The misspelt <em>Amira Hadad</em>
+(clinic Record 10) against the registry’s <em>Haddad, Amira</em> (Record
+1):</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">trial</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fz_try_pair.html">fz_try_pair</a></span><span class="op">(</span><span class="va">p</span>, <span class="fl">10</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">trial</span><span class="op">$</span><span class="va">fields</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"field"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"level"</span>, <span class="st">"points"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;       field           a            b level points</span></span>
+<span><span class="co">#&gt; 1 clinic_id       P0010        P0001 close     24</span></span>
+<span><span class="co">#&gt; 2      name amira hadad amira haddad close     16</span></span>
+<span><span class="co">#&gt; 3       dob  1987-04-03   1987-04-03 exact     30</span></span>
+<span><span class="co">#&gt; 4  postcode      LS14AP       LS14AP exact     20</span></span>
+<span><span class="va">trial</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"score"</span>, <span class="st">"band"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; $score</span></span>
+<span><span class="co">#&gt; [1] 90</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $band</span></span>
+<span><span class="co">#&gt; [1] "review"</span></span></code></pre></div>
+<p>Settings can be tried without saving them, for example a lower
+threshold:</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">draft</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fz_save_fuzzy_settings.html">fz_fuzzy_settings</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
+<span><span class="va">draft</span><span class="op">$</span><span class="va">upperThreshold</span> <span class="op">&lt;-</span> <span class="fl">85</span></span>
+<span><span class="fu"><a href="../reference/fz_try_pair.html">fz_try_pair</a></span><span class="op">(</span><span class="va">p</span>, <span class="fl">10</span>, <span class="fl">1</span>, <span class="va">draft</span><span class="op">)</span><span class="op">$</span><span class="va">band</span></span>
+<span><span class="co">#&gt; [1] "match"</span></span></code></pre></div>
+<p>Fuzzy matching can also score probabilistically, learning from the
+data how much each Field’s agreement says
+(<code>scoring = "probabilistic"</code>; see
+<code><a href="../reference/fz_train_model.html">fz_train_model()</a></code>).</p>
+</div>
+<div class="section level2">
+<h2 id="run-matching">6. Run matching<a class="anchor" aria-label="anchor" href="#run-matching"></a>
+</h2>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/fz_run_matching.html">fz_run_matching</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/fz_run_matching.html">fz_matching_status</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "up_to_date"</span></span></code></pre></div>
 <p>The summary gives the key figures of the run:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fz_run_matching.html">fz_matching_summary</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
 <span><span class="va">summary</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"matchedRecords"</span>, <span class="st">"unmatchedRecords"</span>, <span class="st">"groups"</span>, <span class="st">"largestGroup"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; $matchedRecords</span></span>
-<span><span class="co">#&gt; [1] 19</span></span>
+<span><span class="co">#&gt; [1] 16</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $unmatchedRecords</span></span>
-<span><span class="co">#&gt; [1] 3</span></span>
+<span><span class="co">#&gt; [1] 6</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $groups</span></span>
-<span><span class="co">#&gt; [1] 12</span></span>
+<span><span class="co">#&gt; [1] 14</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $largestGroup</span></span>
-<span><span class="co">#&gt; [1] 3</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">summary</span><span class="op">$</span><span class="va">pairsPerRule</span>, <span class="va">as.data.frame</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;                         rule pairs</span></span>
-<span><span class="co">#&gt; 1             same clinic id     4</span></span>
-<span><span class="co">#&gt; 2     name and date of birth     8</span></span>
-<span><span class="co">#&gt; 3 date of birth and postcode    10</span></span></code></pre></div>
-<p><code><a href="../reference/fz_matched_pairs.html">fz_matched_pairs()</a></code> lists the pairs that matched, by
-Record ID in each Dataset, with every rule that held. Joining them back
-to the Records shows who was matched:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">pairs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fz_matched_pairs.html">fz_matched_pairs</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
-<span><span class="va">pairs</span><span class="op">$</span><span class="va">rules</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">pairs</span><span class="op">$</span><span class="va">rules</span>, <span class="va">paste</span>, <span class="st">""</span>, collapse <span class="op">=</span> <span class="st">", "</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fz_datasets.html">fz_records</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"clinic"</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"record_id"</span>, <span class="st">"first_name"</span>, <span class="st">"last_name"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fz_datasets.html">fz_records</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"registry"</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"record_id"</span>, <span class="st">"full_name"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="va">matched</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="va">pairs</span>, <span class="va">a</span>, by.x <span class="op">=</span> <span class="st">"a"</span>, by.y <span class="op">=</span> <span class="st">"record_id"</span><span class="op">)</span>, <span class="va">b</span>, by.x <span class="op">=</span> <span class="st">"b"</span>, by.y <span class="op">=</span> <span class="st">"record_id"</span><span class="op">)</span></span>
-<span><span class="va">matched</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">matched</span><span class="op">$</span><span class="va">a</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"first_name"</span>, <span class="st">"last_name"</span>, <span class="st">"full_name"</span>, <span class="st">"rules"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;    first_name last_name       full_name</span></span>
-<span><span class="co">#&gt; 1       Amira    Haddad   Haddad, Amira</span></span>
-<span><span class="co">#&gt; 3      Tomasz  Kowalski Tomasz Kowalski</span></span>
-<span><span class="co">#&gt; 4       Grace   O'Neill   Grace O’Neill</span></span>
-<span><span class="co">#&gt; 5       Kwame    Mensah    Kwame Mensah</span></span>
-<span><span class="co">#&gt; 6          Li       Wei          Wei Li</span></span>
-<span><span class="co">#&gt; 7     Siobhan    Murphy  Siobhan Murphy</span></span>
-<span><span class="co">#&gt; 8        Ravi     Patel     Ravi  Patel</span></span>
-<span><span class="co">#&gt; 9       Jonas      Berg   Mr Jonas Berg</span></span>
-<span><span class="co">#&gt; 2       Amira     Hadad   Haddad, Amira</span></span>
-<span><span class="co">#&gt; 10     Fatima    Okafor   Fatima Okafor</span></span>
-<span><span class="co">#&gt;                                                                 rules</span></span>
-<span><span class="co">#&gt; 1  same clinic id, name and date of birth, date of birth and postcode</span></span>
-<span><span class="co">#&gt; 3                  name and date of birth, date of birth and postcode</span></span>
-<span><span class="co">#&gt; 4  same clinic id, name and date of birth, date of birth and postcode</span></span>
-<span><span class="co">#&gt; 5                  name and date of birth, date of birth and postcode</span></span>
-<span><span class="co">#&gt; 6                                          date of birth and postcode</span></span>
-<span><span class="co">#&gt; 7  same clinic id, name and date of birth, date of birth and postcode</span></span>
-<span><span class="co">#&gt; 8                  name and date of birth, date of birth and postcode</span></span>
-<span><span class="co">#&gt; 9                  name and date of birth, date of birth and postcode</span></span>
-<span><span class="co">#&gt; 2                                          date of birth and postcode</span></span>
-<span><span class="co">#&gt; 10 same clinic id, name and date of birth, date of birth and postcode</span></span></code></pre></div>
-<p>Two clinic Records, <em>Amira Haddad</em> and <em>Amira Hadad</em>,
-both matched the registry’s <em>Haddad, Amira</em>: the first through
-every rule, the second, misspelt, through her date of birth and postcode
-alone. All three are one Match group. <em>Li Wei</em> and <em>Wei
-Li</em> matched through date of birth and postcode, though their names
-are in a different order. Three Records stay unmatched: <em>Hannah
-Schmidt</em>, who is in the registry only, and two clinic patients the
-registry does not hold.</p>
+<span><span class="co">#&gt; [1] 2</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">summary</span><span class="op">$</span><span class="va">bands</span><span class="op">)</span></span>
+<span><span class="co">#&gt;  matched   review nonMatch </span></span>
+<span><span class="co">#&gt;        8        2        0</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="come-back-later">6. Come back later<a class="anchor" aria-label="anchor" href="#come-back-later"></a>
+<h2 id="review">7. Review<a class="anchor" aria-label="anchor" href="#review"></a>
+</h2>
+<p>Pairs in Review wait for a person to decide.
+<code><a href="../reference/fz_set_verdicts.html">fz_review_pairs()</a></code> lists those still without a Verdict:</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/fz_set_verdicts.html">fz_review_pairs</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    a b    score rules</span></span>
+<span><span class="co">#&gt; 1  5 5 94.28571      </span></span>
+<span><span class="co">#&gt; 2 10 1 90.00000</span></span></code></pre></div>
+<p><code><a href="../reference/fz_pair_details.html">fz_pair_details()</a></code> shows both Records as imported and how
+each Field scored. Clinic Record 5 against registry Record 5 is <em>Li
+Wei</em> and <em>Wei Li</em>, the same name in the other order:</p>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">details</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fz_pair_details.html">fz_pair_details</a></span><span class="op">(</span><span class="va">p</span>, <span class="fl">5</span>, <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">details</span><span class="op">$</span><span class="va">fields</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"field"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"level"</span>, <span class="st">"points"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;       field          a          b   level   points</span></span>
+<span><span class="co">#&gt; 1 clinic_id      P0005       &lt;NA&gt; missing  0.00000</span></span>
+<span><span class="co">#&gt; 2      name     li wei     wei li   close 22.85714</span></span>
+<span><span class="co">#&gt; 3       dob 2001-06-05 2001-06-05   exact 42.85714</span></span>
+<span><span class="co">#&gt; 4  postcode     EH11YZ     EH11YZ   exact 28.57143</span></span>
+<span><span class="va">details</span><span class="op">$</span><span class="va">score</span></span>
+<span><span class="co">#&gt; [1] 94.28571</span></span></code></pre></div>
+<p>Verdicts decide pairs. Both are the same person, so both are judged
+Matched; <code><a href="../reference/fz_set_verdicts.html">fz_update_groups()</a></code> then rebuilds the Match groups
+without scoring again. Every Verdict is logged in the Decisions, and
+<code><a href="../reference/fz_set_verdicts.html">fz_undo()</a></code> takes the last one back.</p>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/fz_set_verdicts.html">fz_set_verdicts</a></span><span class="op">(</span><span class="va">p</span>, a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">10</span><span class="op">)</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">1</span><span class="op">)</span>, verdict <span class="op">=</span> <span class="st">"matched"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 2</span></span>
+<span><span class="fu"><a href="../reference/fz_set_verdicts.html">fz_update_groups</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/fz_set_verdicts.html">fz_review_status</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
+<span><span class="co">#&gt; $to_review</span></span>
+<span><span class="co">#&gt; [1] 0</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $uncertain</span></span>
+<span><span class="co">#&gt; [1] 0</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $matched</span></span>
+<span><span class="co">#&gt; [1] 2</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $unmatched</span></span>
+<span><span class="co">#&gt; [1] 0</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $pending</span></span>
+<span><span class="co">#&gt; [1] 0</span></span></code></pre></div>
+<p>Thresholds can also move after a run, without scoring again.
+<code><a href="../reference/fz_band_counts.html">fz_band_counts()</a></code> shows how many pairs each Band would hold,
+and <code><a href="../reference/fz_band_counts.html">fz_apply_thresholds()</a></code> applies them:</p>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="../reference/fz_band_counts.html">fz_band_counts</a></span><span class="op">(</span><span class="va">p</span>, upper <span class="op">=</span> <span class="fl">90</span>, lower <span class="op">=</span> <span class="fl">60</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;  matched   review nonMatch </span></span>
+<span><span class="co">#&gt;       10        0        0</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="results">8. Results<a class="anchor" aria-label="anchor" href="#results"></a>
+</h2>
+<p><code><a href="../reference/fz_results.html">fz_results()</a></code> gives the results as the app exports them.
+The Long table has one row per Record, with its Match group and status,
+and the Fields as imported:</p>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">long</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fz_results.html">fz_results</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"long"</span><span class="op">)</span></span>
+<span><span class="va">long</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group_id"</span>, <span class="st">"dataset"</span>, <span class="st">"record_id"</span>, <span class="st">"match_status"</span>, <span class="st">"name"</span>, <span class="st">"dob"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;    group_id  dataset record_id match_status            name         dob</span></span>
+<span><span class="co">#&gt; 1         1   clinic         1      matched    Amira Haddad  03/04/1987</span></span>
+<span><span class="co">#&gt; 2         1   clinic        10      matched     Amira Hadad  03/04/1987</span></span>
+<span><span class="co">#&gt; 3         1 registry         1      matched   Haddad, Amira  1987-04-03</span></span>
+<span><span class="co">#&gt; 4         2   clinic         2      matched Tomasz Kowalski  1975-11-30</span></span>
+<span><span class="co">#&gt; 5         2 registry         2      matched Tomasz Kowalski 30 Nov 1975</span></span>
+<span><span class="co">#&gt; 6         3   clinic         3      matched   Grace O'Neill  12/09/1990</span></span>
+<span><span class="co">#&gt; 7         3 registry         3      matched   Grace O’Neill  1990-09-12</span></span>
+<span><span class="co">#&gt; 8         4   clinic         4      matched    Kwame Mensah  21/01/1968</span></span>
+<span><span class="co">#&gt; 9         4 registry         4      matched    Kwame Mensah  1968-01-21</span></span>
+<span><span class="co">#&gt; 10        5   clinic         5      matched          Li Wei  05/06/2001</span></span>
+<span><span class="co">#&gt; 11        5 registry         5      matched          Wei Li  2001-06-05</span></span>
+<span><span class="co">#&gt; 12        6   clinic         6      matched  Siobhan Murphy  30/12/1955</span></span>
+<span><span class="co">#&gt; 13        6 registry         6      matched  Siobhan Murphy  1955-12-30</span></span>
+<span><span class="co">#&gt; 14        7   clinic         7      matched      Ravi Patel  17/08/1983</span></span>
+<span><span class="co">#&gt; 15        7 registry         7      matched     Ravi  Patel  1983-08-17</span></span>
+<span><span class="co">#&gt; 16        8   clinic         8    unmatched     Elena Rossi     unknown</span></span>
+<span><span class="co">#&gt; 17        9   clinic         9      matched      Jonas Berg  09/02/1979</span></span>
+<span><span class="co">#&gt; 18        9 registry         8      matched   Mr Jonas Berg  1979-02-09</span></span>
+<span><span class="co">#&gt; 19       10   clinic        11      matched   Fatima Okafor  25/07/1994</span></span>
+<span><span class="co">#&gt; 20       10 registry        10      matched   Fatima Okafor  1994-07-25</span></span>
+<span><span class="co">#&gt; 21       11   clinic        12    unmatched    Daniel Novak  14/03/1962</span></span>
+<span><span class="co">#&gt; 22       12 registry         9    unmatched  Hannah Schmidt  1999-10-01</span></span></code></pre></div>
+<p>Two clinic Records, <em>Amira Haddad</em> and <em>Amira Hadad</em>,
+are one Match group with the registry’s <em>Haddad, Amira</em>. <em>Li
+Wei</em> and <em>Wei Li</em> are one group, though their names are in a
+different order. Three Records stay unmatched: <em>Hannah Schmidt</em>,
+who is in the registry only, and two clinic patients the registry does
+not hold.</p>
+<p>Other tables are <code>"summary"</code>, <code>"wide"</code> (one row
+per Match group), <code>"pairs"</code> and <code>"decisions"</code>.
+<code><a href="../reference/fz_results.html">fz_export()</a></code> writes them as CSV, TSV or Parquet files, each
+with a manifest of the settings that made it:</p>
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">folder</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"clinic-results"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">folder</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/fz_results.html">fz_export</a></span><span class="op">(</span><span class="va">p</span>, <span class="va">folder</span>, tables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"summary"</span>, <span class="st">"long"</span>, <span class="st">"pairs"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">folder</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "long.csv"              "long.manifest.json"    "pairs.csv"            </span></span>
+<span><span class="co">#&gt; [4] "pairs.manifest.json"   "summary.csv"           "summary.manifest.json"</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="reuse-the-setup-with-a-template">9. Reuse the setup with a Template<a class="anchor" aria-label="anchor" href="#reuse-the-setup-with-a-template"></a>
+</h2>
+<p>A Template saves the Mapping, its Cleaning, the rules and the
+settings as a JSON file, without any data, to reuse on next year’s
+files. The Fuzzle app reads the same Templates.</p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">template</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"clinic-linkage.json"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/fz_save_template.html">fz_save_template</a></span><span class="op">(</span><span class="va">p</span>, <span class="va">template</span><span class="op">)</span></span></code></pre></div>
+<p>Loading it into another Project finds each column by name, ignoring
+case, and lists any it could not find:</p>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">q</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fz_create_project.html">fz_create_project</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"clinic-panel.fuzzle"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/fz_import_csv.html">fz_import_csv</a></span><span class="op">(</span><span class="va">q</span>, <span class="va">clinic</span>, name <span class="op">=</span> <span class="st">"clinic"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/fz_import_csv.html">fz_import_csv</a></span><span class="op">(</span><span class="va">q</span>, <span class="va">registry</span>, name <span class="op">=</span> <span class="st">"registry"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/fz_choose_datasets.html">fz_choose_datasets</a></span><span class="op">(</span><span class="va">q</span>, <span class="st">"clinic"</span>, <span class="st">"registry"</span><span class="op">)</span></span>
+<span><span class="va">loaded</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fz_save_template.html">fz_load_template</a></span><span class="op">(</span><span class="va">q</span>, <span class="va">template</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">loaded</span><span class="op">$</span><span class="va">missing</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="follow-people-over-time-panels">10. Follow people over time: Panels<a class="anchor" aria-label="anchor" href="#follow-people-over-time-panels"></a>
+</h2>
+<p>A Panel follows the same people through Datasets collected at
+different times, its Waves. Each Wave is linked one-to-one with the one
+before, and every person, a Panel member, gets a Panel ID that later
+runs keep, as Waves are added.</p>
+<p>Here the clinic list and the registry become two Waves, a year
+apart:</p>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/fz_wave.html">fz_convert_to_panel</a></span><span class="op">(</span><span class="va">q</span>, <span class="st">"2024-01-01"</span>, <span class="st">"2025-01-01"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/fz_apply_cleaning.html">fz_apply_cleaning</a></span><span class="op">(</span><span class="va">q</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/fz_run_matching.html">fz_run_matching</a></span><span class="op">(</span><span class="va">q</span><span class="op">)</span></span>
+<span><span class="va">ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fz_panel_ids.html">fz_panel_ids</a></span><span class="op">(</span><span class="va">q</span><span class="op">)</span></span>
+<span><span class="va">ids</span><span class="op">[</span><span class="va">ids</span><span class="op">$</span><span class="va">panel_id</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1"</span>, <span class="st">"10"</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="co">#&gt;    dataset record_id panel_id</span></span>
+<span><span class="co">#&gt; 1        1         1        1</span></span>
+<span><span class="co">#&gt; 10       1        10       10</span></span>
+<span><span class="co">#&gt; 13       2         1        1</span></span></code></pre></div>
+<p><em>Amira Haddad</em> has Panel ID 1 in both Waves. Links between
+Waves are one-to-one, so her misspelt duplicate, clinic Record 10, is a
+Panel member of her own, seen in the first Wave only.</p>
+<p>More Waves are added with <code><a href="../reference/fz_wave.html">fz_choose_waves()</a></code> and
+<code><a href="../reference/fz_wave.html">fz_wave()</a></code>, which can also bring in Panel IDs from an
+earlier system, and follow Households through a Wave’s Household column
+(see <code><a href="../reference/fz_wave_households.html">fz_household_ids()</a></code>).</p>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/fz_create_project.html">fz_close_project</a></span><span class="op">(</span><span class="va">q</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="come-back-later">11. Come back later<a class="anchor" aria-label="anchor" href="#come-back-later"></a>
 </h2>
 <p>The Project is an ordinary file. Close it when done, and open it
 again, in R with <code><a href="../reference/fz_create_project.html">fz_open_project()</a></code> or in the Fuzzle app, to
 carry on where you left off:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="va">path</span></span>
 <span><span class="fu"><a href="../reference/fz_create_project.html">fz_close_project</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
 <span></span>

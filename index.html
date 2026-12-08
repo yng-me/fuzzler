@@ -65,6 +65,26 @@
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"yng-me/fuzzler"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
+<h2 id="what-it-does">What it does<a class="anchor" aria-label="anchor" href="#what-it-does"></a>
+</h2>
+<ul>
+<li>
+<strong>Import</strong> CSV, TSV and Parquet files, or data frames, as Datasets.</li>
+<li>
+<strong>Map and clean</strong> Fields: names, dates, postcodes, phones, emails, addresses, coordinates and more, each with Cleaning steps for its type. Column profiles and suggested Fields help get started.</li>
+<li>
+<strong>Match</strong> with Exact rules, and with fuzzy matching: Blocking rules find Candidate pairs, and comparisons score them, weighted or probabilistic (Fellegi-Sunter, trained by EM), with hard rules and one-to-one linking.</li>
+<li>
+<strong>Review</strong> pairs between the thresholds with Verdicts and undo, try any pair under draft settings, and move thresholds without scoring again.</li>
+<li>
+<strong>Export</strong> results as Summary, Long, Wide, Pairs and Decisions tables, to CSV, TSV or Parquet with manifests, and evaluate a run against Labels.</li>
+<li>
+<strong>Follow people over time</strong> in Panels: Waves linked one after another, Panel IDs kept across runs, and Households.</li>
+<li>
+<strong>Reuse</strong> a setup on new data with Templates the app reads too.</li>
+</ul>
+</div>
+<div class="section level2">
 <h2 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a>
 </h2>
 <p>Link a clinic’s patient list to a registry that should hold the same people:</p>
@@ -90,41 +110,41 @@
 <span><span class="co"># 3. Clean every Field with its type's default steps</span></span>
 <span><span class="fu"><a href="reference/fz_apply_cleaning.html">fz_apply_cleaning</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># 4. Say which cleaned values must agree for a match</span></span>
-<span><span class="fu"><a href="reference/fz_exact_rule.html">fz_save_exact_rules</a></span><span class="op">(</span><span class="va">p</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="reference/fz_exact_rule.html">fz_exact_rule</a></span><span class="op">(</span><span class="st">"name and date of birth"</span>, <span class="st">"name"</span>, <span class="st">"dob"</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="reference/fz_exact_rule.html">fz_exact_rule</a></span><span class="op">(</span><span class="st">"date of birth and postcode"</span>, <span class="st">"dob"</span>, <span class="st">"postcode"</span><span class="op">)</span></span>
-<span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># 4. Match exactly on name and date of birth, and score near misses</span></span>
+<span><span class="fu"><a href="reference/fz_exact_rule.html">fz_save_exact_rules</a></span><span class="op">(</span><span class="va">p</span>, <span class="fu"><a href="reference/fz_exact_rule.html">fz_exact_rule</a></span><span class="op">(</span><span class="st">"name and date of birth"</span>, <span class="st">"name"</span>, <span class="st">"dob"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/fz_save_fuzzy_settings.html">fz_save_fuzzy_settings</a></span><span class="op">(</span><span class="va">p</span>,</span>
+<span>  blocking_rules <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="reference/fz_blocking_rule.html">fz_blocking_rule</a></span><span class="op">(</span><span class="st">"birth year"</span>, <span class="fu"><a href="reference/fz_blocking_rule.html">fz_key</a></span><span class="op">(</span><span class="st">"dob"</span>, transform <span class="op">=</span> <span class="st">"year"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="reference/fz_blocking_rule.html">fz_blocking_rule</a></span><span class="op">(</span><span class="st">"postcode"</span>, <span class="st">"postcode"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  upper_threshold <span class="op">=</span> <span class="fl">85</span>, lower_threshold <span class="op">=</span> <span class="fl">60</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 5. Run matching</span></span>
 <span><span class="fu"><a href="reference/fz_run_matching.html">fz_run_matching</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/fz_run_matching.html">fz_matching_summary</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"matchedRecords"</span>, <span class="st">"unmatchedRecords"</span>, <span class="st">"groups"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; $matchedRecords</span></span>
-<span><span class="co">#&gt; [1] 19</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $unmatchedRecords</span></span>
-<span><span class="co">#&gt; [1] 3</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $groups</span></span>
-<span><span class="co">#&gt; [1] 12</span></span>
-<span><span class="va">pairs</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/fz_matched_pairs.html">fz_matched_pairs</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
-<span><span class="va">pairs</span><span class="op">$</span><span class="va">rules</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">pairs</span><span class="op">$</span><span class="va">rules</span>, <span class="va">paste</span>, <span class="st">""</span>, collapse <span class="op">=</span> <span class="st">", "</span><span class="op">)</span></span>
-<span><span class="va">pairs</span></span>
-<span><span class="co">#&gt;     a  b                                              rules</span></span>
-<span><span class="co">#&gt; 1   1  1 name and date of birth, date of birth and postcode</span></span>
-<span><span class="co">#&gt; 2   2  2 name and date of birth, date of birth and postcode</span></span>
-<span><span class="co">#&gt; 3   3  3 name and date of birth, date of birth and postcode</span></span>
-<span><span class="co">#&gt; 4   4  4 name and date of birth, date of birth and postcode</span></span>
-<span><span class="co">#&gt; 5   5  5                         date of birth and postcode</span></span>
-<span><span class="co">#&gt; 6   6  6 name and date of birth, date of birth and postcode</span></span>
-<span><span class="co">#&gt; 7   7  7 name and date of birth, date of birth and postcode</span></span>
-<span><span class="co">#&gt; 8   9  8 name and date of birth, date of birth and postcode</span></span>
-<span><span class="co">#&gt; 9  10  1                         date of birth and postcode</span></span>
-<span><span class="co">#&gt; 10 11 10 name and date of birth, date of birth and postcode</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="reference/fz_run_matching.html">fz_matching_summary</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"matchedRecords"</span>, <span class="st">"unmatchedRecords"</span>, <span class="st">"groups"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   matchedRecords unmatchedRecords           groups </span></span>
+<span><span class="co">#&gt;               19                3               12</span></span>
+<span></span>
+<span><span class="co"># 6. Each Record with its Match group</span></span>
+<span><span class="va">long</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/fz_results.html">fz_results</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"long"</span><span class="op">)</span></span>
+<span><span class="va">long</span><span class="op">[</span><span class="va">long</span><span class="op">$</span><span class="va">group_id</span> <span class="op">&lt;=</span> <span class="fl">5</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group_id"</span>, <span class="st">"dataset"</span>, <span class="st">"match_status"</span>, <span class="st">"name"</span>, <span class="st">"dob"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;    group_id  dataset match_status            name         dob</span></span>
+<span><span class="co">#&gt; 1         1   clinic      matched    Amira Haddad  03/04/1987</span></span>
+<span><span class="co">#&gt; 2         1   clinic      matched     Amira Hadad  03/04/1987</span></span>
+<span><span class="co">#&gt; 3         1 registry      matched   Haddad, Amira  1987-04-03</span></span>
+<span><span class="co">#&gt; 4         2   clinic      matched Tomasz Kowalski  1975-11-30</span></span>
+<span><span class="co">#&gt; 5         2 registry      matched Tomasz Kowalski 30 Nov 1975</span></span>
+<span><span class="co">#&gt; 6         3   clinic      matched   Grace O'Neill  12/09/1990</span></span>
+<span><span class="co">#&gt; 7         3 registry      matched   Grace O’Neill  1990-09-12</span></span>
+<span><span class="co">#&gt; 8         4   clinic      matched    Kwame Mensah  21/01/1968</span></span>
+<span><span class="co">#&gt; 9         4 registry      matched    Kwame Mensah  1968-01-21</span></span>
+<span><span class="co">#&gt; 10        5   clinic      matched          Li Wei  05/06/2001</span></span>
+<span><span class="co">#&gt; 11        5 registry      matched          Wei Li  2001-06-05</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/fz_create_project.html">fz_close_project</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></code></pre></div>
 <p>The Project is an ordinary <code>.fuzzle</code> file: open it again with <code><a href="reference/fz_create_project.html">fz_open_project()</a></code>, or in the Fuzzle app, to carry on where you left off.</p>
-<p>See <code><a href="articles/matching-two-datasets.html">vignette("matching-two-datasets", package = "fuzzler")</a></code> for the full walkthrough, including cleaning previews and custom cleaning steps.</p>
+<p>See <code><a href="articles/matching-two-datasets.html">vignette("matching-two-datasets", package = "fuzzler")</a></code> for the full walkthrough: column profiles and suggested Fields, cleaning previews, fuzzy matching, trying a pair, Review, exports, Templates and Panels.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">
