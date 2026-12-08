@@ -385,3 +385,37 @@ guessed_kind <- function(path) {
   for (prefix in names(prefixes)) if (startsWith(lower, prefix)) return(prefixes[[prefix]])
   switch(tools::file_ext(lower), parquet = "parquet", xlsx = "excel", tsv = , tab = "tsv", "csv")
 }
+
+#' Import a data frame
+#'
+#' Copies a data frame into the Project as a new Dataset, through a temporary
+#' Parquet file, so it is kept as a Parquet import is: columns keep their
+#' types (factors become text), and Records are numbered from 1 in row order.
+#'
+#' @inheritParams fz_import_csv
+#' @param data A data frame.
+#' @param name The new Dataset's name.
+#' @return `p`, invisibly.
+#' @export
+#' @examples
+#' p <- fz_create_project(tempfile())
+#' fz_import_data_frame(p, data.frame(id = 1:2, name = c("Ada", "Alan")), "people")
+#' fz_records(p, "people")
+#' fz_close_project(p)
+fz_import_data_frame <- function(p, data, name, columns = NULL) {
+  check_project(p)
+  if (!is.data.frame(data)) fz_abort("NOT_A_DATA_FRAME", "`data` must be a data frame.")
+  if (!is.character(name) || length(name) != 1 || !nzchar(trimws(name))) {
+    fz_abort("INVALID_NAME", "`name` must be one non-empty string.")
+  }
+  data[] <- lapply(data, function(x) if (is.factor(x)) as.character(x) else x)
+  folder <- tempfile("fuzzler")
+  dir.create(folder)
+  on.exit(unlink(folder, recursive = TRUE), add = TRUE)
+  path <- file.path(folder, "data.parquet")
+  view <- "fuzzler_import_data"
+  duckdb::duckdb_register(p$con, view, data)
+  on.exit(duckdb::duckdb_unregister(p$con, view), add = TRUE)
+  DBI::dbExecute(p$con, sprintf("COPY (SELECT * FROM %s) TO %s (FORMAT parquet)", view, sql_string(path)))
+  fz_import_parquet(p, path, name, columns)
+}
