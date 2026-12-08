@@ -19,6 +19,12 @@ A list: \code{labels} (counts \code{imported}, \code{verdicts} and \code{conflic
 at each Match threshold from 0 to 100), and up to 50 sample
 \code{false_positive_pairs} (highest Score first) and \code{false_negative_pairs}
 (lowest first).
+
+In a Panel, a Label between Waves the run never compared directly is
+judged by whether both Records share a Panel ID, and is left out of the
+curve; the samples name each pair's Datasets; and \code{wave_pairs} gives
+the figures per pair of Waves, nearest first, then those judged by
+Panel ID (with no Datasets).
 }
 \description{
 Measures the last fuzzy run's Bands, as if its thresholds were \code{upper}

@@ -1,25 +1,6 @@
 # The Labels and Evaluations the engine made on the fuzzy fixtures, with a
 # Source ID on Dataset a and some Verdicts (`evaluation_*.json`), made again in R.
 
-# An engine Evaluation's figures in fz_evaluate()'s shape; samples without values.
-engine_evaluation <- function(e) {
-  na <- function(x) if (is.null(x)) NA_real_ else x
-  samples <- function(s) data.frame(
-    a = vapply(s, `[[`, 0, "a"), b = vapply(s, `[[`, 0, "b"),
-    score = vapply(s, function(x) na(x$score), 0), band = vapply(s, `[[`, "", "band"),
-    missed_by_blocking = vapply(s, `[[`, TRUE, "missedByBlocking"), kept = vapply(s, `[[`, TRUE, "kept"))
-  list(labels = e$labels[c("imported", "verdicts", "conflicts")],
-    true_positives = e$truePositives, false_positives = e$falsePositives,
-    false_negatives = e$falseNegatives, true_negatives = e$trueNegatives,
-    in_review = e$inReview, missed_by_blocking = e$missedByBlocking,
-    precision = na(e$precision), recall = na(e$recall), f1 = na(e$f1),
-    curve = data.frame(threshold = vapply(e$curve, `[[`, 0, "threshold"),
-      precision = vapply(e$curve, function(x) na(x$precision), 0),
-      recall = vapply(e$curve, function(x) na(x$recall), 0)),
-    false_positive_pairs = samples(e$falsePositiveSamples),
-    false_negative_pairs = samples(e$falseNegativeSamples))
-}
-
 for (link in c(FALSE, TRUE)) {
   name <- if (link) "evaluation_link" else "evaluation_dedupe"
   test_that(paste("Labels and Evaluation match the Fuzzle engine:", name), {

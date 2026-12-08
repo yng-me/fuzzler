@@ -49,3 +49,38 @@ expect_golden <- function(p, sql, file) {
   expect_equal(as_text(p, sql), expected, label = file)
 }
 
+
+# An engine Evaluation's figures in fz_evaluate()'s shape; samples without values.
+engine_evaluation <- function(e, panel = FALSE) {
+  na <- function(x) if (is.null(x)) NA_real_ else x
+  samples <- function(s) data.frame(
+    dataset_a = vapply(s, `[[`, 0, "datasetA"), dataset_b = vapply(s, `[[`, 0, "datasetB"),
+    a = vapply(s, `[[`, 0, "a"), b = vapply(s, `[[`, 0, "b"),
+    score = vapply(s, function(x) na(x$score), 0), band = vapply(s, `[[`, "", "band"),
+    missed_by_blocking = vapply(s, `[[`, TRUE, "missedByBlocking"),
+    kept = vapply(s, `[[`, TRUE, "kept"))[if (panel) TRUE else -(1:2)]
+  out <- list(labels = e$labels[c("imported", "verdicts", "conflicts")],
+    true_positives = e$truePositives, false_positives = e$falsePositives,
+    false_negatives = e$falseNegatives, true_negatives = e$trueNegatives,
+    in_review = e$inReview, missed_by_blocking = e$missedByBlocking,
+    precision = na(e$precision), recall = na(e$recall), f1 = na(e$f1),
+    curve = data.frame(threshold = vapply(e$curve, `[[`, 0, "threshold"),
+      precision = vapply(e$curve, function(x) na(x$precision), 0),
+      recall = vapply(e$curve, function(x) na(x$recall), 0)),
+    false_positive_pairs = samples(e$falsePositiveSamples),
+    false_negative_pairs = samples(e$falseNegativeSamples),
+    wave_pairs = if (panel) data.frame(
+      dataset_a = vapply(e$wavePairs, function(w) na(w$datasetA), 0),
+      dataset_b = vapply(e$wavePairs, function(w) na(w$datasetB), 0),
+      across_gap = vapply(e$wavePairs, `[[`, TRUE, "acrossGap"),
+      labels = vapply(e$wavePairs, `[[`, 0, "labels"),
+      true_positives = vapply(e$wavePairs, `[[`, 0, "truePositives"),
+      false_positives = vapply(e$wavePairs, `[[`, 0, "falsePositives"),
+      false_negatives = vapply(e$wavePairs, `[[`, 0, "falseNegatives"),
+      true_negatives = vapply(e$wavePairs, `[[`, 0, "trueNegatives"),
+      precision = vapply(e$wavePairs, function(w) na(w$precision), 0),
+      recall = vapply(e$wavePairs, function(w) na(w$recall), 0),
+      f1 = vapply(e$wavePairs, function(w) na(w$f1), 0)))
+  out[!vapply(out, is.null, TRUE)]
+}
+

@@ -160,3 +160,17 @@ test_that("Panel export matches the Fuzzle engine", {
       manifest(golden(file.path("export_panel", paste0(table, ".manifest.json")))), label = paste(table, "manifest"))
   }
 })
+
+# The engine's Labels and Evaluation on the weighted Panel (`evaluation_panel.json`).
+test_that("Panel Labels and Evaluation match the Fuzzle engine", {
+  expected <- jsonlite::fromJSON(golden("evaluation_panel.json"), simplifyVector = FALSE)
+  p <- panel_project(FALSE)
+  imported <- fz_import_labels(p, golden("labels_panel.csv"))
+  expect_equal(imported, list(labels = expected$imported$labels,
+    records_not_found = expected$imported$recordsNotFound, invalid_rows = expected$imported$invalidRows))
+  fz_set_verdicts(p, 5, 3, "unmatched", 2, 3)
+  fz_set_verdicts(p, 3, 3, "matched", 1, 2)
+  expect_equal(fz_evaluate(p, 80, 50), engine_evaluation(expected$atRun, TRUE), ignore_attr = TRUE)
+  expect_equal(fz_evaluate(p, 60, 30), engine_evaluation(expected$at60_30, TRUE), ignore_attr = TRUE)
+  expect_fuzzle_error(fz_import_labels(p, golden("labels_link.csv")), "LABELS_INVALID")
+})

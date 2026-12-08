@@ -21,6 +21,11 @@ EVALUATION_SAMPLES <- 50
 #' is listed more than once, its last row counts. Labels are used only by
 #' [fz_evaluate()].
 #'
+#' A Panel's file also has columns `wave_a` and `wave_b`, naming each
+#' Record's Wave by its Dataset's name or its reference date
+#' (`"YYYY-MM-DD"`); a pair is kept earlier Wave first, and one naming no
+#' Wave, or one Wave twice, is invalid.
+#'
 #' @inheritParams fz_close_project
 #' @param path A CSV file.
 #' @return A list of counts: `labels` (distinct pairs now labelled),
@@ -37,28 +42,60 @@ fz_import_labels <- function(p, path) {
   if (!all(c("a", "b", "match") %in% columns)) {
     fz_abort("LABELS_INVALID", "A labels file needs columns a, b and match.")
   }
-  ids <- mapping_ids(mapping$datasets)
-  pairing <- if (length(ids) > 1) ids else c(ids, ids)
-  dedupe <- length(ids) == 1
   flag <- sprintf("CASE WHEN list_contains(%s, lower(trim(l.match))) THEN TRUE
                   WHEN list_contains(%s, lower(trim(l.match))) THEN FALSE END", MATCH_FLAGS, NON_MATCH_FLAGS)
-  # DuckDB's least and greatest skip NULLs, so an unknown Record must stay NULL.
-  first <- if (dedupe) "if(y.record_id IS NULL, NULL, least(x.record_id, y.record_id))" else "x.record_id"
-  second <- if (dedupe) "if(x.record_id IS NULL, NULL, greatest(x.record_id, y.record_id))" else "y.record_id"
   on.exit(drop_temp_tables(p, "label_rows"), add = TRUE)
-  DBI::dbExecute(p$con, sprintf("CREATE OR REPLACE TEMP TABLE label_rows AS
-      SELECT row_number() OVER () AS row, %s AS dataset_a, %s AS dataset_b,
+  datasets <- mapping$datasets
+  rows <- if (is_panel(datasets)) {
+    if (!all(c("wave_a", "wave_b") %in% columns)) {
+      fz_abort("LABELS_INVALID", "A Panel's labels file needs columns a, b, match, wave_a and wave_b.")
+    }
+    # A Wave is named by its Dataset's name or its reference date.
+    all <- fz_datasets(p)
+    names <- unlist(lapply(seq_along(datasets$waves), function(i) {
+      w <- datasets$waves[[i]]
+      sprintf("(%s, %s, %d)", sql_string(c(tolower(all$name[all$id == w$dataset]), w$referenceDate)), w$dataset, i - 1L)
+    }))
+    keys <- vapply(datasets$waves, function(w) sprintf("SELECT %s AS dataset, k, record_id FROM (%s)", w$dataset,
+      record_keys(p, w$dataset)), "")
+    # Each row as the pair it names, earlier Wave first, and bad when it
+    # names one Wave twice or no Wave at all.
+    sprintf("WITH waves AS (SELECT DISTINCT * FROM (VALUES %s) AS w(k, dataset, pos)),
+          keys AS (%s),
+          rows AS (
+              SELECT row_number() OVER () AS row, wa.dataset AS da, wa.pos AS pa,
+                     wb.dataset AS db, wb.pos AS pb,
+                     x.record_id AS xa, y.record_id AS yb, %s AS is_match
+              FROM %s l
+              LEFT JOIN waves wa ON wa.k = lower(trim(l.wave_a))
+              LEFT JOIN waves wb ON wb.k = lower(trim(l.wave_b))
+              LEFT JOIN keys x ON x.dataset = wa.dataset AND x.k = trim(l.a)
+              LEFT JOIN keys y ON y.dataset = wb.dataset AND y.k = trim(l.b)
+          )
+     SELECT row, if(pa < pb, da, db) AS dataset_a, if(pa < pb, db, da) AS dataset_b,
+            if(pa < pb, xa, yb) AS a, if(pa < pb, yb, xa) AS b, is_match,
+            coalesce(pa = pb, TRUE) AS bad
+     FROM rows", paste(names, collapse = ", "), paste(keys, collapse = " UNION ALL "), flag, read)
+  } else {
+    pairing <- pairing_of(datasets)
+    dedupe <- identical(datasets$mode, "dedupe")
+    # DuckDB's least and greatest skip NULLs, so an unknown Record must stay NULL.
+    first <- if (dedupe) "if(y.record_id IS NULL, NULL, least(x.record_id, y.record_id))" else "x.record_id"
+    second <- if (dedupe) "if(x.record_id IS NULL, NULL, greatest(x.record_id, y.record_id))" else "y.record_id"
+    sprintf("SELECT row_number() OVER () AS row, %s AS dataset_a, %s AS dataset_b,
              %s AS a, %s AS b, %s AS is_match,
              coalesce(x.record_id = y.record_id, FALSE) AS bad
       FROM %s l
       LEFT JOIN (%s) x ON x.k = trim(l.a)
       LEFT JOIN (%s) y ON y.k = trim(l.b)",
-    pairing[1], pairing[2], first, second, flag, read, record_keys(p, pairing[1]), record_keys(p, pairing[2])))
+      pairing[1], pairing[2], first, second, flag, read, record_keys(p, pairing[1]), record_keys(p, pairing[2]))
+  }
+  DBI::dbExecute(p$con, paste("CREATE OR REPLACE TEMP TABLE label_rows AS", rows))
   counts <- DBI::dbGetQuery(p$con, "SELECT
       count(*) FILTER (WHERE is_match IS NOT NULL AND NOT bad AND (a IS NULL OR b IS NULL)) AS records_not_found,
       count(*) FILTER (WHERE is_match IS NULL OR bad) AS invalid_rows
     FROM label_rows")
-  mine <- decided_on(pairing)
+  mine <- run_decided_on(datasets)
   in_transaction(p, {
     DBI::dbExecute(p$con, sprintf("DELETE FROM labels WHERE %s", mine))
     DBI::dbExecute(p$con, "INSERT INTO labels
@@ -96,6 +133,12 @@ record_keys <- function(p, id) {
 #'   at each Match threshold from 0 to 100), and up to 50 sample
 #'   `false_positive_pairs` (highest Score first) and `false_negative_pairs`
 #'   (lowest first).
+#'
+#'   In a Panel, a Label between Waves the run never compared directly is
+#'   judged by whether both Records share a Panel ID, and is left out of the
+#'   curve; the samples name each pair's Datasets; and `wave_pairs` gives
+#'   the figures per pair of Waves, nearest first, then those judged by
+#'   Panel ID (with no Datasets).
 #' @export
 fz_evaluate <- function(p, upper = NULL, lower = NULL) {
   check_project(p)
@@ -103,9 +146,10 @@ fz_evaluate <- function(p, upper = NULL, lower = NULL) {
   upper <- upper %||% fuzzy$upperThreshold
   lower <- lower %||% fuzzy$lowerThreshold
   check_thresholds(upper, lower, fuzzy$keepFrom)
-  pairing <- run_pairing(p)
-  mine <- decided_on(pairing)
   mapping <- from_json(query_value(p$con, "SELECT inputs FROM matching_run"))$cleaning
+  datasets <- mapping$datasets
+  panel <- is_panel(datasets)
+  mine <- run_decided_on(datasets)
   labels <- sprintf("SELECT coalesce(i.dataset_a, j.dataset_a) AS dataset_a,
             coalesce(i.dataset_b, j.dataset_b) AS dataset_b,
             coalesce(i.a, j.a) AS a, coalesce(i.b, j.b) AS b,
@@ -124,7 +168,7 @@ fz_evaluate <- function(p, upper = NULL, lower = NULL) {
   # the Record's nearby keys.
   blocking <- enabled_blocking(fuzzy)
   projected <- projected_fields(applied_mapping(p) %||% mapping)
-  ids <- mapping_ids(mapping$datasets)
+  ids <- dataset_ids(datasets)
   on.exit(drop_temp_tables(p, c("labelled_pairs", "labelled", "metaphone_codes")), add = TRUE)
   prepare_double_metaphone(p, blocking, clean_table(ids))
   shares_key <- paste(c(vapply(blocking, function(rule) {
@@ -137,6 +181,17 @@ fz_evaluate <- function(p, upper = NULL, lower = NULL) {
   cleaned <- function(end) paste(sprintf("SELECT %s AS dataset, * FROM %s
       WHERE record_id IN (SELECT %s FROM labelled_pairs WHERE dataset_%s = %s)",
     ids, clean_table(ids), end, end, ids), collapse = " UNION ALL BY NAME ")
+  # Outside a Panel a run's pairs name no Datasets: they are its two.
+  pair <- if (panel) c("p.dataset_a", "p.dataset_b") else pairing_of(datasets)
+  # A Panel compares neighbouring Waves, and in the gap pass a few pairs
+  # further apart: a Label between Waves further apart that the run did not
+  # keep is judged by whether its Records share a Panel ID.
+  wave_a <- if (panel) wave_position_sql(datasets, "l.dataset_a") else "NULL"
+  wave_b <- if (panel) wave_position_sql(datasets, "l.dataset_b") else "NULL"
+  direct <- if (panel) sprintf("(p.a IS NOT NULL OR %s - %s = 1)", wave_b, wave_a) else "TRUE"
+  same_member <- if (panel) "coalesce(ga.group_id = gb.group_id, FALSE)" else "FALSE"
+  members <- if (panel) sprintf("LEFT JOIN group_members ga ON ga.side = %s AND ga.record_id = l.a
+      LEFT JOIN group_members gb ON gb.side = %s AND gb.record_id = l.b", wave_a, wave_b) else ""
   DBI::dbExecute(p$con, sprintf("CREATE OR REPLACE TEMP TABLE labelled_pairs AS
       SELECT dataset_a, dataset_b, a, b, is_match FROM (%s)", labels))
   DBI::dbExecute(p$con, sprintf("CREATE OR REPLACE TEMP TABLE labelled AS
@@ -145,16 +200,19 @@ fz_evaluate <- function(p, upper = NULL, lower = NULL) {
              coalesce(p.vetoed, FALSE) AS vetoed,
              coalesce(len(p.rules) > 0 OR len(p.blocks) > 0, %s, FALSE) AS found,
              p.a IS NOT NULL AS kept,
-             coalesce(p.lost_one_to_one, FALSE) AS lost
+             coalesce(p.lost_one_to_one, FALSE) AS lost,
+             %s AS direct, %s AS same_member, %s AS wave_a, %s AS wave_b
       FROM labelled_pairs l
       LEFT JOIN match_pairs p ON %s = l.dataset_a AND %s = l.dataset_b AND p.a = l.a AND p.b = l.b
       LEFT JOIN (%s) x ON x.dataset = l.dataset_a AND x.record_id = l.a
-      LEFT JOIN (%s) y ON y.dataset = l.dataset_b AND y.record_id = l.b",
-    shares_key, pairing[1], pairing[2], cleaned("a"), cleaned("b")))
+      LEFT JOIN (%s) y ON y.dataset = l.dataset_b AND y.record_id = l.b
+      %s",
+    shares_key, direct, same_member, wave_a, wave_b, pair[1], pair[2], cleaned("a"), cleaned("b"), members))
 
   # A labelled pair's Band: a Non-match when nothing found it or a hard rule
   # vetoed it, Review when it lost one-to-one, else as the run bands pairs.
-  band <- sprintf("CASE WHEN NOT found OR vetoed THEN 'nonMatch' WHEN lost THEN 'review'
+  band <- sprintf("CASE WHEN NOT direct THEN if(same_member, 'match', 'nonMatch')
+      WHEN NOT found OR vetoed THEN 'nonMatch' WHEN lost THEN 'review'
       WHEN by_rule OR score >= %d THEN 'match' WHEN score >= %d THEN 'review' ELSE 'nonMatch' END",
     as.integer(upper), as.integer(lower))
   counts <- DBI::dbGetQuery(p$con, sprintf("SELECT
@@ -163,7 +221,7 @@ fz_evaluate <- function(p, upper = NULL, lower = NULL) {
         count(*) FILTER (WHERE is_match AND band <> 'match') AS fn,
         count(*) FILTER (WHERE NOT is_match AND band <> 'match') AS tn,
         count(*) FILTER (WHERE band = 'review') AS in_review,
-        count(*) FILTER (WHERE is_match AND NOT found) AS missed
+        count(*) FILTER (WHERE is_match AND direct AND NOT found) AS missed
       FROM (SELECT *, %s AS band FROM labelled)", band))
 
   # A pair is a Match at every threshold up to its highest: its Score rounded
@@ -173,21 +231,37 @@ fz_evaluate <- function(p, upper = NULL, lower = NULL) {
       CASE WHEN NOT found OR vetoed OR lost THEN -1 WHEN by_rule THEN 100 WHEN score IS NULL THEN -1
            ELSE least(100, greatest(-1, floor(score)))::INTEGER END AS highest,
       count(*) AS n
-    FROM labelled GROUP BY ALL")
+    FROM labelled WHERE direct GROUP BY ALL")
   at_or_above <- function(is_match) {
     rows <- highest[highest$is_match == is_match & highest$highest >= 0, ]
     rev(cumsum(rev(vapply(0:100, function(t) sum(as.numeric(rows$n[rows$highest == t])), 0))))
   }
   tp_at <- at_or_above(TRUE)
   fp_at <- at_or_above(FALSE)
+  # The curve is of the Labels with a Score to move a threshold over.
   matches <- sum(as.numeric(highest$n[highest$is_match]))
   curve <- data.frame(threshold = 0:100, precision = share(tp_at, tp_at + fp_at), recall = share(tp_at, matches))
 
   samples <- function(wrong, order) {
-    DBI::dbGetQuery(p$con, sprintf("SELECT a, b, score, band, NOT found AS missed_by_blocking, kept
+    DBI::dbGetQuery(p$con, sprintf("SELECT %sa, b, score, band, direct AND NOT found AS missed_by_blocking, kept
         FROM (SELECT *, %s AS band FROM labelled) WHERE %s
         ORDER BY coalesce(score, '-infinity'::DOUBLE) %s, a, b, dataset_a, dataset_b LIMIT %d",
-      band, wrong, order, EVALUATION_SAMPLES))
+      if (panel) "dataset_a, dataset_b, " else "", band, wrong, order, EVALUATION_SAMPLES))
+  }
+  wave_pairs <- if (panel) {
+    figures <- DBI::dbGetQuery(p$con, sprintf("SELECT if(direct, dataset_a, NULL) AS dataset_a,
+          if(direct, dataset_b, NULL) AS dataset_b, direct AND wave_b - wave_a > 1 AS across_gap, count(*) AS labels,
+          count(*) FILTER (WHERE is_match AND band = 'match') AS true_positives,
+          count(*) FILTER (WHERE NOT is_match AND band = 'match') AS false_positives,
+          count(*) FILTER (WHERE is_match AND band <> 'match') AS false_negatives,
+          count(*) FILTER (WHERE NOT is_match AND band <> 'match') AS true_negatives
+        FROM (SELECT *, %s AS band FROM labelled) GROUP BY 1, 2, 3
+        ORDER BY bool_or(NOT direct), min(wave_b - wave_a), min(wave_a)", band))
+    figures$precision <- share(figures$true_positives, figures$true_positives + figures$false_positives)
+    figures$recall <- share(figures$true_positives, figures$true_positives + figures$false_negatives)
+    figures$f1 <- ifelse(!is.na(figures$precision) & !is.na(figures$recall) & figures$precision + figures$recall > 0,
+      2 * figures$precision * figures$recall / (figures$precision + figures$recall), NA_real_)
+    figures
   }
   c(list(labels = as.list(label_counts)),
     list(true_positives = counts$tp, false_positives = counts$fp, false_negatives = counts$fn,
@@ -195,7 +269,8 @@ fz_evaluate <- function(p, upper = NULL, lower = NULL) {
     rates(counts$tp, counts$fp, counts$fn),
     list(curve = curve,
       false_positive_pairs = samples("NOT is_match AND band = 'match'", "DESC"),
-      false_negative_pairs = samples("is_match AND band <> 'match'", "ASC")))
+      false_negative_pairs = samples("is_match AND band <> 'match'", "ASC")),
+    if (panel) list(wave_pairs = wave_pairs))
 }
 
 # part / whole, NA where whole is 0.

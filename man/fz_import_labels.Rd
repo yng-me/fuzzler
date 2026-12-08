@@ -28,3 +28,9 @@ a yes (\code{1}, \code{true}, \code{yes}, \code{y}, \code{match}, \code{matched}
 is listed more than once, its last row counts. Labels are used only by
 \code{\link[=fz_evaluate]{fz_evaluate()}}.
 }
+\details{
+A Panel's file also has columns \code{wave_a} and \code{wave_b}, naming each
+Record's Wave by its Dataset's name or its reference date
+(\code{"YYYY-MM-DD"}); a pair is kept earlier Wave first, and one naming no
+Wave, or one Wave twice, is invalid.
+}
