@@ -48,7 +48,10 @@ fz_open_project <- function(path, threads = NULL, memory_limit = NULL) {
   if (!file.exists(path) || dir.exists(path)) {
     fz_abort("PROJECT_NOT_FOUND", sprintf("No project at '%s'.", path))
   }
-  if (identical(readBin(path, "raw", 1L), charToRaw("{"))) {
+  check_not_open(path)
+  # Windows won't let R read a file another program holds open; DuckDB then says why.
+  first <- tryCatch(readBin(path, "raw", 1L), error = function(e) raw())
+  if (identical(first, charToRaw("{"))) {
     fz_abort("PROJECT_SEALED_OR_LOCKED", sprintf(
       "'%s' is a Sealed or Locked project; open it in the Fuzzle app.", path
     ))
@@ -146,11 +149,17 @@ print.fuzzle_project <- function(x, ...) {
 
 # Opens `path` without DuckDB's automatic extension downloads, so nothing
 # reaches the network unless the user asks it to.
-connect <- function(path, threads, memory_limit) {
+# The project's key in `open_projects`; fails if it is already open here.
+check_not_open <- function(path) {
   key <- canonical_key(path)
   if (exists(key, envir = open_projects)) {
     fz_abort("PROJECT_LOCKED", sprintf("'%s' is already open in this session.", path))
   }
+  key
+}
+
+connect <- function(path, threads, memory_limit) {
+  key <- check_not_open(path)
   config <- list(
     autoload_known_extensions = "false",
     autoinstall_known_extensions = "false",
