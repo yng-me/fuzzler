@@ -65,8 +65,8 @@ fz_run_matching <- function(p) {
   right <- if (length(ids) > 1) clean_table(ids[2])
   pairing <- if (length(ids) > 1) ids else c(ids, ids)
   stages <- list()
-  stage <- function(name, rows, since) {
-    stages[[length(stages) + 1]] <<- list(name = name, rows = rows, ms = round((proc.time()[["elapsed"]] - since) * 1000))
+  stage <- function(name, rows, since, done = NULL) {
+    stages[[length(stages) + 1]] <<- done %||% list(name = name, rows = rows, ms = round((proc.time()[["elapsed"]] - since) * 1000))
   }
   on.exit(drop_temp_tables(p, RUN_TEMP_TABLES), add = TRUE)
   exec <- function(...) for (sql in c(...)) DBI::dbExecute(p$con, sql)
@@ -199,10 +199,6 @@ runnable_fuzzy <- function(p, mapping) {
   settings <- fz_fuzzy_settings(p)
   if (is.null(settings)) return(NULL)
   if (length(enabled_blocking(settings)) == 0 || length(scored_fields(settings, mapping)) == 0) return(NULL)
-  if (identical(settings$scoring, "probabilistic")) {
-    # shortcut: probabilistic scoring arrives in slice 6; until then it is refused.
-    fz_abort("PROBABILISTIC_NOT_SUPPORTED_YET", "Probabilistic scoring is not supported by the fuzzler package yet.")
-  }
   settings
 }
 
@@ -351,9 +347,8 @@ drop_temp_tables <- function(p, tables) {
   for (table in tables) try(DBI::dbExecute(p$con, sprintf("DROP TABLE IF EXISTS temp.main.%s", table)), silent = TRUE)
 }
 
-# Finds Candidate pairs, scores every pair a rule or blocking found, and
-# leaves the kept ones in `pair_stage` with their Band and Blocking rules.
-stage_fuzzy <- function(p, settings, blocking, mapping, left, right, limit, stage) {
+# Finds every Blocking rule's Candidate pairs into temp table `candidate_stage`.
+stage_candidates <- function(p, blocking, mapping, left, right, limit, stage) {
   exec <- function(...) for (sql in c(...)) DBI::dbExecute(p$con, sql)
   projected <- projected_fields(mapping)
   exec("CREATE OR REPLACE TEMP TABLE candidate_stage (a BIGINT, b BIGINT, rule_index INTEGER)")
@@ -367,9 +362,22 @@ stage_fuzzy <- function(p, settings, blocking, mapping, left, right, limit, stag
     stage(paste0("Blocking: ", rule$name), rows, since)
     fz_message(sprintf("Blocking rule '%s': %s Candidate pairs.", rule$name, format(rows, big.mark = ",")))
   }
-  since <- proc.time()[["elapsed"]]
+}
+
+# Finds Candidate pairs, scores every pair a rule or blocking found, and
+# leaves the kept ones in `pair_stage` with their Band and Blocking rules.
+stage_fuzzy <- function(p, settings, blocking, mapping, left, right, limit, stage) {
+  exec <- function(...) for (sql in c(...)) DBI::dbExecute(p$con, sql)
+  stage_candidates(p, blocking, mapping, left, right, limit, stage)
   scored <- scored_fields(settings, mapping)
-  scored_sql <- scored_pairs_sql(settings, scored, left, right %||% left)
+  scorer <- NULL
+  if (identical(settings$scoring, "probabilistic")) {
+    trained <- stage_training(p, blocking, scored, left, right)
+    stage(trained$name, trained$rows, NULL, trained)
+    scorer <- probabilistic_scorer(p, mapping, scored)
+  }
+  since <- proc.time()[["elapsed"]]
+  scored_sql <- scored_pairs_sql(settings, scored, left, right %||% left, scorer)
   band <- band_sql(settings$upperThreshold, settings$lowerThreshold)
   exec("CREATE OR REPLACE TEMP TABLE exact AS
       SELECT a, b, list(rule_name ORDER BY rule_index) AS rules FROM exact_stage GROUP BY a, b",

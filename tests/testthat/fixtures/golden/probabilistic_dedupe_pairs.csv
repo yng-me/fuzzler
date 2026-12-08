@@ -1,0 +1,4 @@
+a,b,vetoed,band,linked,dataset_a,dataset_b,lost_one_to_one,score,rules,levels,blocks
+4,5,true,nonMatch,false,1,1,false,99.992899,"",close|disagree|disagree|missing|disagree|exact|exact|exact|exact|exact|missing,postcode start|nearby|same district
+6,7,false,match,true,1,1,false,100.0,"",close|partial|close|disagree|exact|partial|exact|exact|exact|exact|close,family sound and birth year|postcode start|nearby|same district
+8,9,false,match,true,1,1,false,100.0,"",close|close|exact|disagree|disagree|exact|exact|exact|exact|exact|exact,postcode start|nearby|same district

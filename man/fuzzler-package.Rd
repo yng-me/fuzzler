@@ -16,6 +16,15 @@ Messages about each step can be silenced with \code{options(fuzzler.quiet = TRUE
 Errors carry the engine's code in \verb{$code} and a class \verb{fuzzler_<code>}, such
 as \code{fuzzler_dataset_name_taken}.
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://yng-me.github.io/fuzzler/}
+  \item \url{https://github.com/yng-me/fuzzler}
+  \item Report bugs at \url{https://github.com/yng-me/fuzzler/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: Bhas Abdulsamad \email{aeabdulsamad@gmail.com} (\href{https://orcid.org/0009-0002-5891-8124}{ORCID}) [copyright holder]
 

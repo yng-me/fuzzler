@@ -463,8 +463,8 @@ fz_apply_cleaning <- function(p) {
 save_stage_report <- function(p, kind, stages) {
   DBI::dbExecute(p$con, "DELETE FROM run_stages WHERE kind = ?", params = list(kind))
   for (i in seq_along(stages)) {
-    DBI::dbExecute(p$con, "INSERT INTO run_stages (kind, position, name, reused, rows, ms) VALUES (?, ?, ?, false, ?, ?)",
-      params = list(kind, i - 1L, stages[[i]]$name, stages[[i]]$rows, stages[[i]]$ms))
+    DBI::dbExecute(p$con, "INSERT INTO run_stages (kind, position, name, reused, rows, ms) VALUES (?, ?, ?, ?, ?, ?)",
+      params = list(kind, i - 1L, stages[[i]]$name, isTRUE(stages[[i]]$reused), stages[[i]]$rows, stages[[i]]$ms))
   }
 }
 

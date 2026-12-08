@@ -173,15 +173,16 @@ vetoed_sql <- function(settings, x, y) {
 }
 
 # SQL selecting, for each pair in table `pairs` with its Exact rules in table
-# `exact`, its rules, Score, levels and veto.
-scored_pairs_sql <- function(settings, scored, table_a, table_b) {
+# `exact`, its rules, Score, levels and veto; `scorer` from
+# probabilistic_scorer() when scoring is probabilistic.
+scored_pairs_sql <- function(settings, scored, table_a, table_b, scorer = NULL) {
   levels <- vapply(scored, function(f) comparison_sql(f, "x", "y")$level, "")
   sprintf("SELECT p.a, p.b, coalesce(e.rules, []::VARCHAR[]) AS rules, %s AS score,
                 [%s]::VARCHAR[] AS levels, coalesce(%s, FALSE) AS vetoed
          FROM pairs p LEFT JOIN exact e USING (a, b)
          JOIN %s x ON x.record_id = p.a
          JOIN %s y ON y.record_id = p.b",
-    score_sql(scored, "x", "y"), paste(levels, collapse = ", "), vetoed_sql(settings, "x", "y"),
+    if (is.null(scorer)) score_sql(scored, "x", "y") else probabilistic_score_sql(scored, scorer, "x", "y"), paste(levels, collapse = ", "), vetoed_sql(settings, "x", "y"),
     sounds_sql(scored, table_a), sounds_sql(scored, table_b))
 }
 
