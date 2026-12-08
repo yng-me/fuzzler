@@ -165,3 +165,66 @@ fz_update_groups <- function(p) {
   check_project(p)
   rebuild_groups(p, NULL, FALSE)
 }
+
+#' Pair details
+#'
+#' One of the last run's pairs: both Records as imported, and how each
+#' compared Field scored under the run's settings.
+#'
+#' @inheritParams fz_records
+#' @param a,b The pair's Record IDs, as [fz_matched_pairs()] gives them.
+#' @return A list: `a` and `b` (each Record's imported values, a one-row data
+#'   frame), `fields` (a data frame of each compared Field's cleaned values,
+#'   `level`, `similarity`, `weight`, `points` (its share of a weighted
+#'   Score) and `match_weight` (log2(m / u) under probabilistic scoring)),
+#'   and the pair's `score`, `match_weight`, `band`, `rules`, `blocks`,
+#'   `vetoed`, `verdict`, `decided_at` and `lost_one_to_one`.
+#' @export
+fz_pair_details <- function(p, a, b) {
+  check_project(p)
+  pairing <- run_pairing(p)
+  inputs <- from_json(query_value(p$con, "SELECT inputs FROM matching_run"))
+  mapping <- inputs$cleaning
+  # A run made before pairs named their Datasets has only its own two.
+  pair <- DBI::dbGetQuery(p$con, sprintf("SELECT p.score, p.band, p.rules, p.blocks, p.vetoed,
+        v.verdict, v.decided_at, coalesce(p.lost_one_to_one, FALSE) AS lost_one_to_one
+      FROM (SELECT * FROM match_pairs WHERE coalesce(dataset_a, %s) = %s AND coalesce(dataset_b, %s) = %s
+            AND a = ? AND b = ?) p %s", pairing[1], pairing[1], pairing[2], pairing[2], verdict_join(pairing)),
+    params = list(a, b))
+  if (nrow(pair) == 0) fz_abort("PAIR_NOT_FOUND", "That pair is not in the last run's results.")
+  record <- function(id, record_id) {
+    DBI::dbGetQuery(p$con, sprintf("SELECT record_id, * EXCLUDE (record_id) FROM %s WHERE record_id = ?", raw_table(id)), params = list(record_id))
+  }
+  fields <- data.frame(field = character(), a = character(), b = character(), level = character(),
+    similarity = numeric(), weight = numeric(), points = numeric(), match_weight = numeric())
+  match_weight <- NA_real_
+  if (!is.null(inputs$fuzzy)) {
+    scored <- scored_fields(inputs$fuzzy, mapping)
+    scorer <- if (identical(inputs$fuzzy$scoring, "probabilistic")) probabilistic_scorer(p, mapping, scored)
+    columns <- unlist(lapply(seq_along(scored), function(i) {
+      compared <- comparison_sql(scored[[i]], "x", "y")
+      column <- sql_identifier(scored[[i]]$scoring$field)
+      c(sprintf("CAST(x.%s AS VARCHAR)", column), sprintf("CAST(y.%s AS VARCHAR)", column), compared$level, compared$similarity,
+        if (is.null(scorer)) "NULL::DOUBLE" else field_weight_sql(scorer, i, scored, "x", "y"))
+    }))
+    row <- DBI::dbGetQuery(p$con, sprintf("SELECT %s, %s FROM %s x, %s y WHERE x.record_id = ? AND y.record_id = ?",
+      paste(columns, collapse = ", "), if (is.null(scorer)) "NULL::DOUBLE" else match_weight_sql(scorer, scored, "x", "y"),
+      sounds_sql(scored, clean_table(pairing[1])), sounds_sql(scored, clean_table(pairing[2]))), params = list(a, b))
+    n <- length(scored)
+    at <- function(k) unlist(row[5 * (seq_len(n) - 1) + k])
+    weights <- vapply(scored, function(s) s$scoring$weight, 0)
+    level <- at(3)
+    possible <- sum(weights[level != "missing"])
+    fields <- data.frame(field = vapply(scored, function(s) s$scoring$field, ""), a = at(1), b = at(2),
+      level = level, similarity = as.numeric(at(4)), weight = weights,
+      points = if (is.null(scorer) && possible > 0) 100 * weights * c(exact = 1, close = CLOSE_CREDIT, partial = PARTIAL_CREDIT,
+        disagree = 0, missing = 0)[level] / possible else 0,
+      match_weight = as.numeric(at(5)), row.names = NULL)
+    match_weight <- row[[ncol(row)]]
+  }
+  list(a = record(pairing[1], a), b = record(pairing[2], b), fields = fields,
+    score = pair$score, match_weight = match_weight, band = pair$band,
+    rules = as.character(pair$rules[[1]]), blocks = as.character(pair$blocks[[1]]),
+    vetoed = pair$vetoed, verdict = pair$verdict, decided_at = if (is.na(pair$verdict)) NA_character_ else pair$decided_at,
+    lost_one_to_one = pair$lost_one_to_one)
+}

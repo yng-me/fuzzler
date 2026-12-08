@@ -226,20 +226,30 @@ values_sql <- function(mapping, field) {
     collapse = " UNION ALL ")
 }
 
+# SQL for the Match weight of the `i`th scored Field under probabilistic
+# scoring: 0 when missing.
+field_weight_sql <- function(scorer, i, scored, x, y) {
+  level <- comparison_sql(scored[[i]], x, y)$level
+  w <- vapply(scorer$fields[[i]]$weights, rust_exp, "")
+  tf <- scorer$fields[[i]]$term_frequency
+  exact <- if (is.null(tf)) w[1] else sprintf("(%s - log2((SELECT count(*) FROM (%s) t WHERE t.v = %s.%s)::DOUBLE
+                               / (SELECT count(v) FROM (%s) t)))",
+    rust_exp(tf$m), tf$values, x, sql_identifier(scored[[i]]$scoring$field), tf$values)
+  sprintf("CASE %s WHEN 'exact' THEN %s WHEN 'close' THEN %s
+                          WHEN 'partial' THEN %s WHEN 'disagree' THEN %s
+                          ELSE 0.0 END", level, exact, w[2], w[3], w[4])
+}
+
+# SQL for a pair's total Match weight: the Prior's log-odds plus each Field's.
+match_weight_sql <- function(scorer, scored, x, y) {
+  weights <- vapply(seq_along(scored), field_weight_sql, "", scorer = scorer, scored = scored, x = x, y = y)
+  sprintf("%s + %s", rust_exp(scorer$prior), paste(weights, collapse = " + "))
+}
+
 # SQL for a pair's Score under probabilistic scoring: 100 times the posterior
 # match probability; NULL when every Field is missing.
 probabilistic_score_sql <- function(scored, scorer, x, y) {
   levels <- vapply(scored, function(f) comparison_sql(f, x, y)$level, "")
-  weights <- vapply(seq_along(scored), function(i) {
-    w <- vapply(scorer$fields[[i]]$weights, rust_exp, "")
-    tf <- scorer$fields[[i]]$term_frequency
-    exact <- if (is.null(tf)) w[1] else sprintf("(%s - log2((SELECT count(*) FROM (%s) t WHERE t.v = %s.%s)::DOUBLE
-                               / (SELECT count(v) FROM (%s) t)))",
-      rust_exp(tf$m), tf$values, x, sql_identifier(scored[[i]]$scoring$field), tf$values)
-    sprintf("CASE %s WHEN 'exact' THEN %s WHEN 'close' THEN %s
-                          WHEN 'partial' THEN %s WHEN 'disagree' THEN %s
-                          ELSE 0.0 END", levels[i], exact, w[2], w[3], w[4])
-  }, "")
-  sprintf("CASE WHEN %s THEN 100.0 / (1.0 + pow(2.0, -(%s + %s))) END",
-    paste(sprintf("(%s) <> 'missing'", levels), collapse = " OR "), rust_exp(scorer$prior), paste(weights, collapse = " + "))
+  sprintf("CASE WHEN %s THEN 100.0 / (1.0 + pow(2.0, -(%s))) END",
+    paste(sprintf("(%s) <> 'missing'", levels), collapse = " OR "), match_weight_sql(scorer, scored, x, y))
 }

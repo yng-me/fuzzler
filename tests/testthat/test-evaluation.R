@@ -25,7 +25,7 @@ for (link in c(FALSE, TRUE)) {
   test_that(paste("Labels and Evaluation match the Fuzzle engine:", name), {
     expected <- jsonlite::fromJSON(golden(paste0(name, ".json")), simplifyVector = FALSE)
     p <- fuzzy_project(link)
-    DBI::dbExecute(p$con, "UPDATE datasets SET source_id_columns = '[\"id\"]' WHERE id = 1")
+    fz_set_source_id(p, "a", "id")
     fz_run_matching(p)
     imported <- fz_import_labels(p, golden(if (link) "labels_link.csv" else "labels_dedupe.csv"))
     expect_equal(imported, list(labels = expected$imported$labels,

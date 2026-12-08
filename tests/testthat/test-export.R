@@ -8,7 +8,7 @@ for (link in c(FALSE, TRUE)) {
   name <- if (link) "export_link" else "export_dedupe"
   test_that(paste("export matches the Fuzzle engine:", name), {
     p <- fuzzy_project(link)
-    DBI::dbExecute(p$con, "UPDATE datasets SET source_id_columns = '[\"id\"]' WHERE id = 1")
+    fz_set_source_id(p, "a", "id")
     fz_run_matching(p)
     if (link) {
       fz_set_verdicts(p, 3, 3, "matched")
