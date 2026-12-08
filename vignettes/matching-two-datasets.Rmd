@@ -1,0 +1,206 @@
+---
+title: "Matching two datasets"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Matching two datasets}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(fuzzler.quiet = TRUE)
+```
+
+**`fuzzler`** finds Records that refer to the same real-world person or
+organisation, either across two Datasets (linkage) or within one
+(deduplication). Its functions follow the steps of the **Fuzzle** desktop app (not published yet),
+and they read and write the same `.fuzzle` Project files, so you can start
+a Project in R and continue it in the app, or the other way round.
+
+This vignette links two small, made-up Datasets: a clinic's patient list,
+and a registry that should hold the same people. Neither was typed the
+same way:
+
+```{r}
+library(fuzzler)
+
+clinic <- system.file("extdata", "clinic.csv", package = "fuzzler")
+registry <- system.file("extdata", "registry.csv", package = "fuzzler")
+```
+
+## 1. Create a Project and import the Datasets
+
+A Project is one `.fuzzle` file holding the imported Datasets, the matching
+configuration, the results and any review decisions. Every other `fz_`
+function takes the Project as its first argument.
+
+```{r}
+p <- fz_create_project(file.path(tempdir(), "clinic-linkage.fuzzle"))
+```
+
+`fz_preview_csv()` shows how a file would be read, without importing it.
+The delimiter, header and encoding are detected:
+
+```{r}
+preview <- fz_preview_csv(p, registry)
+preview$format
+head(preview$rows, 3)
+```
+
+Importing copies the file into the Project. Every CSV column is kept as
+text, exactly as written, and Records are numbered from 1 in file order:
+
+```{r}
+fz_import_csv(p, clinic, name = "clinic")
+fz_import_csv(p, registry, name = "registry")
+
+fz_datasets(p)[, c("id", "name", "kind", "row_count")]
+fz_records(p, "registry", n = 3)
+```
+
+`search` finds Records holding a value in any column, ignoring case:
+
+```{r}
+fz_records(p, "clinic", search = "amira")
+```
+
+## 2. Map the Fields
+
+A Field is a named variable used for matching, with a Field type. Each
+Dataset supplies its source: one column, or several joined with a space.
+Here the clinic splits names into two columns while the registry keeps
+one.
+
+```{r}
+fz_choose_datasets(p, "clinic", "registry")
+
+fz_save_mapping(p, list(
+  fz_field("clinic_id", "id", a = "patient_id", b = "clinic_id"),
+  fz_field("name", "person_name", a = c("first_name", "last_name"), b = "full_name"),
+  fz_field("dob", "date", a = "date_of_birth", b = "birth_date"),
+  fz_field("postcode", "postcode", a = "postcode", b = "post_code")
+))
+```
+
+## 3. Clean
+
+Each Field type comes with default Cleaning steps that turn its values into
+comparable ones. The imported data is never changed.
+
+```{r}
+fz_default_cleaning("person_name")
+```
+
+`fz_preview_cleaning()` shows what Cleaning makes of one Field on one side.
+Person names lose titles and punctuation, `Family, Given` is put in order,
+and the name is split into parts:
+
+```{r}
+fz_preview_cleaning(p, "name", side = "b")$rows
+```
+
+Dates written several ways all become `YYYY-MM-DD`, and values meaning
+"unknown" become blank:
+
+```{r}
+fz_preview_cleaning(p, "dob", side = "a")$rows[, c("raw", "cleaned")]
+```
+
+Any step can be changed or added. For example, to read dates written month
+first, give the Field its own steps:
+
+```{r, eval = FALSE}
+fz_field("dob", "date", a = "date_of_birth", b = "birth_date", cleaning = list(
+  fz_step_placeholders(),
+  fz_step_trim(),
+  fz_step_read_date(day_first = FALSE)
+))
+```
+
+When the Mapping is right, apply Cleaning. It cleans every Field of both
+Datasets and stores the result, ready for matching:
+
+```{r}
+fz_apply_cleaning(p)
+fz_cleaning_status(p)
+fz_cleaned_records(p, "a", n = 3)
+```
+
+## 4. Exact rules
+
+An Exact rule lists Fields, or parts of them, whose cleaned values must all
+be equal, and filled, for two Records to match. A pair matches when any
+rule holds. `fz_term()` picks a part, such as the family name of a person
+name or the year of a date.
+
+```{r}
+fz_save_exact_rules(p, list(
+  fz_exact_rule("same clinic id", "clinic_id"),
+  fz_exact_rule("name and date of birth", "name", "dob"),
+  fz_exact_rule("date of birth and postcode", "dob", "postcode"),
+  fz_exact_rule("family name and birth year", fz_term("name", "family"), fz_term("dob", "year"),
+    enabled = FALSE)
+))
+fz_exact_rules(p)
+```
+
+A value shared by many Records, such as a shared office email, would pair
+everyone who has it. Values held by more Records than the Common-value limit
+are skipped:
+
+```{r}
+fz_save_match_settings(p, common_value_limit = 100, large_group_size = 10)
+```
+
+## 5. Run matching
+
+```{r}
+fz_run_matching(p)
+fz_matching_status(p)
+```
+
+The summary gives the key figures of the run:
+
+```{r}
+summary <- fz_matching_summary(p)
+summary[c("matchedRecords", "unmatchedRecords", "groups", "largestGroup")]
+do.call(rbind, lapply(summary$pairsPerRule, as.data.frame))
+```
+
+`fz_matched_pairs()` lists the pairs that matched, by Record ID in each
+Dataset, with every rule that held. Joining them back to the Records shows
+who was matched:
+
+```{r}
+pairs <- fz_matched_pairs(p)
+pairs$rules <- vapply(pairs$rules, paste, "", collapse = ", ")
+
+a <- fz_records(p, "clinic")[, c("record_id", "first_name", "last_name")]
+b <- fz_records(p, "registry")[, c("record_id", "full_name")]
+matched <- merge(merge(pairs, a, by.x = "a", by.y = "record_id"), b, by.x = "b", by.y = "record_id")
+matched[order(matched$a), c("first_name", "last_name", "full_name", "rules")]
+```
+
+Two clinic Records, *Amira Haddad* and *Amira Hadad*, both matched the
+registry's *Haddad, Amira*: the first through every rule, the second,
+misspelt, through her date of birth and postcode alone. All three are one
+Match group. *Li Wei* and *Wei Li* matched through date of birth and
+postcode, though their names are in a different order. Three Records stay
+unmatched: *Hannah Schmidt*, who is in the registry only, and two clinic
+patients the registry does not hold.
+
+## 6. Come back later
+
+The Project is an ordinary file. Close it when done, and open it again, in
+R with `fz_open_project()` or in the Fuzzle app, to carry on where you left
+off:
+
+```{r}
+path <- p$path
+fz_close_project(p)
+
+p <- fz_open_project(path)
+fz_project_about(p)
+fz_close_project(p)
+```

@@ -1,0 +1,6 @@
+[
+  {"name": "id", "fieldType": "id", "sourceA": ["id"], "sourceB": ["ref"]},
+  {"name": "name", "fieldType": "personName", "sourceA": ["given", "family"], "sourceB": ["name"]},
+  {"name": "dob", "fieldType": "date", "sourceA": ["dob"], "sourceB": ["birth"]},
+  {"name": "email", "fieldType": "email", "sourceA": ["email"], "sourceB": ["mail"]}
+]

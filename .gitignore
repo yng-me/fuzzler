@@ -1,0 +1,11 @@
+.Rproj.user
+.Rhistory
+.RData
+.DS_Store
+.Ruserdata
+*.md
+inst/doc
+/doc/
+/Meta/
+.env
+!README.md

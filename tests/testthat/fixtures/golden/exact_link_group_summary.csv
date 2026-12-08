@@ -1,0 +1,4 @@
+group_id,size,a_records,b_records,lowest_score,rules
+4,2,1,1,,same id
+6,2,1,1,,family and dob
+10,2,1,1,,same id

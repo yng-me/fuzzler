@@ -1,0 +1,13 @@
+patient_id,first_name,last_name,date_of_birth,postcode,email
+P-0001,Amira,Haddad,03/04/1987,LS1 4AP,amira.haddad@example.org
+P-0002,Tomasz,Kowalski,1975-11-30,M1 2AB,
+P-0003,Grace,O'Neill,12/09/1990,NW1 6XE,frontdesk@example.org
+P-0004,Kwame,Mensah,21/01/1968,B5 7RT,kwame@example.net
+P-0005,Li,Wei,05/06/2001,EH1 1YZ,frontdesk@example.org
+P-0006,Siobhan,Murphy,30/12/1955,BT1 5GS,
+P-0007,Ravi,Patel,17/08/1983,LE1 6TE,ravi.patel@example.com
+P-0008,Elena,Rossi,unknown,CF10 1EP,frontdesk@example.org
+P-0009,Jonas,Berg,09/02/1979,G1 1XQ,
+P-0010,Amira,Hadad,03/04/1987,LS1 4AP,
+P-0011,Fatima,Okafor,25/07/1994,SE1 9GF,fatima.okafor@example.org
+P-0012,Daniel,Novak,14/03/1962,N/A,frontdesk@example.org

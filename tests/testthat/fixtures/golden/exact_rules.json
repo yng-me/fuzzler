@@ -1,0 +1,6 @@
+[
+  {"name": "same id", "enabled": true, "terms": [{"field": "id", "part": null}]},
+  {"name": "family and dob", "enabled": true, "terms": [{"field": "name", "part": "family"}, {"field": "dob", "part": null}]},
+  {"name": "same email", "enabled": true, "terms": [{"field": "email", "part": null}]},
+  {"name": "birth year", "enabled": false, "terms": [{"field": "dob", "part": "year"}]}
+]

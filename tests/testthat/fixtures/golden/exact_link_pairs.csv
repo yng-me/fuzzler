@@ -1,0 +1,4 @@
+a,b,score,vetoed,band,linked,dataset_a,dataset_b,lost_one_to_one,rules
+4,3,,false,match,true,1,2,false,same id
+6,7,,false,match,true,1,2,false,family and dob
+10,5,,false,match,true,1,2,false,same id

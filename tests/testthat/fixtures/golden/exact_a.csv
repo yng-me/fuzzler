@@ -1,0 +1,12 @@
+id,given,family,dob,email
+A1,Ada,Lovelace,10/12/1815,ada@example.com
+A1,Ada,Lovelace,1815-12-10,ada@example.com
+A2,Alan,Turing,23/06/1912,office@example.com
+A3,Grace,Hopper,09/12/1906,office@example.com
+,Grace,Hopper,1906-12-09,office@example.com
+A5,Charles,Babbage,26/12/1791,office@example.com
+A6,Ada,Byron,10/12/1815,
+A7,,Lovelace,10/12/1815,lovelace@example.com
+A8,Alan,Turing,1912-06-23,
+A9,Mary,Somerville,26/12/1780,
+A1,Mary,Somerville,26/12/1780,mary@example.com

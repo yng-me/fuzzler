@@ -1,0 +1,453 @@
+# A matching run (as the engine's exact.rs run_matching, groups.rs and the
+# pairs the run keeps from pairs.rs and review.rs).
+
+SIDE_B_OFFSET <- "1099511627776" # 1 << 40, kept as text: R's doubles print it in full only this way.
+
+LINKED_SQL <- "(coalesce(verdict, '') = 'matched' OR (band = 'match' AND coalesce(verdict, '') <> 'unmatched'))"
+
+STORE_PAIRS_SQL <- c("DELETE FROM match_pairs",
+  "INSERT INTO match_pairs (a, b, rules, score, levels, vetoed, band, blocks, linked,
+                            dataset_a, dataset_b, lost_one_to_one)
+   SELECT a, b, rules, score, levels, vetoed, band, blocks,
+          (coalesce(verdict, '') = 'matched' OR (band = 'match' AND coalesce(verdict, '') <> 'unmatched')),
+          dataset_a, dataset_b, lost_one_to_one
+   FROM pair_stage")
+
+REVIEW_PAIRS_SQL <- c("DELETE FROM review_pairs",
+  "INSERT INTO review_pairs
+   SELECT a, b, rules, score, levels, vetoed, band, blocks, linked, dataset_a, dataset_b, lost_one_to_one
+   FROM match_pairs WHERE band = 'review'")
+
+PAIR_BANDS_SQL <- c("DELETE FROM pair_bands",
+  "INSERT INTO pair_bands
+   SELECT coalesce(floor(score)::INTEGER, -2), len(rules) > 0, vetoed, count(*)::UBIGINT
+   FROM match_pairs GROUP BY 1, 2, 3")
+
+RUN_TEMP_TABLES <- c("exact_stage", "group_stage", "candidate_stage", "pairs", "exact", "scored_stage",
+  "histogram_stage", "pair_stage", "block_x", "block_y", "block_common", "kept_pairs", "group_labels",
+  "group_next", "group_edges", "exact_x", "exact_y", "exact_common", "reviewed", "unfound",
+  "link_counts", "run_counts", "block_near", "score_cp", "pair_blocks")
+
+#' Run matching
+#'
+#' Finds every pair of Records that a switched-on Exact rule matches,
+#' classifies them, builds the Match groups and stores the result, replacing
+#' the last run's. Cleaning must be applied and up to date first. Pairs with a
+#' Verdict are always kept, so their Verdicts still apply.
+#'
+#' `fz_matching_status()` says whether the stored result matches the current
+#' rules, settings and Cleaning. `fz_matching_summary()` gives the last run's
+#' key figures.
+#'
+#' @inheritParams fz_close_project
+#' @return `fz_run_matching()`: `p`, invisibly. `fz_matching_status()`: one of
+#'   `"not_run"`, `"up_to_date"` or `"out_of_date"`. `fz_matching_summary()`:
+#'   a list as the app stores it, or `NULL` before any run.
+#' @export
+fz_run_matching <- function(p) {
+  check_project(p)
+  started <- proc.time()[["elapsed"]]
+  switch(fz_cleaning_status(p),
+    not_applied = fz_abort("CLEANING_NOT_APPLIED", "Apply Cleaning with fz_apply_cleaning() first."),
+    out_of_date = fz_abort("CLEANING_OUT_OF_DATE", "The Mapping changed since Cleaning was applied; run fz_apply_cleaning() again.")
+  )
+  mapping <- applied_mapping(p)
+  rules <- Filter(function(r) isTRUE(r$enabled), stored_rules(p))
+  fuzzy <- runnable_fuzzy(p, mapping)
+  blocking <- if (!is.null(fuzzy)) enabled_blocking(fuzzy)
+  if (length(rules) == 0 && is.null(fuzzy)) {
+    fz_abort("NO_RULES", "Switch on an Exact rule, or set up fuzzy matching, before running.")
+  }
+  inputs <- to_json(run_inputs(p))
+  limit <- fz_match_settings(p)$commonValueLimit
+  ids <- mapping_ids(mapping$datasets)
+  left <- clean_table(ids[1])
+  right <- if (length(ids) > 1) clean_table(ids[2])
+  pairing <- if (length(ids) > 1) ids else c(ids, ids)
+  stages <- list()
+  stage <- function(name, rows, since) {
+    stages[[length(stages) + 1]] <<- list(name = name, rows = rows, ms = round((proc.time()[["elapsed"]] - since) * 1000))
+  }
+  on.exit(drop_temp_tables(p, RUN_TEMP_TABLES), add = TRUE)
+  exec <- function(...) for (sql in c(...)) DBI::dbExecute(p$con, sql)
+
+  exec("CREATE OR REPLACE TEMP TABLE exact_stage (a BIGINT, b BIGINT, rule_index INTEGER, rule_name VARCHAR)")
+  skipped <- list()
+  for (index in seq_along(rules)) {
+    since <- proc.time()[["elapsed"]]
+    rule <- rules[[index]]
+    sql <- rule_sql(rule, left, right, limit)
+    exec(sql$prepare)
+    rows <- DBI::dbExecute(p$con, sprintf("INSERT INTO exact_stage SELECT a, b, %d, %s FROM (%s)",
+      index - 1L, sql_string(rule$name), sql$pairs))
+    skipped[[index]] <- list(rule = rule$name, values = query_value(p$con, "SELECT count(*) FROM exact_common"))
+    stage(paste0("Exact rule: ", rule$name), rows, since)
+    fz_message(sprintf("Exact rule '%s': %s pairs.", rule$name, format(rows, big.mark = ",")))
+  }
+  exec(sprintf("CREATE OR REPLACE TEMP TABLE reviewed AS SELECT a, b FROM verdicts
+    WHERE dataset_a = %s AND dataset_b = %s AND verdict IS NOT NULL", pairing[1], pairing[2]))
+  if (is.null(fuzzy)) {
+    exec("CREATE OR REPLACE TEMP TABLE pair_stage AS
+       SELECT a, b, list(rule_name ORDER BY rule_index) AS rules, NULL::DOUBLE AS score,
+              []::VARCHAR[] AS levels, FALSE AS vetoed, 'match' AS band, []::VARCHAR[] AS blocks
+       FROM exact_stage GROUP BY a, b",
+      "INSERT INTO pair_stage
+       SELECT a, b, []::VARCHAR[], NULL, []::VARCHAR[], FALSE, 'nonMatch', []::VARCHAR[]
+       FROM reviewed r WHERE NOT EXISTS (SELECT 1 FROM exact_stage e WHERE e.a = r.a AND e.b = r.b)")
+  } else {
+    stage_fuzzy(p, fuzzy, blocking, mapping, left, right, limit, stage)
+  }
+  exec(sprintf("ALTER TABLE pair_stage ADD COLUMN dataset_a BIGINT DEFAULT %s", pairing[1]),
+    sprintf("ALTER TABLE pair_stage ADD COLUMN dataset_b BIGINT DEFAULT %s", pairing[2]),
+    "ALTER TABLE pair_stage ADD COLUMN lost_one_to_one BOOLEAN DEFAULT FALSE")
+  exec(sprintf("CREATE OR REPLACE TEMP TABLE pair_stage AS SELECT p.*, v.verdict FROM pair_stage p %s",
+    verdict_join(pairing)))
+  if (!is.null(fuzzy) && isTRUE(fuzzy$oneToOne) && !is.null(right)) keep_best_matches(p)
+  count_link(p, skipped, !is.null(fuzzy))
+  exec("CREATE OR REPLACE TEMP TABLE run_counts AS SELECT * FROM link_counts")
+
+  since <- proc.time()[["elapsed"]]
+  stage_groups(p, mapping$datasets)
+  stage("Grouping", query_value(p$con, "SELECT count(*) FROM group_stage"), since)
+  summary <- staged_summary(p, rules, skipped, mapping$datasets)
+  if (is.null(fuzzy)) {
+    summary$bands$matched <- query_value(p$con, "SELECT count(*) FROM pair_stage")
+  } else {
+    summary <- add_fuzzy_summary(p, summary, blocking)
+  }
+  # A Blocking rule pairing each Record with very many others makes scoring slow.
+  records <- sum(vapply(summary$records, `[[`, 0, "records"))
+  for (s in stages) {
+    per_record <- s$rows %/% max(records, 1)
+    if (startsWith(s$name, "Blocking: ") && s$rows >= 10000 && per_record > 50) {
+      summary$warnings[[length(summary$warnings) + 1]] <- list(kind = "manyPairs", stage = s$name, pairs = s$rows, perRecord = per_record)
+    }
+  }
+  since <- proc.time()[["elapsed"]]
+  kept <- query_value(p$con, "SELECT count(*) FROM pair_stage")
+  in_transaction(p, {
+    exec("DELETE FROM group_members",
+      "INSERT INTO group_members SELECT side, record_id, group_id FROM group_stage",
+      "DELETE FROM matching_run",
+      STORE_PAIRS_SQL, PAIR_BANDS_SQL, REVIEW_PAIRS_SQL, group_summary_sql(),
+      sprintf("UPDATE verdicts SET grouped = verdict WHERE dataset_a = %s AND dataset_b = %s", pairing[1], pairing[2]),
+      sprintf("DELETE FROM verdicts WHERE dataset_a = %s AND dataset_b = %s AND verdict IS NULL", pairing[1], pairing[2]),
+      "DELETE FROM score_histogram",
+      if (!is.null(fuzzy)) "INSERT INTO score_histogram
+         SELECT key::INTEGER, sum(n)::UBIGINT FROM run_counts WHERE kind = 'bin' GROUP BY key",
+      "DELETE FROM panel_links", "DELETE FROM panel_link_pairs", "DELETE FROM panel_link_counts")
+    stage("Saving", kept, since)
+    summary$runTimeMs <- round((proc.time()[["elapsed"]] - started) * 1000)
+    DBI::dbExecute(p$con, "INSERT INTO matching_run (inputs, summary) VALUES (?, ?)",
+      params = list(inputs, to_json(summary)))
+    save_stage_report(p, "matching", stages)
+  })
+  fz_message(sprintf("Matching found %s Match groups of two or more, holding %s records.",
+    format(summary$groups - summary$unmatchedRecords, big.mark = ","),
+    format(summary$matchedRecords, big.mark = ",")))
+  invisible(p)
+}
+
+#' @rdname fz_run_matching
+#' @export
+fz_matching_status <- function(p) {
+  check_project(p)
+  last <- query_value(p$con, "SELECT inputs FROM matching_run")
+  if (is.na(last)) return("not_run")
+  # Compared as written back, so 2 and 2.0 are the same weight.
+  if (identical(to_json(from_json(last)), to_json(run_inputs(p)))) "up_to_date" else "out_of_date"
+}
+
+#' @rdname fz_run_matching
+#' @export
+fz_matching_summary <- function(p) {
+  check_project(p)
+  json <- query_value(p$con, "SELECT summary FROM matching_run")
+  if (is.na(json)) NULL else from_json(json)
+}
+
+#' Matched pairs
+#'
+#' The last run's pairs that joined a Match group, in Record ID order, with
+#' every Exact rule that held.
+#'
+#' @inheritParams fz_records
+#' @return A data frame of `a` and `b` (Record IDs in Dataset A and B; the
+#'   lower and higher when deduplicating) and `rules`, a list column.
+#' @export
+fz_matched_pairs <- function(p, n = Inf) {
+  check_project(p)
+  limit <- if (is.finite(n)) sprintf(" LIMIT %d", as.integer(n)) else ""
+  pairs <- DBI::dbGetQuery(p$con, paste0("SELECT a, b, rules FROM match_pairs WHERE linked ORDER BY a, b", limit))
+  pairs$rules <- I(lapply(pairs$rules, as.character))
+  pairs
+}
+
+# Everything a run's result depends on, as the app keeps it to tell when the
+# result is out of date.
+run_inputs <- function(p) {
+  list(
+    cleaning = applied_mapping(p),
+    rules = stored_rules(p),
+    settings = fz_match_settings(p),
+    fuzzy = fz_fuzzy_settings(p)
+  )
+}
+
+# Fuzzy settings that can find and score Candidate pairs, or NULL.
+runnable_fuzzy <- function(p, mapping) {
+  settings <- fz_fuzzy_settings(p)
+  if (is.null(settings)) return(NULL)
+  if (length(enabled_blocking(settings)) == 0 || length(scored_fields(settings, mapping)) == 0) return(NULL)
+  if (identical(settings$scoring, "probabilistic")) {
+    # shortcut: probabilistic scoring arrives in slice 6; until then it is refused.
+    fz_abort("PROBABILISTIC_NOT_SUPPORTED_YET", "Probabilistic scoring is not supported by the fuzzle package yet.")
+  }
+  settings
+}
+
+# The switched-on Blocking rules that have keys.
+enabled_blocking <- function(settings) {
+  Filter(function(r) isTRUE(r$enabled) && length(r$keys) > 0, settings$blockingRules)
+}
+
+# SQL joining each pair in alias `p` to its Verdict, as alias `v`.
+verdict_join <- function(pairing) {
+  sprintf("LEFT JOIN verdicts v ON v.dataset_a = %s AND v.dataset_b = %s AND v.a = p.a AND v.b = p.b",
+    pairing[1], pairing[2])
+}
+
+# What the link found, counted in temp table `link_counts` (kind, key, n).
+count_link <- function(p, skipped, fuzzy) {
+  sql <- "CREATE OR REPLACE TEMP TABLE link_counts AS
+    SELECT 'exact' AS kind, rule_index::BIGINT AS key, count(*)::UBIGINT AS n
+    FROM exact_stage GROUP BY rule_index"
+  if (fuzzy) {
+    sql <- paste(sql, "UNION ALL SELECT 'block', rule_index, count(*) FROM candidate_stage GROUP BY rule_index
+      UNION ALL SELECT 'nonMatch', 0, count(*) FROM scored_stage WHERE band = 'nonMatch'
+      UNION ALL SELECT 'vetoed', 0, count(*) FROM scored_stage WHERE vetoed
+      UNION ALL SELECT 'bin', bin, pairs FROM histogram_stage")
+  }
+  for (index in seq_along(skipped)) {
+    sql <- paste(sql, sprintf("UNION ALL SELECT 'skipped', %d, %s", index - 1L, format(skipped[[index]]$values, scientific = FALSE)))
+  }
+  DBI::dbExecute(p$con, sql)
+}
+
+# Builds groups from the Matches in `pair_stage` into temp table
+# `group_stage (side, record_id, group_id)`, by giving every Record the
+# smallest label it is joined to.
+stage_groups <- function(p, datasets) {
+  ids <- mapping_ids(datasets)
+  if (length(ids) == 1) {
+    nodes <- sprintf("SELECT record_id AS node FROM %s", clean_table(ids))
+    b_offset <- "0"
+  } else {
+    nodes <- sprintf("SELECT record_id AS node FROM %s UNION ALL SELECT record_id + %s FROM %s",
+      clean_table(ids[1]), SIDE_B_OFFSET, clean_table(ids[2]))
+    b_offset <- SIDE_B_OFFSET
+  }
+  DBI::dbExecute(p$con, sprintf("CREATE OR REPLACE TEMP TABLE group_edges AS
+      SELECT DISTINCT a AS x, b + %s AS y FROM pair_stage WHERE %s
+      UNION SELECT DISTINCT b + %s, a FROM pair_stage WHERE %s", b_offset, LINKED_SQL, b_offset, LINKED_SQL))
+  # Only Records with a linked pair can change label, so only they are relabelled.
+  DBI::dbExecute(p$con, "CREATE OR REPLACE TEMP TABLE group_labels AS
+      SELECT x AS node, x AS label FROM (SELECT DISTINCT x FROM group_edges)")
+  repeat {
+    DBI::dbExecute(p$con, "CREATE OR REPLACE TEMP TABLE group_next AS
+        SELECT l.node, least(l.label, coalesce(min(n.label), l.label)) AS label
+        FROM group_labels l
+        LEFT JOIN group_edges e ON e.x = l.node
+        LEFT JOIN group_labels n ON n.node = e.y
+        GROUP BY l.node, l.label")
+    changed <- query_value(p$con, "SELECT count(*) FROM group_next n JOIN group_labels l USING (node) WHERE n.label <> l.label")
+    DBI::dbExecute(p$con, "DROP TABLE group_labels")
+    DBI::dbExecute(p$con, "ALTER TABLE group_next RENAME TO group_labels")
+    if (changed == 0) break
+  }
+  DBI::dbExecute(p$con, sprintf("CREATE OR REPLACE TEMP TABLE group_stage AS
+      SELECT CASE WHEN node >= %s THEN 1 ELSE 0 END AS side,
+             node %% %s AS record_id,
+             dense_rank() OVER (ORDER BY label) AS group_id
+      FROM (
+          SELECT node, label FROM group_labels
+          UNION ALL
+          SELECT n.node, n.node FROM (%s) n ANTI JOIN group_labels l ON l.node = n.node
+      )", SIDE_B_OFFSET, SIDE_B_OFFSET, nodes))
+  DBI::dbExecute(p$con, "DROP TABLE group_labels")
+  DBI::dbExecute(p$con, "DROP TABLE group_edges")
+}
+
+# SQL replacing the summary of the Match groups of two or more Records.
+group_summary_sql <- function() {
+  member <- "g.side = 0 AND g.record_id = p.a"
+  c("DELETE FROM group_summary", sprintf("INSERT INTO group_summary
+     WITH sizes AS (
+         SELECT group_id, count(*) AS size,
+                count(*) FILTER (WHERE side = 0) AS a_records,
+                count(*) FILTER (WHERE side = 1) AS b_records
+         FROM group_members GROUP BY group_id HAVING count(*) > 1
+     ),
+     linked AS (SELECT * FROM match_pairs WHERE linked),
+     group_rules AS (
+         SELECT group_id, list(DISTINCT rule_name ORDER BY rule_name) AS rules
+         FROM (SELECT g.group_id, unnest(p.rules) AS rule_name
+               FROM linked p JOIN group_members g ON %s)
+         GROUP BY group_id
+     ),
+     group_scores AS (
+         SELECT g.group_id, min(p.score) AS lowest_score
+         FROM linked p JOIN group_members g ON %s
+         GROUP BY g.group_id
+     )
+     SELECT s.group_id, s.size, s.a_records, s.b_records, coalesce(r.rules, []::VARCHAR[]), sc.lowest_score
+     FROM sizes s LEFT JOIN group_rules r USING (group_id)
+     LEFT JOIN group_scores sc USING (group_id)", member, member))
+}
+
+# Groups holding both Records of a pair judged Unmatched, from `members`.
+conflicts_sql <- function(datasets, members) {
+  ids <- mapping_ids(datasets)
+  pairing <- if (length(ids) > 1) ids else c(ids, ids)
+  sprintf("SELECT DISTINCT ga.group_id FROM verdicts v
+     JOIN %s ga ON ga.side = 0 AND ga.record_id = v.a
+     JOIN %s gb ON gb.side = %d AND gb.record_id = v.b
+     WHERE v.dataset_a = %s AND v.dataset_b = %s AND v.verdict = 'unmatched'
+       AND ga.group_id = gb.group_id", members, members, length(ids) - 1L, pairing[1], pairing[2])
+}
+
+# The run's key figures, in the app's MatchSummary shape.
+staged_summary <- function(p, rules, skipped, datasets) {
+  pairs_per_rule <- lapply(seq_along(rules), function(index) list(rule = rules[[index]]$name,
+    pairs = query_value(p$con, "SELECT coalesce(sum(n), 0)::UBIGINT FROM run_counts WHERE kind = 'exact' AND key = ?",
+      list(index - 1L))))
+  sides <- DBI::dbGetQuery(p$con, "SELECT side, count(*) AS n FROM group_stage GROUP BY side ORDER BY side")
+  large <- fz_match_settings(p)$largeGroupSize
+  figures <- DBI::dbGetQuery(p$con, sprintf("SELECT count(*) AS groups, coalesce(max(n), 0) AS largest,
+      coalesce(sum(n) FILTER (WHERE n > 1), 0) AS matched, coalesce(sum(n) FILTER (WHERE n = 1), 0) AS unmatched,
+      count(*) FILTER (WHERE n > %s) AS flagged
+    FROM (SELECT count(*) AS n FROM group_stage GROUP BY group_id)", format(large, scientific = FALSE)))
+  list(
+    records = lapply(seq_len(nrow(sides)), function(i) list(side = if (sides$side[i] == 1) "b" else "a", records = sides$n[i])),
+    matchedRecords = figures$matched,
+    unmatchedRecords = figures$unmatched,
+    groups = figures$groups,
+    largestGroup = figures$largest,
+    flaggedGroups = figures$flagged,
+    pairsPerRule = pairs_per_rule,
+    skipped = skipped,
+    runTimeMs = 0,
+    blocking = list(),
+    bands = list(matched = 0, review = 0, nonMatch = 0),
+    vetoed = 0,
+    conflictingGroups = query_value(p$con, sprintf("SELECT count(*) FROM (%s)", conflicts_sql(datasets, "group_stage"))),
+    # shortcut: no Heavy spill / Many pairs warnings; R does not measure spill per Stage.
+    warnings = list()
+  )
+}
+
+drop_temp_tables <- function(p, tables) {
+  if (!isTRUE(p$open)) return()
+  for (table in tables) try(DBI::dbExecute(p$con, sprintf("DROP TABLE IF EXISTS temp.main.%s", table)), silent = TRUE)
+}
+
+# Finds Candidate pairs, scores every pair a rule or blocking found, and
+# leaves the kept ones in `pair_stage` with their Band and Blocking rules.
+stage_fuzzy <- function(p, settings, blocking, mapping, left, right, limit, stage) {
+  exec <- function(...) for (sql in c(...)) DBI::dbExecute(p$con, sql)
+  projected <- projected_fields(mapping)
+  exec("CREATE OR REPLACE TEMP TABLE candidate_stage (a BIGINT, b BIGINT, rule_index INTEGER)")
+  for (index in seq_along(blocking)) {
+    since <- proc.time()[["elapsed"]]
+    rule <- blocking[[index]]
+    sql <- candidate_sql(rule, left, right, limit, projected)
+    exec(sql$prepare)
+    rows <- DBI::dbExecute(p$con, sprintf("INSERT INTO candidate_stage SELECT a, b, %d FROM (%s)", index - 1L, sql$pairs))
+    stage(paste0("Blocking: ", rule$name), rows, since)
+    fz_message(sprintf("Blocking rule '%s': %s Candidate pairs.", rule$name, format(rows, big.mark = ",")))
+  }
+  since <- proc.time()[["elapsed"]]
+  scored <- scored_fields(settings, mapping)
+  scorer <- list(kind = settings$scoring)
+  scored_sql <- scored_pairs_sql(settings, scored, scorer, left, right %||% left)
+  band <- band_sql(settings$upperThreshold, settings$lowerThreshold)
+  exec("CREATE OR REPLACE TEMP TABLE exact AS
+      SELECT a, b, list(rule_name ORDER BY rule_index) AS rules FROM exact_stage GROUP BY a, b",
+    "CREATE OR REPLACE TEMP TABLE pairs AS SELECT a, b FROM exact_stage UNION SELECT a, b FROM candidate_stage",
+    paste("CREATE OR REPLACE TEMP TABLE score_cp AS", scored_sql))
+  stage("Scoring", query_value(p$con, "SELECT count(*) FROM score_cp"), since)
+  # Reviewed pairs neither a rule nor blocking found are scored on their own,
+  # and stay out of the counts.
+  exec("CREATE OR REPLACE TEMP TABLE unfound AS
+      SELECT a, b FROM reviewed r WHERE NOT EXISTS (SELECT 1 FROM score_cp s WHERE s.a = r.a AND s.b = r.b)",
+    "CREATE OR REPLACE TEMP TABLE pairs AS SELECT a, b FROM unfound",
+    sprintf("CREATE OR REPLACE TEMP TABLE scored_stage AS
+      SELECT *, %s AS band FROM (SELECT * FROM score_cp UNION ALL (%s))", band, scored_sql),
+    "CREATE OR REPLACE TEMP TABLE histogram_stage AS
+      SELECT least(floor(score), 100)::INTEGER AS bin, count(*)::UBIGINT AS pairs
+      FROM scored_stage ANTI JOIN unfound USING (a, b)
+      WHERE NOT vetoed AND score IS NOT NULL GROUP BY bin
+      UNION ALL
+      SELECT -1, count(*)::UBIGINT FROM scored_stage ANTI JOIN unfound USING (a, b) WHERE vetoed",
+    sprintf("CREATE OR REPLACE TEMP TABLE pair_stage AS
+      SELECT s.*, []::VARCHAR[] AS blocks FROM scored_stage s
+      WHERE len(rules) > 0 OR score >= %d
+         OR EXISTS (SELECT 1 FROM reviewed r WHERE r.a = s.a AND r.b = s.b)", as.integer(settings$keepFrom)))
+  # Each kept pair's Blocking rules, in the settings' order.
+  names <- paste(sprintf("CASE WHEN rules & %s <> 0 THEN %s END",
+    format(2^(seq_along(blocking) - 1), scientific = FALSE), sql_string(vapply(blocking, `[[`, "", "name"))), collapse = ", ")
+  exec(sprintf("CREATE OR REPLACE TEMP TABLE pair_blocks AS
+      SELECT a, b, list_filter([%s]::VARCHAR[], name -> name IS NOT NULL) AS blocks
+      FROM (SELECT c.a, c.b, bit_or(1::UBIGINT << c.rule_index) AS rules
+            FROM candidate_stage c JOIN (SELECT a, b FROM pair_stage) p USING (a, b)
+            GROUP BY c.a, c.b)", names),
+    "CREATE OR REPLACE TEMP TABLE pair_stage AS
+      SELECT p.* EXCLUDE (blocks), coalesce(k.blocks, []::VARCHAR[]) AS blocks
+      FROM pair_stage p LEFT JOIN pair_blocks k USING (a, b)",
+    "DROP TABLE pair_blocks")
+}
+
+# One-to-one linking over `pair_stage`: pairs with a Matched Verdict are kept
+# first; then, in rounds, each Match pair that is the best for both of its
+# Records (Exact rule matches first, then by Score, ties to the lower Record
+# IDs). Match pairs not kept become Review.
+keep_best_matches <- function(p) {
+  DBI::dbExecute(p$con, "UPDATE pair_stage SET lost_one_to_one = FALSE")
+  DBI::dbExecute(p$con, "CREATE OR REPLACE TEMP TABLE kept_pairs AS SELECT a, b FROM pair_stage WHERE verdict = 'matched'")
+  repeat {
+    kept <- DBI::dbExecute(p$con, "INSERT INTO kept_pairs
+      WITH open AS (
+          SELECT a, b, (len(rules) > 0)::INTEGER AS by_rule, coalesce(score, 0) AS score
+          FROM pair_stage
+          WHERE band = 'match' AND coalesce(verdict, 'uncertain') = 'uncertain'
+            AND a NOT IN (SELECT a FROM kept_pairs)
+            AND b NOT IN (SELECT b FROM kept_pairs)
+      ),
+      ranked AS (
+          SELECT a, b,
+                 row_number() OVER (PARTITION BY a ORDER BY by_rule DESC, score DESC, b) AS for_a,
+                 row_number() OVER (PARTITION BY b ORDER BY by_rule DESC, score DESC, a) AS for_b
+          FROM open
+      )
+      SELECT a, b FROM ranked WHERE for_a = 1 AND for_b = 1")
+    if (kept == 0) break
+  }
+  # A pair judged Unmatched was never in the running, so lost nothing.
+  DBI::dbExecute(p$con, "UPDATE pair_stage SET band = 'review', lost_one_to_one = TRUE
+    WHERE band = 'match' AND coalesce(verdict, '') <> 'unmatched'
+      AND NOT EXISTS (SELECT 1 FROM kept_pairs k WHERE k.a = pair_stage.a AND k.b = pair_stage.b)")
+  DBI::dbExecute(p$con, "DROP TABLE kept_pairs")
+}
+
+# Adds what blocking and scoring found to `summary`.
+add_fuzzy_summary <- function(p, summary, blocking) {
+  summary$blocking <- lapply(seq_along(blocking), function(index) list(rule = blocking[[index]]$name,
+    pairs = query_value(p$con, "SELECT coalesce(sum(n), 0)::UBIGINT FROM run_counts WHERE kind = 'block' AND key = ?", list(index - 1L))))
+  counts <- DBI::dbGetQuery(p$con, "SELECT (SELECT count(*) FROM pair_stage WHERE band = 'match') AS matched,
+      (SELECT count(*) FROM pair_stage WHERE band = 'review') AS review,
+      (SELECT coalesce(sum(n), 0)::UBIGINT FROM run_counts WHERE kind = 'nonMatch') AS non_match,
+      (SELECT coalesce(sum(n), 0)::UBIGINT FROM run_counts WHERE kind = 'vetoed') AS vetoed")
+  summary$bands <- list(matched = counts$matched, review = counts$review, nonMatch = counts$non_match)
+  summary$vetoed <- counts$vetoed
+  summary
+}

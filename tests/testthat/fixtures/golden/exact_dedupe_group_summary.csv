@@ -1,0 +1,5 @@
+group_id,size,a_records,b_records,lowest_score,rules
+1,2,2,0,,family and dob|same email
+2,2,2,0,,family and dob
+3,2,2,0,,family and dob
+7,2,2,0,,family and dob

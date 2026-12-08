@@ -1,0 +1,11 @@
+name,org,address,date,phone,coords,area,area_code,text,cat,id,email,age,x,y
+"Mr John  SMITH Jr",The Acme Intl Ltd,"Flat 3, 12 High Street, London NW1 6XE",10/12/1815,+44 (0)20 7946 0018,"51.5072, -0.1276",010203004,01 02 03 004,  Héllo  Wörld! ,  Male ,ab-123/x,  Ada@Example.COM ,42,530000.5,180000.25
+"Lovelace, Ada Augusta",Bros. & Sons Mfg Co,"221b Baker St, Marylebone",1815-12-10,020 7946 0018,"-0.1276 51.5072",000000000,0 0 0,Straße Æsir œuvre,FEMALE,N/A,null,  7 ,0,0
+Dr. Grace O'Hopper PhD,Univ of Nowhere Dept,"1600 Amphitheatre Parkway, Mountain View CA 94043-1351",09-12-1906,0044 20 7946 0018,"95, 10",0102,AB CD,"line, with; punct?",unknown,  00123  ,a@b.co,NA,abc,1
+José Núñez,Natl Tech Grp Hldgs Pty,"Apartment 7, 5 Rue de la Paix",23.06.12,(555) 123-4567,"0 0",ABCDEFGHI,,ÆØÅ ł đ ı,,X-1,,,,
+María-José de la Cruz,Big Corp Inc,PO Box 12,5 Mar 2023,+1 555 123 4567,"45.0;-93.5",123456789,12 34 5678,quotes 'single' and ’curly’,M,id 9,,101,123.456,654.321
+,,,,,,,,,,,,,,
+UNKNOWN,-,?,0000-00-00,.,NULL,none,N/A,N/A,-,?,.,unknown,,
+Anne-Marie   St. Clair III,The Association of Things,"Unit 4B, 77 Long Rd, Leeds LS1 4AP",19121225,07700 900123,"181, 50",987654321,9 87 654 321,tab	separated,f,123,X@Y.Z,0,1,2
+O'Brien,Svcs Ltd,10 Downing St SW1A 2AA,1900-01-01,+44 7700 900123,"89.999999, 179.9999999",111111111,1 1 1,café,m,ABC,a+b@c.d,99,-1,-2
+"Smith,John",Svc Assoc Mgmt LLC,Suite 200 Main Ave 90210,31/02/2020,+33 1 23 45 67 89,"10,20",22222222,2 2 2,emoji 😀 text,Female,abc,x@y,1e3,1e3,2e3
