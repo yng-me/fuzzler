@@ -163,34 +163,5 @@ fz_review_status <- function(p) {
 #' @export
 fz_update_groups <- function(p) {
   check_project(p)
-  pairing <- run_pairing(p)
-  datasets <- from_json(query_value(p$con, "SELECT inputs FROM matching_run"))$cleaning$datasets
-  summary <- fz_matching_summary(p)
-  on.exit(drop_temp_tables(p, RUN_TEMP_TABLES), add = TRUE)
-  # Only pairs that can be linked are staged, and only changed links are stored.
-  DBI::dbExecute(p$con, sprintf("CREATE OR REPLACE TEMP TABLE pair_stage AS
-      SELECT p.a, p.b, p.dataset_a, p.dataset_b, p.band, v.verdict
-      FROM match_pairs p %s
-      WHERE p.band = 'match' OR v.verdict = 'matched'", verdict_join(pairing)))
-  stage_groups(p, datasets)
-  figures <- group_figures(p, datasets)
-  summary[names(figures)] <- figures
-  linked <- sprintf("SELECT 1 FROM (SELECT * FROM pair_stage WHERE %s) s
-      WHERE s.a = match_pairs.a AND s.b = match_pairs.b
-        AND s.dataset_a IS NOT DISTINCT FROM match_pairs.dataset_a
-        AND s.dataset_b IS NOT DISTINCT FROM match_pairs.dataset_b", LINKED_SQL)
-  in_transaction(p, {
-    for (sql in c(sprintf("UPDATE match_pairs SET linked = FALSE WHERE linked AND NOT EXISTS (%s)", linked),
-      sprintf("UPDATE match_pairs SET linked = TRUE WHERE NOT linked AND EXISTS (%s)", linked),
-      REVIEW_PAIRS_SQL,
-      "DELETE FROM group_members",
-      "INSERT INTO group_members SELECT side, record_id, group_id FROM group_stage",
-      group_summary_sql(),
-      sprintf("UPDATE verdicts SET grouped = verdict WHERE %s", decided_on(pairing)),
-      sprintf("DELETE FROM verdicts WHERE %s AND verdict IS NULL", decided_on(pairing)))) {
-      DBI::dbExecute(p$con, sql)
-    }
-    DBI::dbExecute(p$con, "UPDATE matching_run SET summary = ?", params = list(to_json(summary)))
-  })
-  invisible(p)
+  rebuild_groups(p, NULL, FALSE)
 }

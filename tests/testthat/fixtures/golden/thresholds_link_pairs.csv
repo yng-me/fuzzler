@@ -1,0 +1,12 @@
+a,b,band,linked,lost_one_to_one
+1,1,match,true,false
+2,2,review,false,false
+3,3,review,false,false
+4,4,match,true,false
+5,4,nonMatch,false,false
+6,5,match,true,false
+7,5,review,false,false
+8,6,review,false,false
+9,6,review,true,false
+10,7,review,false,false
+11,8,review,false,false
