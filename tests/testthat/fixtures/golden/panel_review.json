@@ -1,0 +1,473 @@
+{
+  "afterUpdate": {
+    "matched": 2,
+    "pending": 0,
+    "toReview": 1,
+    "uncertain": 0,
+    "unmatched": 0
+  },
+  "bandCounts": {
+    "matched": 6,
+    "nonMatch": 7,
+    "review": 8
+  },
+  "counts": [
+    2,
+    2,
+    1,
+    0,
+    2
+  ],
+  "details": [
+    {
+      "a": {
+        "cleaned": [
+          "P005",
+          "mary jackson",
+          "1921-04-09",
+          null,
+          "07700900005",
+          "LS14AP",
+          "1 park row leeds",
+          "nasa langley",
+          "53.799800 -1.549000",
+          "14 01 02",
+          null
+        ],
+        "recordId": 5,
+        "values": [
+          "P005",
+          "Mary",
+          "Jackson",
+          "09/04/1921",
+          null,
+          "07700 900005",
+          "LS1 4AP",
+          "1 Park Row Leeds",
+          "NASA Langley",
+          "53.7998, -1.5490",
+          "14",
+          "01",
+          "02",
+          null
+        ]
+      },
+      "acrossGap": true,
+      "b": {
+        "cleaned": [
+          "C01",
+          "mary jackson",
+          "1921-04-09",
+          null,
+          "07700900005",
+          "LS14AP",
+          "1 park row leeds",
+          "nasa langley",
+          "53.799800 -1.549000",
+          "14 01 02",
+          null
+        ],
+        "recordId": 1,
+        "values": [
+          "C01",
+          "Mary",
+          "Jackson",
+          "09/04/1921",
+          null,
+          "07700 900005",
+          "LS1 4AP",
+          "1 Park Row Leeds",
+          "NASA Langley",
+          "53.7998, -1.5490",
+          "14",
+          "01",
+          "02",
+          null,
+          "P005"
+        ]
+      },
+      "band": "match",
+      "blocks": [
+        "family sound and birth year",
+        "postcode start",
+        "nearby",
+        "same district"
+      ],
+      "columnsA": [
+        "id",
+        "given",
+        "family",
+        "dob",
+        "email",
+        "phone",
+        "postcode",
+        "address",
+        "employer",
+        "coords",
+        "region",
+        "district",
+        "ward",
+        "age"
+      ],
+      "columnsB": [
+        "id",
+        "given",
+        "family",
+        "dob",
+        "email",
+        "phone",
+        "postcode",
+        "address",
+        "employer",
+        "coords",
+        "region",
+        "district",
+        "ward",
+        "age",
+        "pid"
+      ],
+      "comparisons": [
+        {
+          "field": "id",
+          "level": "disagree",
+          "matchWeight": null,
+          "points": 0.0,
+          "similarity": null,
+          "weight": 10.0
+        },
+        {
+          "field": "name",
+          "level": "exact",
+          "matchWeight": null,
+          "points": 28.735632183908045,
+          "similarity": 1.0,
+          "weight": 25.0
+        },
+        {
+          "field": "dob",
+          "level": "exact",
+          "matchWeight": null,
+          "points": 22.988505747126435,
+          "similarity": null,
+          "weight": 20.0
+        },
+        {
+          "field": "email",
+          "level": "missing",
+          "matchWeight": null,
+          "points": 0.0,
+          "similarity": null,
+          "weight": 8.0
+        },
+        {
+          "field": "phone",
+          "level": "exact",
+          "matchWeight": null,
+          "points": 6.896551724137931,
+          "similarity": null,
+          "weight": 6.0
+        },
+        {
+          "field": "postcode",
+          "level": "exact",
+          "matchWeight": null,
+          "points": 6.896551724137931,
+          "similarity": null,
+          "weight": 6.0
+        },
+        {
+          "field": "address",
+          "level": "exact",
+          "matchWeight": null,
+          "points": 9.195402298850574,
+          "similarity": 1.0,
+          "weight": 8.0
+        },
+        {
+          "field": "employer",
+          "level": "exact",
+          "matchWeight": null,
+          "points": 4.597701149425287,
+          "similarity": 1.0,
+          "weight": 4.0
+        },
+        {
+          "field": "place",
+          "level": "exact",
+          "matchWeight": null,
+          "points": 5.747126436781609,
+          "similarity": 0.0,
+          "weight": 5.0
+        },
+        {
+          "field": "area",
+          "level": "exact",
+          "matchWeight": null,
+          "points": 3.4482758620689653,
+          "similarity": null,
+          "weight": 3.0
+        },
+        {
+          "field": "age",
+          "level": "missing",
+          "matchWeight": null,
+          "points": 0.0,
+          "similarity": null,
+          "weight": 5.5
+        }
+      ],
+      "datasetA": 1,
+      "datasetB": 3,
+      "decidedAt": null,
+      "fields": [
+        "id",
+        "name",
+        "dob",
+        "email",
+        "phone",
+        "postcode",
+        "address",
+        "employer",
+        "place",
+        "area",
+        "age"
+      ],
+      "lostOneToOne": false,
+      "matchWeight": null,
+      "rules": [],
+      "score": 88.50574712643679,
+      "sourceIdA": [],
+      "sourceIdB": [],
+      "verdict": null,
+      "vetoed": false
+    },
+    {
+      "a": {
+        "cleaned": [
+          "S101",
+          "peter parker",
+          "2001-08-10",
+          "peter@example.com",
+          "07700900099",
+          "NY11AA",
+          "20 ingram st",
+          "daily bugle",
+          "40.712800 -74.006000",
+          "30 01 01",
+          "23"
+        ],
+        "recordId": 9,
+        "values": [
+          "S101",
+          "Peter Parker",
+          "2001-08-10",
+          "peter@example.com",
+          "07700900099",
+          "NY1 1AA",
+          "20 Ingram Street",
+          "Daily Bugle",
+          "40.7128, -74.0060",
+          "30",
+          "01",
+          "01",
+          "23"
+        ]
+      },
+      "acrossGap": false,
+      "b": {
+        "cleaned": [
+          "C05",
+          "peter parker",
+          "2001-08-10",
+          "peter@example.com",
+          "07700900099",
+          "NY11AA",
+          "20 ingram st",
+          "daily bugle",
+          "40.712800 -74.006000",
+          "30 01 01",
+          "25"
+        ],
+        "recordId": 5,
+        "values": [
+          "C05",
+          "Peter",
+          "Parker",
+          "10/08/2001",
+          "peter@example.com",
+          "07700 900099",
+          "NY1 1AA",
+          "20 Ingram Street",
+          "Daily Bugle",
+          "40.7128, -74.0060",
+          "30",
+          "01",
+          "01",
+          "25",
+          "PP1"
+        ]
+      },
+      "band": "match",
+      "blocks": [
+        "family sound and birth year",
+        "postcode start",
+        "same email",
+        "nearby",
+        "same district"
+      ],
+      "columnsA": [
+        "ref",
+        "name",
+        "birth",
+        "mail",
+        "tel",
+        "post_code",
+        "addr",
+        "org",
+        "location",
+        "reg",
+        "dist",
+        "wd",
+        "age_years"
+      ],
+      "columnsB": [
+        "id",
+        "given",
+        "family",
+        "dob",
+        "email",
+        "phone",
+        "postcode",
+        "address",
+        "employer",
+        "coords",
+        "region",
+        "district",
+        "ward",
+        "age",
+        "pid"
+      ],
+      "comparisons": [
+        {
+          "field": "id",
+          "level": "disagree",
+          "matchWeight": null,
+          "points": 0.0,
+          "similarity": null,
+          "weight": 10.0
+        },
+        {
+          "field": "name",
+          "level": "exact",
+          "matchWeight": null,
+          "points": 24.875621890547265,
+          "similarity": 1.0,
+          "weight": 25.0
+        },
+        {
+          "field": "dob",
+          "level": "exact",
+          "matchWeight": null,
+          "points": 19.90049751243781,
+          "similarity": null,
+          "weight": 20.0
+        },
+        {
+          "field": "email",
+          "level": "exact",
+          "matchWeight": null,
+          "points": 7.960199004975125,
+          "similarity": null,
+          "weight": 8.0
+        },
+        {
+          "field": "phone",
+          "level": "exact",
+          "matchWeight": null,
+          "points": 5.970149253731344,
+          "similarity": null,
+          "weight": 6.0
+        },
+        {
+          "field": "postcode",
+          "level": "exact",
+          "matchWeight": null,
+          "points": 5.970149253731344,
+          "similarity": null,
+          "weight": 6.0
+        },
+        {
+          "field": "address",
+          "level": "exact",
+          "matchWeight": null,
+          "points": 7.960199004975125,
+          "similarity": 1.0,
+          "weight": 8.0
+        },
+        {
+          "field": "employer",
+          "level": "exact",
+          "matchWeight": null,
+          "points": 3.9800995024875623,
+          "similarity": 1.0,
+          "weight": 4.0
+        },
+        {
+          "field": "place",
+          "level": "exact",
+          "matchWeight": null,
+          "points": 4.975124378109452,
+          "similarity": 0.0,
+          "weight": 5.0
+        },
+        {
+          "field": "area",
+          "level": "exact",
+          "matchWeight": null,
+          "points": 2.985074626865672,
+          "similarity": null,
+          "weight": 3.0
+        },
+        {
+          "field": "age",
+          "level": "exact",
+          "matchWeight": null,
+          "points": 5.472636815920398,
+          "similarity": null,
+          "weight": 5.5
+        }
+      ],
+      "datasetA": 2,
+      "datasetB": 3,
+      "decidedAt": null,
+      "fields": [
+        "id",
+        "name",
+        "dob",
+        "email",
+        "phone",
+        "postcode",
+        "address",
+        "employer",
+        "place",
+        "area",
+        "age"
+      ],
+      "lostOneToOne": false,
+      "matchWeight": null,
+      "rules": [],
+      "score": 90.04975124378109,
+      "sourceIdA": [],
+      "sourceIdB": [],
+      "verdict": null,
+      "vetoed": false
+    }
+  ],
+  "status": {
+    "matched": 2,
+    "pending": 2,
+    "toReview": 2,
+    "uncertain": 0,
+    "unmatched": 0
+  }
+}

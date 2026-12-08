@@ -4,12 +4,15 @@
 \alias{fz_pair_details}
 \title{Pair details}
 \usage{
-fz_pair_details(p, a, b)
+fz_pair_details(p, a, b, dataset_a = NULL, dataset_b = NULL)
 }
 \arguments{
 \item{p}{A \code{fuzzle_project} from \code{fz_create_project()} or \code{fz_open_project()}.}
 
 \item{a, b}{The pair's Record IDs, as \code{\link[=fz_matched_pairs]{fz_matched_pairs()}} gives them.}
+
+\item{dataset_a, dataset_b}{In a Panel, the Waves of \code{a} and \code{b}, by name
+or ID; ignored otherwise.}
 }
 \value{
 A list: \code{a} and \code{b} (each Record's imported values, a one-row data
@@ -17,7 +20,8 @@ frame), \code{fields} (a data frame of each compared Field's cleaned values,
 \code{level}, \code{similarity}, \code{weight}, \code{points} (its share of a weighted
 Score) and \code{match_weight} (log2(m / u) under probabilistic scoring)),
 and the pair's \code{score}, \code{match_weight}, \code{band}, \code{rules}, \code{blocks},
-\code{vetoed}, \code{verdict}, \code{decided_at} and \code{lost_one_to_one}.
+\code{vetoed}, \code{verdict}, \code{decided_at} and \code{lost_one_to_one}; in a Panel,
+\code{across_gap} too: whether the pair skips a Wave.
 }
 \description{
 One of the last run's pairs: both Records as imported, and how each

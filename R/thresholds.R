@@ -79,7 +79,6 @@ pairs_not_kept <- function(p, keep_from, bands) {
 # re-banded and one-to-one linking re-applied; `save` keeps them as the
 # settings' and the run's thresholds.
 rebuild_groups <- function(p, thresholds, save) {
-  pairing <- run_pairing(p)
   inputs <- from_json(query_value(p$con, "SELECT inputs FROM matching_run"))
   datasets <- inputs$cleaning$datasets
   fuzzy <- inputs$fuzzy
@@ -88,19 +87,19 @@ rebuild_groups <- function(p, thresholds, save) {
   # One-to-one linking changes Bands pair by pair, so it works over, and
   # stores, every pair. Otherwise only pairs that can be linked are staged,
   # and only the pairs whose Band or link changed are updated.
-  whole <- !is.null(thresholds) && isTRUE(fuzzy$oneToOne) && length(mapping_ids(datasets)) > 1
+  whole <- !is.null(thresholds) && isTRUE(fuzzy$oneToOne) && identical(datasets$mode, "link")
   on.exit(drop_temp_tables(p, RUN_TEMP_TABLES), add = TRUE)
   if (whole) {
     DBI::dbExecute(p$con, sprintf("CREATE OR REPLACE TEMP TABLE pair_stage AS
         SELECT p.a, p.b, p.rules, p.score, p.levels, p.vetoed, %s AS band, p.blocks,
                p.dataset_a, p.dataset_b, p.lost_one_to_one, v.verdict
-        FROM match_pairs p %s", band, verdict_join(pairing)))
+        FROM match_pairs p %s", band, run_verdict_join(datasets)))
     keep_best_matches(p)
   } else {
     DBI::dbExecute(p$con, sprintf("CREATE OR REPLACE TEMP TABLE pair_stage AS
         SELECT p.a, p.b, p.dataset_a, p.dataset_b, %s AS band, v.verdict
         FROM match_pairs p %s
-        WHERE (%s) = 'match' OR v.verdict = 'matched'", band, verdict_join(pairing), band))
+        WHERE (%s) = 'match' OR v.verdict = 'matched'", band, run_verdict_join(datasets), band))
   }
   stage_groups(p, datasets)
   figures <- group_figures(p, datasets)
@@ -132,9 +131,13 @@ rebuild_groups <- function(p, thresholds, save) {
     for (sql in c(store, REVIEW_PAIRS_SQL,
       "DELETE FROM group_members",
       "INSERT INTO group_members SELECT side, record_id, group_id FROM group_stage",
-      group_summary_sql(datasets),
-      sprintf("UPDATE verdicts SET grouped = verdict WHERE %s", decided_on(pairing)),
-      sprintf("DELETE FROM verdicts WHERE %s AND verdict IS NULL", decided_on(pairing)))) {
+      group_summary_sql(datasets))) {
+      DBI::dbExecute(p$con, sql)
+    }
+    assign_panel_ids(p, datasets)
+    for (sql in c("DELETE FROM household_ids", "DELETE FROM household_events",
+      sprintf("UPDATE verdicts SET grouped = verdict WHERE %s", run_decided_on(datasets)),
+      sprintf("DELETE FROM verdicts WHERE %s AND verdict IS NULL", run_decided_on(datasets)))) {
       DBI::dbExecute(p$con, sql)
     }
     if (!is.null(settings)) write_fuzzy(p, settings)

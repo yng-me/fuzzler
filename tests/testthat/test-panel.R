@@ -77,5 +77,61 @@ test_that("Panels refuse what the engine refuses", {
   fz_apply_cleaning(p)
   fz_run_matching(p)
   expect_fuzzle_error(fz_choose_datasets(p, "a"), "PANEL_CANNOT_GO_BACK")
-  expect_fuzzle_error(fz_review_status(p), "PANEL_NOT_SUPPORTED")
+  expect_fuzzle_error(fz_set_verdicts(p, 1, 1, "matched"), "INVALID_PAIRS")
+  expect_fuzzle_error(fz_export(p, tempfile()), "PANEL_NOT_SUPPORTED")
 })
+
+# The engine's review session on the weighted Panel (`panel_review_*`):
+# Verdicts across Waves, undo, then groups updated; then thresholds moved.
+expected_review <- jsonlite::fromJSON(golden("panel_review.json"), simplifyVector = FALSE)
+
+for (stop in c("update", "thresholds")) {
+  test_that(paste("Panel review matches the Fuzzle engine:", stop), {
+    p <- panel_project(FALSE)
+    counts <- c(
+      fz_set_verdicts(p, c(3, 7), c(3, 5), "matched", 1, 2),
+      fz_set_verdicts(p, c(5, 3), c(2, 3), "unmatched", c(2, 1), c(3, 2)),
+      fz_set_verdicts(p, 5, 1, "uncertain", "a", "c"),
+      fz_undo(p) * 0,
+      fz_undo(p, 2))
+    status <- fz_review_status(p)
+    details <- list(fz_pair_details(p, 5, 1, 1, 3), fz_pair_details(p, 9, 5, 2, 3))
+    fz_update_groups(p)
+    name <- paste0("panel_review_", stop)
+    if (stop == "thresholds") {
+      fz_apply_thresholds(p, 85, 60)
+      expect_equal(fz_band_counts(p, 90, 70), expected_review$bandCounts[c("matched", "review", "nonMatch")])
+    } else {
+      expect_equal(counts, unlist(expected_review$counts))
+      camel <- function(x) setNames(x, c("toReview", "uncertain", "matched", "unmatched", "pending"))
+      expect_equal(camel(status)[names(expected_review$status)], expected_review$status, ignore_attr = TRUE)
+      expect_equal(camel(fz_review_status(p))[names(expected_review$afterUpdate)], expected_review$afterUpdate, ignore_attr = TRUE)
+      expect_equal(nrow(fz_review_pairs(p)), 1)
+      expect_equal(names(fz_decisions(p))[2:3], c("dataset_a", "dataset_b"))
+      for (i in 1:2) {
+        e <- expected_review$details[[i]]
+        expect_equal(details[[i]]$score, e$score, tolerance = 1e-12)
+        expect_equal(details[[i]]$across_gap, e$acrossGap)
+        expect_equal(details[[i]]$fields$level, vapply(e$comparisons, `[[`, "", "level"))
+        expect_equal(details[[i]]$fields$points, vapply(e$comparisons, `[[`, 0, "points"), tolerance = 1e-12)
+        expect_equal(details[[i]]$verdict, e$verdict %||% NA_character_)
+      }
+    }
+    file <- function(table) paste0(name, "_", table, ".csv")
+    expect_golden(p, "SELECT * EXCLUDE (decided_at) FROM decisions ORDER BY seq", file("decisions"))
+    expect_golden(p, "SELECT * EXCLUDE (decided_at) FROM verdicts ORDER BY ALL", file("verdicts"))
+    expect_golden(p, "SELECT dataset_a, dataset_b, a, b, band, linked, lost_one_to_one FROM match_pairs ORDER BY ALL", file("pairs"))
+    expect_golden(p, "SELECT dataset_a, dataset_b, a, b FROM review_pairs ORDER BY ALL", file("review_pairs"))
+    expect_golden(p, "SELECT * FROM group_members ORDER BY side, record_id", file("groups"))
+    expect_golden(p, "SELECT group_id, size, a_records, b_records, array_to_string(rules, '|') AS rules,
+        round(lowest_score, 6)::VARCHAR AS lowest_score FROM group_summary ORDER BY group_id", file("group_summary"))
+    expect_golden(p, "SELECT * FROM panel_ids ORDER BY dataset, record_id", file("panel_ids"))
+    expect_golden(p, "SELECT * EXCLUDE (changed_at) FROM panel_id_changes ORDER BY seq", file("panel_id_changes"))
+    run <- DBI::dbGetQuery(p$con, sprintf("SELECT * FROM read_csv('%s', all_varchar = true)", golden(file("run"))))
+    expected <- jsonlite::fromJSON(run$summary, simplifyVector = FALSE)
+    expected$panelLinks <- lapply(expected$panelLinks, function(l) modifyList(l, list(kept = FALSE)))
+    summary <- fz_matching_summary(p)
+    expected$runTimeMs <- summary$runTimeMs <- NULL
+    expect_equal(summary, expected)
+  })
+}

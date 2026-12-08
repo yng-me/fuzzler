@@ -4,19 +4,48 @@
 
 VERDICTS <- c("matched", "unmatched", "uncertain")
 
-# The Datasets the last run's pairs join, as Verdicts name them.
-run_pairing <- function(p) {
+# The Datasets the last run took part with.
+run_datasets <- function(p) {
   inputs <- query_value(p$con, "SELECT inputs FROM matching_run")
   if (is.na(inputs)) fz_abort("MATCHING_NOT_RUN", "Run matching first.")
-  ids <- mapping_ids(from_json(inputs)$cleaning$datasets)
+  from_json(inputs)$cleaning$datasets
+}
+
+# The Datasets a Dedupe or Link run's pairs join, as Verdicts name them.
+pairing_of <- function(datasets) {
+  ids <- mapping_ids(datasets)
   if (length(ids) > 1) ids else c(ids, ids)
 }
 
+run_pairing <- function(p) pairing_of(run_datasets(p))
+
 decided_on <- function(pairing) sprintf("dataset_a = %s AND dataset_b = %s", pairing[1], pairing[2])
 
-# Rows of `decisions` on `pairing` whose action can still be undone.
-undoable_sql <- function(pairing) {
-  mine <- decided_on(pairing)
+is_panel <- function(datasets) identical(datasets$mode, "panel")
+
+# SQL joining each pair in alias `p` to its Verdict, as alias `v`: a
+# Panel's pairs name their own Waves.
+run_verdict_join <- function(datasets) {
+  if (!is_panel(datasets)) return(verdict_join(pairing_of(datasets)))
+  "LEFT JOIN verdicts v ON v.dataset_a = p.dataset_a AND v.dataset_b = p.dataset_b AND v.a = p.a AND v.b = p.b"
+}
+
+# The Datasets of `n` pairs: a Panel's as given, by name or ID, else the run's own.
+pair_datasets <- function(p, datasets, dataset_a, dataset_b, n) {
+  if (!is_panel(datasets)) {
+    pairing <- pairing_of(datasets)
+    return(list(a = rep(pairing[1], n), b = rep(pairing[2], n)))
+  }
+  if (is.null(dataset_a) || is.null(dataset_b)) {
+    fz_abort("INVALID_PAIRS", "A Panel's pairs need `dataset_a` and `dataset_b`: the Waves of `a` and `b`.")
+  }
+  id <- function(d) rep_len(vapply(as.list(d), function(x) as.numeric(dataset_id(p, x)), 0), n)
+  list(a = id(dataset_a), b = id(dataset_b))
+}
+
+# Rows of `decisions` on `datasets` whose action can still be undone.
+undoable_sql <- function(datasets) {
+  mine <- run_decided_on(datasets)
   sprintf("%s AND undoes IS NULL
      AND action NOT IN (SELECT undoes FROM decisions WHERE %s AND undoes IS NOT NULL)", mine, mine)
 }
@@ -34,29 +63,37 @@ undoable_sql <- function(pairing) {
 #'
 #' @inheritParams fz_records
 #' @param a,b Record IDs of the pairs, as [fz_matched_pairs()] gives them.
+#' @param dataset_a,dataset_b In a Panel, the Waves of `a` and `b`: their
+#'   Datasets by name or ID, recycled; ignored otherwise.
 #' @param verdict `"matched"`, `"unmatched"`, `"uncertain"`, or `NULL` to clear.
 #' @param action The action to undo, from `fz_decisions()`; by default the
 #'   latest that is not an undo and was not undone.
 #' @return `fz_set_verdicts()` and `fz_undo()`: how many pairs changed.
-#'   `fz_review_pairs()`: a data frame of `a`, `b`, `score` and `rules`.
-#'   `fz_decisions()`: a data frame, newest first. `fz_review_status()`: a
+#'   `fz_review_pairs()`: a data frame of `a`, `b`, `score` and `rules`;
+#'   in a Panel, `dataset_a` and `dataset_b` first.
+#'   `fz_decisions()`: a data frame, newest first; in a Panel, with each
+#'   pair's `dataset_a` and `dataset_b`. `fz_review_status()`: a
 #'   list of counts. `fz_update_groups()`: `p`, invisibly.
 #' @export
-fz_set_verdicts <- function(p, a, b, verdict) {
+fz_set_verdicts <- function(p, a, b, verdict, dataset_a = NULL, dataset_b = NULL) {
   check_project(p)
   if (!is.null(verdict) && !(length(verdict) == 1 && verdict %in% VERDICTS)) {
     fz_abort("INVALID_VERDICT", "`verdict` must be \"matched\", \"unmatched\", \"uncertain\" or NULL.")
   }
   if (length(a) != length(b)) fz_abort("INVALID_PAIRS", "`a` and `b` must be the same length.")
-  pairing <- run_pairing(p)
+  datasets <- run_datasets(p)
   if (length(a) == 0) return(0)
-  DBI::dbWriteTable(p$con, "chosen_input", data.frame(a = as.character(a), b = as.character(b)),
+  in_datasets <- pair_datasets(p, datasets, dataset_a, dataset_b, length(a))
+  # A run made before pairs named their Datasets has only its own two.
+  pairing <- if (is_panel(datasets)) c(0, 0) else pairing_of(datasets)
+  DBI::dbWriteTable(p$con, "chosen_input", data.frame(dataset_a = as.character(in_datasets$a),
+      dataset_b = as.character(in_datasets$b), a = as.character(a), b = as.character(b)),
     temporary = TRUE, overwrite = TRUE)
   on.exit(drop_temp_tables(p, c("chosen_input", "chosen_pairs")), add = TRUE)
   DBI::dbExecute(p$con, sprintf("CREATE OR REPLACE TEMP TABLE chosen_pairs AS
-      SELECT DISTINCT %s::BIGINT AS dataset_a, %s::BIGINT AS dataset_b, a::BIGINT AS a, b::BIGINT AS b,
+      SELECT DISTINCT dataset_a::BIGINT AS dataset_a, dataset_b::BIGINT AS dataset_b, a::BIGINT AS a, b::BIGINT AS b,
              %s AS verdict
-      FROM chosen_input", pairing[1], pairing[2], if (is.null(verdict)) "NULL::VARCHAR" else sql_string(verdict)))
+      FROM chosen_input", if (is.null(verdict)) "NULL::VARCHAR" else sql_string(verdict)))
   kept <- query_value(p$con, sprintf("SELECT count(*) FROM chosen_pairs c JOIN match_pairs p
       ON coalesce(p.dataset_a, %s) = c.dataset_a AND coalesce(p.dataset_b, %s) = c.dataset_b
          AND p.a = c.a AND p.b = c.b", pairing[1], pairing[2]))
@@ -70,13 +107,13 @@ fz_set_verdicts <- function(p, a, b, verdict) {
 #' @export
 fz_undo <- function(p, action = NULL) {
   check_project(p)
-  pairing <- run_pairing(p)
+  datasets <- run_datasets(p)
   if (is.null(action)) {
-    action <- query_value(p$con, sprintf("SELECT max(action) FROM decisions WHERE %s", undoable_sql(pairing)))
+    action <- query_value(p$con, sprintf("SELECT max(action) FROM decisions WHERE %s", undoable_sql(datasets)))
     if (is.na(action)) fz_abort("NOTHING_TO_UNDO", "There is nothing to undo.")
   }
   action <- as.integer(action)
-  if (!query_value(p$con, sprintf("SELECT count(*) > 0 FROM decisions WHERE action = %d AND %s", action, undoable_sql(pairing)))) {
+  if (!query_value(p$con, sprintf("SELECT count(*) > 0 FROM decisions WHERE action = %d AND %s", action, undoable_sql(datasets)))) {
     fz_abort("CANNOT_UNDO", "That action cannot be undone: it is an undo, was already undone, or is not in this project.")
   }
   on.exit(drop_temp_tables(p, "chosen_pairs"), add = TRUE)
@@ -86,7 +123,7 @@ fz_undo <- function(p, action = NULL) {
       FROM (SELECT * FROM decisions WHERE %s) d
       LEFT JOIN verdicts v ON v.dataset_a = d.dataset_a AND v.dataset_b = d.dataset_b
                            AND v.a = d.a AND v.b = d.b
-      WHERE d.action = %d AND coalesce(v.verdict, '') = coalesce(d.verdict, '')", decided_on(pairing), action))
+      WHERE d.action = %d AND coalesce(v.verdict, '') = coalesce(d.verdict, '')", run_decided_on(datasets), action))
   decide_chosen(p, action)
 }
 
@@ -123,10 +160,11 @@ decide_chosen <- function(p, undoes) {
 #' @export
 fz_review_pairs <- function(p, n = Inf) {
   check_project(p)
-  pairing <- run_pairing(p)
+  datasets <- run_datasets(p)
   limit <- if (is.finite(n)) sprintf(" LIMIT %d", as.integer(n)) else ""
-  pairs <- DBI::dbGetQuery(p$con, paste0(sprintf("SELECT p.a, p.b, p.score, p.rules FROM review_pairs p %s
-      WHERE v.verdict IS NULL ORDER BY p.score DESC NULLS LAST, p.a, p.b", verdict_join(pairing)), limit))
+  pairs <- DBI::dbGetQuery(p$con, paste0(sprintf("SELECT %sp.a, p.b, p.score, p.rules FROM review_pairs p %s
+      WHERE v.verdict IS NULL ORDER BY p.score DESC NULLS LAST, p.dataset_a, p.dataset_b, p.a, p.b",
+    if (is_panel(datasets)) "p.dataset_a, p.dataset_b, " else "", run_verdict_join(datasets)), limit))
   pairs$rules <- I(lapply(pairs$rules, as.character))
   pairs
 }
@@ -135,10 +173,11 @@ fz_review_pairs <- function(p, n = Inf) {
 #' @export
 fz_decisions <- function(p, n = Inf) {
   check_project(p)
-  pairing <- run_pairing(p)
+  datasets <- run_datasets(p)
   limit <- if (is.finite(n)) sprintf(" LIMIT %d", as.integer(n)) else ""
-  DBI::dbGetQuery(p$con, paste0(sprintf("SELECT action, a, b, previous, verdict, decided_at, undoes
-      FROM decisions WHERE %s ORDER BY seq DESC", decided_on(pairing)), limit))
+  DBI::dbGetQuery(p$con, paste0(sprintf("SELECT action, %sa, b, previous, verdict, decided_at, undoes
+      FROM decisions WHERE %s ORDER BY seq DESC", if (is_panel(datasets)) "dataset_a, dataset_b, " else "",
+    run_decided_on(datasets)), limit))
 }
 
 #' @rdname fz_set_verdicts
@@ -148,22 +187,25 @@ fz_review_status <- function(p) {
   if (is.na(query_value(p$con, "SELECT inputs FROM matching_run"))) {
     return(list(to_review = 0, uncertain = 0, matched = 0, unmatched = 0, pending = 0))
   }
-  pairing <- run_pairing(p)
+  datasets <- run_datasets(p)
   counts <- DBI::dbGetQuery(p$con, sprintf("SELECT
         count(*) FILTER (WHERE p.band = 'review' AND v.verdict IS NULL) AS to_review,
         count(*) FILTER (WHERE v.verdict = 'uncertain') AS uncertain,
         count(*) FILTER (WHERE v.verdict = 'matched') AS matched,
         count(*) FILTER (WHERE v.verdict = 'unmatched') AS unmatched
-      FROM match_pairs p %s", verdict_join(pairing)))
+      FROM match_pairs p %s", run_verdict_join(datasets)))
   c(as.list(counts), pending = query_value(p$con, sprintf("SELECT count(*) FROM verdicts
-      WHERE %s AND coalesce(verdict, '') <> coalesce(grouped, '')", decided_on(pairing))))
+      WHERE %s AND coalesce(verdict, '') <> coalesce(grouped, '')", run_decided_on(datasets))))
 }
 
 #' @rdname fz_set_verdicts
 #' @export
 fz_update_groups <- function(p) {
   check_project(p)
-  rebuild_groups(p, NULL, FALSE)
+  run_datasets(p)
+  # Re-banded at the run's own thresholds, so one-to-one linking runs again.
+  fuzzy <- from_json(query_value(p$con, "SELECT inputs FROM matching_run"))$fuzzy
+  rebuild_groups(p, if (!is.null(fuzzy)) c(fuzzy$upperThreshold, fuzzy$lowerThreshold), FALSE)
 }
 
 #' Pair details
@@ -173,16 +215,21 @@ fz_update_groups <- function(p) {
 #'
 #' @inheritParams fz_records
 #' @param a,b The pair's Record IDs, as [fz_matched_pairs()] gives them.
+#' @param dataset_a,dataset_b In a Panel, the Waves of `a` and `b`, by name
+#'   or ID; ignored otherwise.
 #' @return A list: `a` and `b` (each Record's imported values, a one-row data
 #'   frame), `fields` (a data frame of each compared Field's cleaned values,
 #'   `level`, `similarity`, `weight`, `points` (its share of a weighted
 #'   Score) and `match_weight` (log2(m / u) under probabilistic scoring)),
 #'   and the pair's `score`, `match_weight`, `band`, `rules`, `blocks`,
-#'   `vetoed`, `verdict`, `decided_at` and `lost_one_to_one`.
+#'   `vetoed`, `verdict`, `decided_at` and `lost_one_to_one`; in a Panel,
+#'   `across_gap` too: whether the pair skips a Wave.
 #' @export
-fz_pair_details <- function(p, a, b) {
+fz_pair_details <- function(p, a, b, dataset_a = NULL, dataset_b = NULL) {
   check_project(p)
-  pairing <- run_pairing(p)
+  datasets <- run_datasets(p)
+  in_datasets <- pair_datasets(p, datasets, dataset_a, dataset_b, 1)
+  pairing <- c(in_datasets$a, in_datasets$b)
   inputs <- from_json(query_value(p$con, "SELECT inputs FROM matching_run"))
   mapping <- inputs$cleaning
   # A run made before pairs named their Datasets has only its own two.
@@ -200,6 +247,15 @@ fz_pair_details <- function(p, a, b) {
   match_weight <- NA_real_
   if (!is.null(inputs$fuzzy)) {
     scored <- scored_fields(inputs$fuzzy, mapping)
+    if (is_panel(datasets)) {
+      # Ages are compared allowing for the years between the two Waves.
+      wave <- function(id) Filter(function(w) w$dataset == id, datasets$waves)[[1]]
+      years <- years_between(wave(pairing[1]), wave(pairing[2]))
+      scored <- lapply(scored, function(s) {
+        s$years_between <- years
+        s
+      })
+    }
     scorer <- if (identical(inputs$fuzzy$scoring, "probabilistic")) probabilistic_scorer(p, mapping, scored)
     columns <- unlist(lapply(seq_along(scored), function(i) {
       compared <- comparison_sql(scored[[i]], "x", "y")
@@ -222,9 +278,14 @@ fz_pair_details <- function(p, a, b) {
       match_weight = as.numeric(at(5)), row.names = NULL)
     match_weight <- row[[ncol(row)]]
   }
-  list(a = record(pairing[1], a), b = record(pairing[2], b), fields = fields,
+  details <- list(a = record(pairing[1], a), b = record(pairing[2], b), fields = fields,
     score = pair$score, match_weight = match_weight, band = pair$band,
     rules = as.character(pair$rules[[1]]), blocks = as.character(pair$blocks[[1]]),
     vetoed = pair$vetoed, verdict = pair$verdict, decided_at = if (is.na(pair$verdict)) NA_character_ else pair$decided_at,
     lost_one_to_one = pair$lost_one_to_one)
+  if (is_panel(datasets)) {
+    at <- match(pairing, dataset_ids(datasets))
+    details$across_gap <- at[2] > at[1] + 1
+  }
+  details
 }

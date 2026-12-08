@@ -9,7 +9,7 @@
 \alias{fz_update_groups}
 \title{Review pairs}
 \usage{
-fz_set_verdicts(p, a, b, verdict)
+fz_set_verdicts(p, a, b, verdict, dataset_a = NULL, dataset_b = NULL)
 
 fz_undo(p, action = NULL)
 
@@ -28,6 +28,9 @@ fz_update_groups(p)
 
 \item{verdict}{\code{"matched"}, \code{"unmatched"}, \code{"uncertain"}, or \code{NULL} to clear.}
 
+\item{dataset_a, dataset_b}{In a Panel, the Waves of \code{a} and \code{b}: their
+Datasets by name or ID, recycled; ignored otherwise.}
+
 \item{action}{The action to undo, from \code{fz_decisions()}; by default the
 latest that is not an undo and was not undone.}
 
@@ -35,8 +38,10 @@ latest that is not an undo and was not undone.}
 }
 \value{
 \code{fz_set_verdicts()} and \code{fz_undo()}: how many pairs changed.
-\code{fz_review_pairs()}: a data frame of \code{a}, \code{b}, \code{score} and \code{rules}.
-\code{fz_decisions()}: a data frame, newest first. \code{fz_review_status()}: a
+\code{fz_review_pairs()}: a data frame of \code{a}, \code{b}, \code{score} and \code{rules};
+in a Panel, \code{dataset_a} and \code{dataset_b} first.
+\code{fz_decisions()}: a data frame, newest first; in a Panel, with each
+pair's \code{dataset_a} and \code{dataset_b}. \code{fz_review_status()}: a
 list of counts. \code{fz_update_groups()}: \code{p}, invisibly.
 }
 \description{
