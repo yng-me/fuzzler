@@ -27,14 +27,16 @@ RUN_TEMP_TABLES <- c("exact_stage", "group_stage", "candidate_stage", "pairs", "
   "histogram_stage", "pair_stage", "block_x", "block_y", "block_common", "kept_pairs", "group_labels",
   "group_next", "group_edges", "exact_x", "exact_y", "exact_common", "reviewed", "unfound",
   "link_counts", "run_counts", "block_near", "score_cp", "pair_blocks", "metaphone_codes", "panel_pairs",
-  "panel_counts", "gap_left", "gap_right")
+  "panel_counts", "gap_left", "gap_right", "run_links", "run_link_pairs", "run_link_counts")
 
 #' Run matching
 #'
 #' Finds every pair of Records that a switched-on Exact rule matches,
 #' classifies them, builds the Match groups and stores the result, replacing
 #' the last run's. Cleaning must be applied and up to date first. Pairs with a
-#' Verdict are always kept, so their Verdicts still apply.
+#' Verdict are always kept, so their Verdicts still apply. A Panel keeps each
+#' link between two Waves whose Records and settings have not changed since
+#' the last run (by R or the app), and links only the rest again.
 #'
 #' `fz_matching_status()` says whether the stored result matches the current
 #' rules, settings and Cleaning. `fz_matching_summary()` gives the last run's
@@ -116,8 +118,11 @@ fz_run_matching <- function(p) {
       if (!is.null(fuzzy)) "INSERT INTO score_histogram
          SELECT key::INTEGER, sum(n)::UBIGINT FROM run_counts WHERE kind = 'bin' GROUP BY key",
       "DELETE FROM panel_links", "DELETE FROM panel_link_pairs", "DELETE FROM panel_link_counts")
+    # A Panel keeps its links for the next run; any other run has none.
+    if (panel) exec("INSERT INTO panel_links SELECT link FROM run_links",
+      "INSERT INTO panel_link_pairs SELECT * FROM run_link_pairs",
+      "INSERT INTO panel_link_counts SELECT * FROM run_link_counts")
     stage("Saving", kept, since)
-    # shortcut: links are not stored for reuse, so the next run links every Wave again.
     if (panel) summary$panelLinks <- links
     summary$runTimeMs <- round((proc.time()[["elapsed"]] - started) * 1000)
     DBI::dbExecute(p$con, "INSERT INTO matching_run (inputs, summary) VALUES (?, ?)",
@@ -167,8 +172,11 @@ fz_matched_pairs <- function(p, n = Inf) {
 
 # One link of a run: `left` with `right` (or with itself when
 # deduplicating), its pairs naming Datasets `pairing`.
+# A Panel's links have a `key`, naming what they are made from, and are
+# `kept` when the last run stored a link so named.
 link_spec <- function(left, right, pairing, years = 0, suffix = "", one_to_one = FALSE, train = TRUE) {
-  list(left = left, right = right, pairing = pairing, years = years, suffix = suffix, one_to_one = one_to_one, train = train)
+  list(left = left, right = right, pairing = pairing, years = years, suffix = suffix, one_to_one = one_to_one,
+    train = train, key = NULL, kept = FALSE)
 }
 
 # Links `link$left` with `link$right` under `plan`: the Exact rules, blocking
@@ -176,6 +184,7 @@ link_spec <- function(left, right, pairing, years = 0, suffix = "", one_to_one =
 # stage_link). Leaves the kept pairs in `pair_stage` and the counts in
 # `link_counts`; returns the values too common to use, per Exact rule.
 stage_link <- function(p, plan, link, stage) {
+  if (link$kept) return(stage_kept_link(p, plan, link, stage))
   exec <- function(...) for (sql in c(...)) DBI::dbExecute(p$con, sql)
   exec("CREATE OR REPLACE TEMP TABLE exact_stage (a BIGINT, b BIGINT, rule_index INTEGER, rule_name VARCHAR)")
   skipped <- list()
@@ -204,14 +213,115 @@ stage_link <- function(p, plan, link, stage) {
   } else {
     stage_fuzzy(p, plan$fuzzy, plan$blocking, plan$mapping, link$left, link$right, plan$limit, stage, link$years, link$suffix, link$train)
   }
-  exec(sprintf("ALTER TABLE pair_stage ADD COLUMN dataset_a BIGINT DEFAULT %s", pairing[1]),
-    sprintf("ALTER TABLE pair_stage ADD COLUMN dataset_b BIGINT DEFAULT %s", pairing[2]),
-    "ALTER TABLE pair_stage ADD COLUMN lost_one_to_one BOOLEAN DEFAULT FALSE")
-  exec(sprintf("CREATE OR REPLACE TEMP TABLE pair_stage AS SELECT p.*, v.verdict FROM pair_stage p %s",
-    verdict_join(pairing)))
-  if (!is.null(plan$fuzzy) && (isTRUE(plan$fuzzy$oneToOne) || link$one_to_one) && !is.null(link$right)) keep_best_matches(p)
+  # A Panel link's pairs before Verdicts and one-to-one linking, for the next run to keep.
+  if (!is.null(link$key)) {
+    exec(sprintf("INSERT INTO run_link_pairs SELECT %s, a, b, rules, score, levels, vetoed, band, blocks FROM pair_stage",
+      sql_string(link$key)))
+  }
+  attach_link(p, plan, link)
   count_link(p, skipped, !is.null(plan$fuzzy))
+  if (!is.null(link$key)) {
+    exec(sprintf("INSERT INTO run_link_counts SELECT %s, * FROM link_counts", sql_string(link$key)),
+      sprintf("INSERT INTO run_links VALUES (%s)", sql_string(link$key)))
+  }
   skipped
+}
+
+# Names the Datasets of each pair in `pair_stage`, attaches Verdicts, and
+# links one-to-one when the link or settings say so.
+attach_link <- function(p, plan, link) {
+  pairing <- link$pairing
+  for (sql in c(sprintf("ALTER TABLE pair_stage ADD COLUMN dataset_a BIGINT DEFAULT %s", pairing[1]),
+    sprintf("ALTER TABLE pair_stage ADD COLUMN dataset_b BIGINT DEFAULT %s", pairing[2]),
+    "ALTER TABLE pair_stage ADD COLUMN lost_one_to_one BOOLEAN DEFAULT FALSE",
+    sprintf("CREATE OR REPLACE TEMP TABLE pair_stage AS SELECT p.*, v.verdict FROM pair_stage p %s", verdict_join(pairing)))) {
+    DBI::dbExecute(p$con, sql)
+  }
+  if (!is.null(plan$fuzzy) && (isTRUE(plan$fuzzy$oneToOne) || link$one_to_one) && !is.null(link$right)) keep_best_matches(p)
+}
+
+# Makes a Panel link from the pairs the last run stored for it, as nothing it
+# is made from has changed: Verdicts given since still apply, pairs judged
+# since are scored on their own, and one-to-one linking runs again. Its
+# counts are the last run's (as the engine's stage_kept_link).
+stage_kept_link <- function(p, plan, link, stage) {
+  exec <- function(...) for (sql in c(...)) DBI::dbExecute(p$con, sql)
+  key <- sql_string(link$key)
+  pairing <- link$pairing
+  exec(sprintf("CREATE OR REPLACE TEMP TABLE reviewed AS SELECT a, b FROM verdicts
+    WHERE dataset_a = %s AND dataset_b = %s AND verdict IS NOT NULL", pairing[1], pairing[2]))
+  stored <- sprintf("SELECT a, b, rules, score, levels, vetoed, band, blocks FROM panel_link_pairs WHERE link = %s", key)
+  reviewed <- "EXISTS (SELECT 1 FROM reviewed r WHERE r.a = s.a AND r.b = s.b)"
+  settings <- plan$fuzzy
+  if (is.null(settings)) {
+    exec(sprintf("CREATE OR REPLACE TEMP TABLE pair_stage AS SELECT * FROM (%s) s WHERE len(rules) > 0 OR %s", stored, reviewed),
+      "INSERT INTO pair_stage
+       SELECT a, b, []::VARCHAR[], NULL, []::VARCHAR[], FALSE, 'nonMatch', []::VARCHAR[]
+       FROM reviewed r WHERE NOT EXISTS (SELECT 1 FROM pair_stage p WHERE p.a = r.a AND p.b = r.b)")
+  } else {
+    exec(sprintf("CREATE OR REPLACE TEMP TABLE pair_stage AS SELECT * FROM (%s) s
+        WHERE len(rules) > 0 OR score >= %d OR %s", stored, as.integer(settings$keepFrom), reviewed),
+      "CREATE OR REPLACE TEMP TABLE pairs AS SELECT a, b FROM reviewed r
+       WHERE NOT EXISTS (SELECT 1 FROM pair_stage p WHERE p.a = r.a AND p.b = r.b)",
+      "CREATE OR REPLACE TEMP TABLE exact (a BIGINT, b BIGINT, rules VARCHAR[])")
+    scored <- lapply(scored_fields(settings, plan$mapping), function(s) {
+      s$years_between <- link$years
+      s
+    })
+    scorer <- if (identical(settings$scoring, "probabilistic")) probabilistic_scorer(p, plan$mapping, scored)
+    exec(sprintf("INSERT INTO pair_stage SELECT *, %s, []::VARCHAR[] FROM (%s)",
+      band_sql(settings$upperThreshold, settings$lowerThreshold),
+      scored_pairs_sql(settings, scored, link$left, link$right %||% link$left, scorer)))
+  }
+  exec(sprintf("CREATE OR REPLACE TEMP TABLE link_counts AS SELECT kind, key, n FROM panel_link_counts WHERE link = %s", key),
+    sprintf("INSERT INTO run_link_pairs SELECT * FROM panel_link_pairs WHERE link = %s", key),
+    sprintf("INSERT INTO run_link_counts SELECT * FROM panel_link_counts WHERE link = %s", key),
+    sprintf("INSERT INTO run_links VALUES (%s)", key))
+  rows <- query_value(p$con, "SELECT count(*) FROM pair_stage")
+  stage(NULL, NULL, NULL, list(name = paste0("Kept", link$suffix), rows = rows, ms = 0, reused = TRUE))
+  fz_message(sprintf("Kept the last run's links%s.", link$suffix))
+  attach_link(p, plan, link)
+  lapply(seq_along(plan$rules), function(index) list(rule = plan$rules[[index]]$name,
+    values = query_value(p$con, "SELECT coalesce(sum(n), 0)::UBIGINT FROM link_counts WHERE kind = 'skipped' AND key = ?",
+      list(index - 1L))))
+}
+
+# What a Panel's links are made under besides their Records: the run's
+# inputs without the Waves (keys sorted, as serde_json's Value writes them),
+# and the Model's inputs.
+link_settings <- function(p, plan) {
+  inputs <- run_inputs(p)
+  inputs$cleaning$datasets <- NULL
+  model <- if (!is.null(plan$fuzzy) && identical(plan$fuzzy$scoring, "probabilistic")) {
+    query_value(p$con, "SELECT inputs FROM trained_model")
+  } else NA
+  # The Model's inputs as Rust's Debug writes an Option<String>.
+  model <- if (is.na(model)) "None" else sprintf("Some(\"%s\")", gsub("\"", "\\\"", gsub("\\", "\\\\", model, fixed = TRUE), fixed = TRUE))
+  paste0(to_json(sort_keys(inputs)), "\n", model)
+}
+
+# `x` with every object's keys in byte order.
+sort_keys <- function(x) {
+  if (!is.list(x)) return(x)
+  if (!is.null(names(x))) x <- x[order(names(x), method = "radix")]
+  for (i in seq_along(x)) if (is.list(x[[i]])) x[[i]] <- sort_keys(x[[i]])
+  x
+}
+
+# A fingerprint of every Record `table` holds, values and all.
+table_contents <- function(p, table) {
+  got <- DBI::dbGetQuery(p$con, sprintf("SELECT count(*)::VARCHAR AS n, sum(hash(t))::VARCHAR AS h FROM %s t", table))
+  paste0(got$n, ":", if (is.na(got$h)) "" else got$h)
+}
+
+# `link` named by what it is made from (`settings`, and `left` and `right`,
+# its sides' contents), and kept when the last run stored a link so named.
+key_link <- function(p, link, settings, left, right) {
+  text <- sprintf("%s\n%s %s %s\n%s\n%s", settings, format(link$pairing[1], scientific = FALSE),
+    format(link$pairing[2], scientific = FALSE), rust_num(link$years), left, right)
+  link$key <- query_value(p$con, "SELECT 'cp_link_' || substr(sha256(?), 1, 16)", list(text))
+  link$kept <- query_value(p$con, "SELECT count(*) > 0 FROM panel_links WHERE link = ?", list(link$key))
+  link
 }
 
 # Links a Panel's `waves`, in date order: each Wave with the one before it,
@@ -228,6 +338,13 @@ stage_panel <- function(p, plan, waves, stage) {
     stage(trained$name, trained$rows, NULL, trained)
     exec("DROP TABLE IF EXISTS training_candidates")
   }
+  exec("CREATE OR REPLACE TEMP TABLE run_links (link VARCHAR)",
+    "CREATE OR REPLACE TEMP TABLE run_link_pairs AS SELECT * FROM panel_link_pairs LIMIT 0",
+    "CREATE OR REPLACE TEMP TABLE run_link_counts AS SELECT * FROM panel_link_counts LIMIT 0")
+  # A link keeps the last run's pairs while nothing it is made from changes:
+  # the settings, the Model, and the Records on each side.
+  settings <- link_settings(p, plan)
+  contents <- lapply(waves, function(w) table_contents(p, clean_table(w$dataset)))
   skipped <- list()
   links <- list()
   gather <- function(one, link, first) {
@@ -239,7 +356,7 @@ stage_panel <- function(p, plan, waves, stage) {
       i <- match(s$rule, vapply(skipped, `[[`, "", "rule"))
       if (is.na(i)) skipped[[length(skipped) + 1]] <<- s else skipped[[i]]$values <<- skipped[[i]]$values + s$values
     }
-    links[[length(links) + 1]] <<- list(datasetA = link$pairing[1], datasetB = link$pairing[2], kept = FALSE)
+    links[[length(links) + 1]] <<- list(datasetA = link$pairing[1], datasetB = link$pairing[2], kept = link$kept)
   }
   # Records with a Match or Review pair are spoken for: a Wave's on its
   # later side, an earlier Wave's on its earlier.
@@ -251,6 +368,7 @@ stage_panel <- function(p, plan, waves, stage) {
     now <- waves[[k]]
     link <- link_spec(clean_table(before$dataset), clean_table(now$dataset), c(before$dataset, now$dataset),
       years_between(before, now), sprintf(" (Waves %d\u2013%d)", k - 1L, k), one_to_one = TRUE, train = FALSE)
+    link <- key_link(p, link, settings, contents[[k - 1]], contents[[k]])
     gather(stage_link(p, plan, link, stage), link, k == 2)
     for (j in rev(seq_len(k - 2))) {
       earlier <- waves[[j]]
@@ -262,6 +380,7 @@ stage_panel <- function(p, plan, waves, stage) {
           query_value(p$con, "SELECT count(*) FROM gap_right") == 0) next
       link <- link_spec("gap_left", "gap_right", c(earlier$dataset, now$dataset), years_between(earlier, now),
         sprintf(" (Waves %d\u2013%d, missed between)", j, k), one_to_one = TRUE, train = FALSE)
+      link <- key_link(p, link, settings, table_contents(p, "gap_left"), table_contents(p, "gap_right"))
       gather(stage_link(p, plan, link, stage), link, FALSE)
     }
   }

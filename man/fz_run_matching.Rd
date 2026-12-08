@@ -24,7 +24,9 @@ a list as the app stores it, or \code{NULL} before any run.
 Finds every pair of Records that a switched-on Exact rule matches,
 classifies them, builds the Match groups and stores the result, replacing
 the last run's. Cleaning must be applied and up to date first. Pairs with a
-Verdict are always kept, so their Verdicts still apply.
+Verdict are always kept, so their Verdicts still apply. A Panel keeps each
+link between two Waves whose Records and settings have not changed since
+the last run (by R or the app), and links only the rest again.
 }
 \details{
 \code{fz_matching_status()} says whether the stored result matches the current

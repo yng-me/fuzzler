@@ -1,0 +1,11 @@
+household_id,dataset,wave,reference_date,event,other_household_id
+H000001,a,1,2020-01-01,new,
+H000002,a,1,2020-01-01,new,
+H000003,a,1,2020-01-01,new,
+H000004,a,1,2020-01-01,new,
+H000005,a,1,2020-01-01,new,
+H000006,a,1,2020-01-01,new,
+H000002,b,2,2021-07-01,ended,
+H000005,b,2,2021-07-01,ended,
+H000006,b,2,2021-07-01,ended,
+H000007,c,3,2023-01-01,new,

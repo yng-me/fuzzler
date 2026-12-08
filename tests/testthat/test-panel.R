@@ -29,10 +29,11 @@ expect_panel_run <- function(p, name) {
   expect_golden(p, "SELECT * EXCLUDE (changed_at) FROM panel_id_changes ORDER BY seq", file("panel_id_changes"))
   expect_golden(p, "SELECT * FROM panel_id_next", file("panel_id_next"))
   expect_golden(p, "SELECT * FROM score_histogram ORDER BY ALL", file("histogram"))
+  # The links kept for the next run, named as the engine names them.
+  expect_golden(p, "SELECT l.link, (SELECT count(*) FROM panel_link_pairs p WHERE p.link = l.link) AS pairs,
+      (SELECT sum(n) FROM panel_link_counts c WHERE c.link = l.link) AS counted FROM panel_links l ORDER BY ALL", file("links"))
   run <- DBI::dbGetQuery(p$con, sprintf("SELECT * FROM read_csv('%s', all_varchar = true)", golden(file("run"))))
   expected <- jsonlite::fromJSON(run$summary, simplifyVector = FALSE)
-  # R stores no links for the next run to keep.
-  expected$panelLinks <- lapply(expected$panelLinks, function(l) modifyList(l, list(kept = FALSE)))
   summary <- fz_matching_summary(p)
   expected$runTimeMs <- summary$runTimeMs <- NULL
   expect_equal(summary, expected)
@@ -238,4 +239,32 @@ test_that("Households are followed across Waves as the Fuzzle engine follows the
   # New thresholds link them again from the same Panel IDs.
   fz_apply_thresholds(p, 90, 50)
   expect_equal(nrow(fz_household_ids(p)), 27)
+})
+
+# The engine's export of the Household run (`export_panel_households`).
+test_that("a Panel's Households export as the Fuzzle engine exports them", {
+  p <- fuzzy_project(TRUE)
+  fz_convert_to_panel(p, "2020-01-01", "2021-07-01")
+  fz_import_csv(p, golden("panel_c.csv"), "c")
+  waves <- fz_mapping(p)$datasets$waves
+  waves[[1]]$panelIdColumn <- "id"
+  waves[[3]] <- fz_wave("c", "2023-01-01", panel_id_column = "pid")
+  fz_choose_waves(p, lapply(waves, function(w) modifyList(w, list(householdColumn = if (w$dataset == 2) "dist" else "district"))))
+  fz_apply_cleaning(p)
+  fz_run_matching(p)
+  folder <- tempfile()
+  dir.create(folder)
+  tables <- c("long", "wide", "household_events")
+  fz_export(p, folder, tables)
+  manifest <- function(path) {
+    m <- jsonlite::fromJSON(path, simplifyVector = FALSE)
+    m[setdiff(names(m), c("fuzzleVersion", "exportedAt", "inputs"))]
+  }
+  for (table in tables) {
+    expected <- golden(file.path("export_panel_households", paste0(table, ".csv")))
+    rows <- function(path) if (table == "wide") sort(readLines(path), method = "radix") else readLines(path)
+    expect_equal(rows(file.path(folder, paste0(table, ".csv"))), rows(expected), label = table)
+    expect_equal(manifest(file.path(folder, paste0(table, ".manifest.json"))),
+      manifest(golden(file.path("export_panel_households", paste0(table, ".manifest.json")))), label = paste(table, "manifest"))
+  }
 })
