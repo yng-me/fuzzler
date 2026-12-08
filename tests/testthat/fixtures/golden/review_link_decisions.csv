@@ -1,0 +1,8 @@
+seq,action,dataset_a,dataset_b,a,b,previous,verdict,undoes
+1,1,1,2,3,3,,matched,
+2,1,1,2,7,5,,matched,
+3,2,1,2,1,1,,unmatched,
+4,3,1,2,9,6,,uncertain,
+5,4,1,2,9,6,uncertain,,3
+6,5,1,2,7,5,matched,unmatched,
+7,6,1,2,3,3,matched,,1

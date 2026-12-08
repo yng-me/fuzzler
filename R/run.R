@@ -317,6 +317,31 @@ staged_summary <- function(p, rules, skipped, datasets) {
   pairs_per_rule <- lapply(seq_along(rules), function(index) list(rule = rules[[index]]$name,
     pairs = query_value(p$con, "SELECT coalesce(sum(n), 0)::UBIGINT FROM run_counts WHERE kind = 'exact' AND key = ?",
       list(index - 1L))))
+  summary <- list(
+    records = list(),
+    matchedRecords = 0,
+    unmatchedRecords = 0,
+    groups = 0,
+    largestGroup = 0,
+    flaggedGroups = 0,
+    pairsPerRule = pairs_per_rule,
+    skipped = skipped,
+    runTimeMs = 0,
+    blocking = list(),
+    bands = list(matched = 0, review = 0, nonMatch = 0),
+    vetoed = 0,
+    conflictingGroups = 0,
+    # shortcut: no Heavy spill / Many pairs warnings; R does not measure spill per Stage.
+    warnings = list()
+  )
+  figures <- group_figures(p, datasets)
+  summary[names(figures)] <- figures
+  summary
+}
+
+# The summary's figures about the Match groups in `group_stage` (as the
+# engine's set_group_figures).
+group_figures <- function(p, datasets) {
   sides <- DBI::dbGetQuery(p$con, "SELECT side, count(*) AS n FROM group_stage GROUP BY side ORDER BY side")
   large <- fz_match_settings(p)$largeGroupSize
   figures <- DBI::dbGetQuery(p$con, sprintf("SELECT count(*) AS groups, coalesce(max(n), 0) AS largest,
@@ -330,15 +355,7 @@ staged_summary <- function(p, rules, skipped, datasets) {
     groups = figures$groups,
     largestGroup = figures$largest,
     flaggedGroups = figures$flagged,
-    pairsPerRule = pairs_per_rule,
-    skipped = skipped,
-    runTimeMs = 0,
-    blocking = list(),
-    bands = list(matched = 0, review = 0, nonMatch = 0),
-    vetoed = 0,
-    conflictingGroups = query_value(p$con, sprintf("SELECT count(*) FROM (%s)", conflicts_sql(datasets, "group_stage"))),
-    # shortcut: no Heavy spill / Many pairs warnings; R does not measure spill per Stage.
-    warnings = list()
+    conflictingGroups = query_value(p$con, sprintf("SELECT count(*) FROM (%s)", conflicts_sql(datasets, "group_stage")))
   )
 }
 
