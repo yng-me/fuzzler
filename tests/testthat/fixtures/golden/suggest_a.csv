@@ -1,0 +1,6 @@
+First Name,Surname,DOB,E-mail,Mobile,Zip,Company,Sex,ref_no,Notes,joined,score,contact
+Ada,Lovelace,1815-12-10,ada@example.com,07700 900001,SW1A 1AA,Analytical Engines,F,101,first,2020-01-05,1.5,ada@example.com
+Alan,Turing,1912-06-23,alan@example.com,07700 900002,M13 9PL,Bletchley,M,102,,2020-02-10,2.25,alan@example.org
+Grace,Hopper,1906-12-09,,07700 900003,NW1 6XE,US Navy,F,103,second,2021-03-01,3,grace@navy.example
+Ada,Byron,1815-12-10,ada@example.com,07700 900001,SW1A 1AA,Analytical Engines,F,104, ,2021-04-11,.5,ada@example.com
+Katherine,Johnson,1918-08-26,kj@nasa.example,07700 900005,LS1 4AP,NASA,F,105,third,2022-05-20,-4,kj@nasa.example

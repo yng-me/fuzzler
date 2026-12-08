@@ -1,0 +1,3268 @@
+{
+  "profiles": {
+    "fuzzy_a": "[{\"name\":\"id\",\"rowCount\":11,\"blankCount\":0,\"approxDistinct\":11,\"minLength\":4,\"maxLength\":4,\"valueKind\":\"text\",\"samples\":[\"P001\",\"P002\",\"P003\",\"P004\",\"P005\"],\"topValues\":[{\"value\":\"P001\",\"count\":1},{\"value\":\"P002\",\"count\":1},{\"value\":\"P003\",\"count\":1},{\"value\":\"P004\",\"count\":1},{\"value\":\"P005\",\"count\":1},{\"value\":\"P006\",\"count\":1},{\"value\":\"P007\",\"count\":1},{\"value\":\"P008\",\"count\":1},{\"value\":\"P009\",\"count\":1},{\"value\":\"P010\",\"count\":1},{\"value\":\"P011\",\"count\":1}]},{\"name\":\"given\",\"rowCount\":11,\"blankCount\":0,\"approxDistinct\":12,\"minLength\":2,\"maxLength\":9,\"valueKind\":\"text\",\"samples\":[\"Ada\",\"Alan\",\"Grace\",\"Katherine\",\"Mary\"],\"topValues\":[{\"value\":\"Ada\",\"count\":1},{\"value\":\"Alan\",\"count\":1},{\"value\":\"Amira\",\"count\":1},{\"value\":\"Grace\",\"count\":1},{\"value\":\"Hannah\",\"count\":1},{\"value\":\"John\",\"count\":1},{\"value\":\"Jon\",\"count\":1},{\"value\":\"Katherine\",\"count\":1},{\"value\":\"Li\",\"count\":1},{\"value\":\"Mary\",\"count\":1},{\"value\":\"Wei\",\"count\":1}]},{\"name\":\"family\",\"rowCount\":11,\"blankCount\":0,\"approxDistinct\":10,\"minLength\":2,\"maxLength\":8,\"valueKind\":\"text\",\"samples\":[\"Lovelace\",\"Turing\",\"Hopper\",\"Johnson\",\"Jackson\"],\"topValues\":[{\"value\":\"Haddad\",\"count\":1},{\"value\":\"Hopper\",\"count\":1},{\"value\":\"Jackson\",\"count\":1},{\"value\":\"Johnson\",\"count\":1},{\"value\":\"Li\",\"count\":1},{\"value\":\"Lovelace\",\"count\":1},{\"value\":\"Schmidt\",\"count\":1},{\"value\":\"Smith\",\"count\":1},{\"value\":\"Smyth\",\"count\":1},{\"value\":\"Turing\",\"count\":1},{\"value\":\"Wei\",\"count\":1}]},{\"name\":\"dob\",\"rowCount\":11,\"blankCount\":0,\"approxDistinct\":10,\"minLength\":10,\"maxLength\":10,\"valueKind\":\"date\",\"samples\":[\"10/12/1815\",\"23/06/1912\",\"09/12/1906\",\"26/08/1918\",\"09/04/1921\"],\"topValues\":[{\"value\":\"15/05/1990\",\"count\":2},{\"value\":\"01/02/1980\",\"count\":1},{\"value\":\"02/01/1980\",\"count\":1},{\"value\":\"03/03/1975\",\"count\":1},{\"value\":\"09/04/1921\",\"count\":1},{\"value\":\"09/12/1906\",\"count\":1},{\"value\":\"10/12/1815\",\"count\":1},{\"value\":\"23/06/1912\",\"count\":1},{\"value\":\"26/08/1918\",\"count\":1},{\"value\":\"30/11/1960\",\"count\":1}]},{\"name\":\"email\",\"rowCount\":11,\"blankCount\":1,\"approxDistinct\":10,\"minLength\":15,\"maxLength\":23,\"valueKind\":\"email\",\"samples\":[\"ada@example.com\",\"alan.turing@example.org\",\"grace@navy.example\",\"kjohnson@nasa.example\",\"john.smith@example.com\"],\"topValues\":[{\"value\":\"ada@example.com\",\"count\":1},{\"value\":\"alan.turing@example.org\",\"count\":1},{\"value\":\"amira@example.com\",\"count\":1},{\"value\":\"grace@navy.example\",\"count\":1},{\"value\":\"h.schmidt@example.de\",\"count\":1},{\"value\":\"john.smith@example.com\",\"count\":1},{\"value\":\"jsmyth@example.com\",\"count\":1},{\"value\":\"kjohnson@nasa.example\",\"count\":1},{\"value\":\"li.wei@example.cn\",\"count\":1},{\"value\":\"wei.li@example.cn\",\"count\":1}]},{\"name\":\"phone\",\"rowCount\":11,\"blankCount\":0,\"approxDistinct\":11,\"minLength\":3,\"maxLength\":16,\"valueKind\":\"text\",\"samples\":[\"020 7946 0001\",\"+44 161 496 0002\",\"07700 900003\",\"07700 900004\",\"07700 900005\"],\"topValues\":[{\"value\":\"07700 900006\",\"count\":2},{\"value\":\"+44 161 496 0002\",\"count\":1},{\"value\":\"020 7946 0001\",\"count\":1},{\"value\":\"07700 900003\",\"count\":1},{\"value\":\"07700 900004\",\"count\":1},{\"value\":\"07700 900005\",\"count\":1},{\"value\":\"07700 900008\",\"count\":1},{\"value\":\"07700 900009\",\"count\":1},{\"value\":\"07700 900010\",\"count\":1},{\"value\":\"N/A\",\"count\":1}]},{\"name\":\"postcode\",\"rowCount\":11,\"blankCount\":1,\"approxDistinct\":9,\"minLength\":6,\"maxLength\":8,\"valueKind\":\"text\",\"samples\":[\"SW1A 1AA\",\"M13 9PL\",\"NW1 6XE\",\"LS1 4AP\",\"B1 1AA\"],\"topValues\":[{\"value\":\"EH1 1YZ\",\"count\":2},{\"value\":\"LS1 4AP\",\"count\":2},{\"value\":\"B1 1AA\",\"count\":1},{\"value\":\"B1 1AB\",\"count\":1},{\"value\":\"CF10 1AA\",\"count\":1},{\"value\":\"M13 9PL\",\"count\":1},{\"value\":\"NW1 6XE\",\"count\":1},{\"value\":\"SW1A 1AA\",\"count\":1}]},{\"name\":\"address\",\"rowCount\":11,\"blankCount\":1,\"approxDistinct\":9,\"minLength\":16,\"maxLength\":26,\"valueKind\":\"text\",\"samples\":[\"12 Downing Street London\",\"Oxford Road Manchester\",\"221B Baker Street London\",\"1 Park Row Leeds\",\"10 Broad Street Birmingham\"],\"topValues\":[{\"value\":\"1 Park Row Leeds\",\"count\":2},{\"value\":\"1 Princes Street Edinburgh\",\"count\":2},{\"value\":\"10 Broad St Birmingham\",\"count\":1},{\"value\":\"10 Broad Street Birmingham\",\"count\":1},{\"value\":\"12 Downing Street London\",\"count\":1},{\"value\":\"221B Baker Street London\",\"count\":1},{\"value\":\"5 Queen Street Cardiff\",\"count\":1},{\"value\":\"Oxford Road Manchester\",\"count\":1}]},{\"name\":\"employer\",\"rowCount\":11,\"blankCount\":1,\"approxDistinct\":9,\"minLength\":7,\"maxLength\":24,\"valueKind\":\"text\",\"samples\":[\"Analytical Engines Ltd\",\"University of Manchester\",\"US Navy\",\"NASA Langley\",\"Acme Corporation\"],\"topValues\":[{\"value\":\"Example University\",\"count\":2},{\"value\":\"NASA Langley\",\"count\":2},{\"value\":\"ACME Corp\",\"count\":1},{\"value\":\"Acme Corporation\",\"count\":1},{\"value\":\"Analytical Engines Ltd\",\"count\":1},{\"value\":\"Cardiff Council\",\"count\":1},{\"value\":\"US Navy\",\"count\":1},{\"value\":\"University of Manchester\",\"count\":1}]},{\"name\":\"coords\",\"rowCount\":11,\"blankCount\":1,\"approxDistinct\":11,\"minLength\":16,\"maxLength\":16,\"valueKind\":\"text\",\"samples\":[\"51.5034, -0.1276\",\"53.4668, -2.2339\",\"51.5238, -0.1586\",\"53.7997, -1.5492\",\"53.7998, -1.5490\"],\"topValues\":[{\"value\":\"51.4816, -3.1791\",\"count\":1},{\"value\":\"51.5034, -0.1276\",\"count\":1},{\"value\":\"51.5238, -0.1586\",\"count\":1},{\"value\":\"52.4797, -1.9027\",\"count\":1},{\"value\":\"52.4799, -1.9030\",\"count\":1},{\"value\":\"53.4668, -2.2339\",\"count\":1},{\"value\":\"53.7997, -1.5492\",\"count\":1},{\"value\":\"53.7998, -1.5490\",\"count\":1},{\"value\":\"55.9533, -3.1883\",\"count\":1},{\"value\":\"55.9534, -3.1884\",\"count\":1}]},{\"name\":\"region\",\"rowCount\":11,\"blankCount\":1,\"approxDistinct\":5,\"minLength\":2,\"maxLength\":2,\"valueKind\":\"integer\",\"samples\":[\"12\",\"14\",\"16\",\"18\",\"20\"],\"topValues\":[{\"value\":\"12\",\"count\":3},{\"value\":\"14\",\"count\":2},{\"value\":\"16\",\"count\":2},{\"value\":\"18\",\"count\":2},{\"value\":\"20\",\"count\":1}]},{\"name\":\"district\",\"rowCount\":11,\"blankCount\":1,\"approxDistinct\":5,\"minLength\":2,\"maxLength\":2,\"valueKind\":\"integer\",\"samples\":[\"03\",\"05\",\"01\",\"02\",\"04\"],\"topValues\":[{\"value\":\"01\",\"count\":4},{\"value\":\"02\",\"count\":2},{\"value\":\"03\",\"count\":2},{\"value\":\"04\",\"count\":1},{\"value\":\"05\",\"count\":1}]},{\"name\":\"ward\",\"rowCount\":11,\"blankCount\":1,\"approxDistinct\":6,\"minLength\":2,\"maxLength\":2,\"valueKind\":\"integer\",\"samples\":[\"07\",\"01\",\"09\",\"02\",\"03\"],\"topValues\":[{\"value\":\"01\",\"count\":3},{\"value\":\"02\",\"count\":2},{\"value\":\"03\",\"count\":2},{\"value\":\"05\",\"count\":1},{\"value\":\"07\",\"count\":1},{\"value\":\"09\",\"count\":1}]},{\"name\":\"age\",\"rowCount\":11,\"blankCount\":2,\"approxDistinct\":9,\"minLength\":2,\"maxLength\":3,\"valueKind\":\"integer\",\"samples\":[\"36\",\"41\",\"85\",\"101\",\"44\"],\"topValues\":[{\"value\":\"34\",\"count\":2},{\"value\":\"101\",\"count\":1},{\"value\":\"36\",\"count\":1},{\"value\":\"41\",\"count\":1},{\"value\":\"44\",\"count\":1},{\"value\":\"45\",\"count\":1},{\"value\":\"49\",\"count\":1},{\"value\":\"85\",\"count\":1}]}]",
+    "fuzzy_b": "[{\"name\":\"ref\",\"rowCount\":9,\"blankCount\":0,\"approxDistinct\":9,\"minLength\":4,\"maxLength\":5,\"valueKind\":\"text\",\"samples\":[\"P001\",\"P0021\",\"X003\",\"P004\",\"P006\"],\"topValues\":[{\"value\":\"P001\",\"count\":1},{\"value\":\"P0021\",\"count\":1},{\"value\":\"P004\",\"count\":1},{\"value\":\"P006\",\"count\":1},{\"value\":\"Q008\",\"count\":1},{\"value\":\"R010\",\"count\":1},{\"value\":\"S100\",\"count\":1},{\"value\":\"S101\",\"count\":1},{\"value\":\"X003\",\"count\":1}]},{\"name\":\"name\",\"rowCount\":9,\"blankCount\":0,\"approxDistinct\":9,\"minLength\":6,\"maxLength\":17,\"valueKind\":\"text\",\"samples\":[\"Lovelace, Ada\",\"Alan M Turing\",\"Dr Grace Hopper\",\"Katharine Johnson\",\"John Smith\"],\"topValues\":[{\"value\":\"Alan M Turing\",\"count\":1},{\"value\":\"Amira Hadad\",\"count\":1},{\"value\":\"Dr Grace Hopper\",\"count\":1},{\"value\":\"Hannah Schmidt\",\"count\":1},{\"value\":\"John Smith\",\"count\":1},{\"value\":\"Katharine Johnson\",\"count\":1},{\"value\":\"Lovelace, Ada\",\"count\":1},{\"value\":\"Peter Parker\",\"count\":1},{\"value\":\"Wei Li\",\"count\":1}]},{\"name\":\"birth\",\"rowCount\":9,\"blankCount\":0,\"approxDistinct\":10,\"minLength\":10,\"maxLength\":10,\"valueKind\":\"date\",\"samples\":[\"1815-12-10\",\"1912-06-23\",\"1906-09-12\",\"1918-08-26\",\"1980-02-01\"],\"topValues\":[{\"value\":\"1815-12-10\",\"count\":1},{\"value\":\"1906-09-12\",\"count\":1},{\"value\":\"1912-06-23\",\"count\":1},{\"value\":\"1918-08-26\",\"count\":1},{\"value\":\"1960-11-30\",\"count\":1},{\"value\":\"1975-03-03\",\"count\":1},{\"value\":\"1980-02-01\",\"count\":1},{\"value\":\"1990-05-15\",\"count\":1},{\"value\":\"2001-08-10\",\"count\":1}]},{\"name\":\"mail\",\"rowCount\":9,\"blankCount\":1,\"approxDistinct\":9,\"minLength\":15,\"maxLength\":23,\"valueKind\":\"email\",\"samples\":[\"ada@example.com\",\"alan.turing@example.org\",\"ghopper@navy.example\",\"kjohnson@nasa.example\",\"john.smith@example.com\"],\"topValues\":[{\"value\":\"ada@example.com\",\"count\":1},{\"value\":\"alan.turing@example.org\",\"count\":1},{\"value\":\"amira.h@example.com\",\"count\":1},{\"value\":\"ghopper@navy.example\",\"count\":1},{\"value\":\"h.schmidt@example.de\",\"count\":1},{\"value\":\"john.smith@example.com\",\"count\":1},{\"value\":\"kjohnson@nasa.example\",\"count\":1},{\"value\":\"peter@example.com\",\"count\":1}]},{\"name\":\"tel\",\"rowCount\":9,\"blankCount\":2,\"approxDistinct\":5,\"minLength\":11,\"maxLength\":11,\"valueKind\":\"integer\",\"samples\":[\"02079460001\",\"01614960002\",\"07700900003\",\"07700900006\",\"07700900008\"],\"topValues\":[{\"value\":\"01614960002\",\"count\":1},{\"value\":\"02079460001\",\"count\":1},{\"value\":\"07700900003\",\"count\":1},{\"value\":\"07700900006\",\"count\":1},{\"value\":\"07700900008\",\"count\":1},{\"value\":\"07700900010\",\"count\":1},{\"value\":\"07700900099\",\"count\":1}]},{\"name\":\"post_code\",\"rowCount\":9,\"blankCount\":1,\"approxDistinct\":9,\"minLength\":6,\"maxLength\":8,\"valueKind\":\"text\",\"samples\":[\"SW1A1AA\",\"M13 9PL\",\"NW1 6XF\",\"LS1 4AP\",\"B1 1AA\"],\"topValues\":[{\"value\":\"B1 1AA\",\"count\":1},{\"value\":\"CF10 1AB\",\"count\":1},{\"value\":\"EH1 1YZ\",\"count\":1},{\"value\":\"LS1 4AP\",\"count\":1},{\"value\":\"M13 9PL\",\"count\":1},{\"value\":\"NW1 6XF\",\"count\":1},{\"value\":\"NY1 1AA\",\"count\":1},{\"value\":\"SW1A1AA\",\"count\":1}]},{\"name\":\"addr\",\"rowCount\":9,\"blankCount\":1,\"approxDistinct\":9,\"minLength\":16,\"maxLength\":26,\"valueKind\":\"text\",\"samples\":[\"12 Downing St London\",\"Oxford Rd Manchester\",\"221b Baker St London\",\"1 Park Row Leeds\",\"10 Broad Street Birmingham\"],\"topValues\":[{\"value\":\"1 Park Row Leeds\",\"count\":1},{\"value\":\"1 Princes St Edinburgh\",\"count\":1},{\"value\":\"10 Broad Street Birmingham\",\"count\":1},{\"value\":\"12 Downing St London\",\"count\":1},{\"value\":\"20 Ingram Street\",\"count\":1},{\"value\":\"221b Baker St London\",\"count\":1},{\"value\":\"5 Queen St Cardiff\",\"count\":1},{\"value\":\"Oxford Rd Manchester\",\"count\":1}]},{\"name\":\"org\",\"rowCount\":9,\"blankCount\":1,\"approxDistinct\":7,\"minLength\":4,\"maxLength\":26,\"valueKind\":\"text\",\"samples\":[\"Analytical Engines Limited\",\"Univ of Manchester\",\"United States Navy\",\"NASA\",\"Acme Corporation\"],\"topValues\":[{\"value\":\"Acme Corporation\",\"count\":1},{\"value\":\"Analytical Engines Limited\",\"count\":1},{\"value\":\"Cardiff City Council\",\"count\":1},{\"value\":\"Daily Bugle\",\"count\":1},{\"value\":\"Example Uni\",\"count\":1},{\"value\":\"NASA\",\"count\":1},{\"value\":\"United States Navy\",\"count\":1},{\"value\":\"Univ of Manchester\",\"count\":1}]},{\"name\":\"location\",\"rowCount\":9,\"blankCount\":1,\"approxDistinct\":7,\"minLength\":16,\"maxLength\":17,\"valueKind\":\"text\",\"samples\":[\"51.5035, -0.1277\",\"53.4670, -2.2340\",\"51.5240, -0.1590\",\"53.7997, -1.5492\",\"52.4797, -1.9027\"],\"topValues\":[{\"value\":\"40.7128, -74.0060\",\"count\":1},{\"value\":\"51.4817, -3.1790\",\"count\":1},{\"value\":\"51.5035, -0.1277\",\"count\":1},{\"value\":\"51.5240, -0.1590\",\"count\":1},{\"value\":\"52.4797, -1.9027\",\"count\":1},{\"value\":\"53.4670, -2.2340\",\"count\":1},{\"value\":\"53.7997, -1.5492\",\"count\":1},{\"value\":\"55.9533, -3.1883\",\"count\":1}]},{\"name\":\"reg\",\"rowCount\":9,\"blankCount\":1,\"approxDistinct\":6,\"minLength\":2,\"maxLength\":2,\"valueKind\":\"integer\",\"samples\":[\"12\",\"14\",\"16\",\"18\",\"20\"],\"topValues\":[{\"value\":\"12\",\"count\":3},{\"value\":\"14\",\"count\":1},{\"value\":\"16\",\"count\":1},{\"value\":\"18\",\"count\":1},{\"value\":\"20\",\"count\":1},{\"value\":\"30\",\"count\":1}]},{\"name\":\"dist\",\"rowCount\":9,\"blankCount\":1,\"approxDistinct\":5,\"minLength\":2,\"maxLength\":2,\"valueKind\":\"integer\",\"samples\":[\"03\",\"05\",\"01\",\"02\",\"04\"],\"topValues\":[{\"value\":\"01\",\"count\":3},{\"value\":\"03\",\"count\":2},{\"value\":\"02\",\"count\":1},{\"value\":\"04\",\"count\":1},{\"value\":\"05\",\"count\":1}]},{\"name\":\"wd\",\"rowCount\":9,\"blankCount\":2,\"approxDistinct\":6,\"minLength\":2,\"maxLength\":2,\"valueKind\":\"integer\",\"samples\":[\"07\",\"08\",\"02\",\"03\",\"01\"],\"topValues\":[{\"value\":\"01\",\"count\":2},{\"value\":\"02\",\"count\":1},{\"value\":\"03\",\"count\":1},{\"value\":\"06\",\"count\":1},{\"value\":\"07\",\"count\":1},{\"value\":\"08\",\"count\":1}]},{\"name\":\"age_years\",\"rowCount\":9,\"blankCount\":1,\"approxDistinct\":9,\"minLength\":2,\"maxLength\":3,\"valueKind\":\"integer\",\"samples\":[\"36\",\"41\",\"86\",\"102\",\"44\"],\"topValues\":[{\"value\":\"102\",\"count\":1},{\"value\":\"23\",\"count\":1},{\"value\":\"35\",\"count\":1},{\"value\":\"36\",\"count\":1},{\"value\":\"41\",\"count\":1},{\"value\":\"44\",\"count\":1},{\"value\":\"49\",\"count\":1},{\"value\":\"86\",\"count\":1}]}]",
+    "suggest_a": "[{\"name\":\"First Name\",\"rowCount\":5,\"blankCount\":0,\"approxDistinct\":4,\"minLength\":3,\"maxLength\":9,\"valueKind\":\"text\",\"samples\":[\"Ada\",\"Alan\",\"Grace\",\"Katherine\"],\"topValues\":[{\"value\":\"Ada\",\"count\":2},{\"value\":\"Alan\",\"count\":1},{\"value\":\"Grace\",\"count\":1},{\"value\":\"Katherine\",\"count\":1}]},{\"name\":\"Surname\",\"rowCount\":5,\"blankCount\":0,\"approxDistinct\":5,\"minLength\":5,\"maxLength\":8,\"valueKind\":\"text\",\"samples\":[\"Lovelace\",\"Turing\",\"Hopper\",\"Byron\",\"Johnson\"],\"topValues\":[{\"value\":\"Byron\",\"count\":1},{\"value\":\"Hopper\",\"count\":1},{\"value\":\"Johnson\",\"count\":1},{\"value\":\"Lovelace\",\"count\":1},{\"value\":\"Turing\",\"count\":1}]},{\"name\":\"DOB\",\"rowCount\":5,\"blankCount\":0,\"approxDistinct\":4,\"minLength\":10,\"maxLength\":10,\"valueKind\":\"date\",\"samples\":[\"1815-12-10\",\"1912-06-23\",\"1906-12-09\",\"1918-08-26\"],\"topValues\":[{\"value\":\"1815-12-10\",\"count\":2},{\"value\":\"1906-12-09\",\"count\":1},{\"value\":\"1912-06-23\",\"count\":1},{\"value\":\"1918-08-26\",\"count\":1}]},{\"name\":\"E-mail\",\"rowCount\":5,\"blankCount\":1,\"approxDistinct\":3,\"minLength\":15,\"maxLength\":16,\"valueKind\":\"email\",\"samples\":[\"ada@example.com\",\"alan@example.com\",\"kj@nasa.example\"],\"topValues\":[{\"value\":\"ada@example.com\",\"count\":2},{\"value\":\"alan@example.com\",\"count\":1},{\"value\":\"kj@nasa.example\",\"count\":1}]},{\"name\":\"Mobile\",\"rowCount\":5,\"blankCount\":0,\"approxDistinct\":4,\"minLength\":12,\"maxLength\":12,\"valueKind\":\"text\",\"samples\":[\"07700 900001\",\"07700 900002\",\"07700 900003\",\"07700 900005\"],\"topValues\":[{\"value\":\"07700 900001\",\"count\":2},{\"value\":\"07700 900002\",\"count\":1},{\"value\":\"07700 900003\",\"count\":1},{\"value\":\"07700 900005\",\"count\":1}]},{\"name\":\"Zip\",\"rowCount\":5,\"blankCount\":0,\"approxDistinct\":4,\"minLength\":7,\"maxLength\":8,\"valueKind\":\"text\",\"samples\":[\"SW1A 1AA\",\"M13 9PL\",\"NW1 6XE\",\"LS1 4AP\"],\"topValues\":[{\"value\":\"SW1A 1AA\",\"count\":2},{\"value\":\"LS1 4AP\",\"count\":1},{\"value\":\"M13 9PL\",\"count\":1},{\"value\":\"NW1 6XE\",\"count\":1}]},{\"name\":\"Company\",\"rowCount\":5,\"blankCount\":0,\"approxDistinct\":4,\"minLength\":4,\"maxLength\":18,\"valueKind\":\"text\",\"samples\":[\"Analytical Engines\",\"Bletchley\",\"US Navy\",\"NASA\"],\"topValues\":[{\"value\":\"Analytical Engines\",\"count\":2},{\"value\":\"Bletchley\",\"count\":1},{\"value\":\"NASA\",\"count\":1},{\"value\":\"US Navy\",\"count\":1}]},{\"name\":\"Sex\",\"rowCount\":5,\"blankCount\":0,\"approxDistinct\":2,\"minLength\":1,\"maxLength\":1,\"valueKind\":\"text\",\"samples\":[\"F\",\"M\"],\"topValues\":[{\"value\":\"F\",\"count\":4},{\"value\":\"M\",\"count\":1}]},{\"name\":\"ref_no\",\"rowCount\":5,\"blankCount\":0,\"approxDistinct\":5,\"minLength\":3,\"maxLength\":3,\"valueKind\":\"integer\",\"samples\":[\"101\",\"102\",\"103\",\"104\",\"105\"],\"topValues\":[{\"value\":\"101\",\"count\":1},{\"value\":\"102\",\"count\":1},{\"value\":\"103\",\"count\":1},{\"value\":\"104\",\"count\":1},{\"value\":\"105\",\"count\":1}]},{\"name\":\"Notes\",\"rowCount\":5,\"blankCount\":2,\"approxDistinct\":3,\"minLength\":5,\"maxLength\":6,\"valueKind\":\"text\",\"samples\":[\"first\",\"second\",\"third\"],\"topValues\":[{\"value\":\"first\",\"count\":1},{\"value\":\"second\",\"count\":1},{\"value\":\"third\",\"count\":1}]},{\"name\":\"joined\",\"rowCount\":5,\"blankCount\":0,\"approxDistinct\":5,\"minLength\":10,\"maxLength\":10,\"valueKind\":\"date\",\"samples\":[\"2020-01-05\",\"2020-02-10\",\"2021-03-01\",\"2021-04-11\",\"2022-05-20\"],\"topValues\":[{\"value\":\"2020-01-05\",\"count\":1},{\"value\":\"2020-02-10\",\"count\":1},{\"value\":\"2021-03-01\",\"count\":1},{\"value\":\"2021-04-11\",\"count\":1},{\"value\":\"2022-05-20\",\"count\":1}]},{\"name\":\"score\",\"rowCount\":5,\"blankCount\":0,\"approxDistinct\":5,\"minLength\":1,\"maxLength\":4,\"valueKind\":\"decimal\",\"samples\":[\"1.5\",\"2.25\",\"3\",\".5\",\"-4\"],\"topValues\":[{\"value\":\"-4\",\"count\":1},{\"value\":\".5\",\"count\":1},{\"value\":\"1.5\",\"count\":1},{\"value\":\"2.25\",\"count\":1},{\"value\":\"3\",\"count\":1}]},{\"name\":\"contact\",\"rowCount\":5,\"blankCount\":0,\"approxDistinct\":4,\"minLength\":15,\"maxLength\":18,\"valueKind\":\"email\",\"samples\":[\"ada@example.com\",\"alan@example.org\",\"grace@navy.example\",\"kj@nasa.example\"],\"topValues\":[{\"value\":\"ada@example.com\",\"count\":2},{\"value\":\"alan@example.org\",\"count\":1},{\"value\":\"grace@navy.example\",\"count\":1},{\"value\":\"kj@nasa.example\",\"count\":1}]}]",
+    "suggest_b": "[{\"name\":\"forename\",\"rowCount\":3,\"blankCount\":0,\"approxDistinct\":3,\"minLength\":3,\"maxLength\":5,\"valueKind\":\"text\",\"samples\":[\"Ada\",\"Alan\",\"Grace\"],\"topValues\":[{\"value\":\"Ada\",\"count\":1},{\"value\":\"Alan\",\"count\":1},{\"value\":\"Grace\",\"count\":1}]},{\"name\":\"last_name\",\"rowCount\":3,\"blankCount\":0,\"approxDistinct\":3,\"minLength\":6,\"maxLength\":8,\"valueKind\":\"text\",\"samples\":[\"Lovelace\",\"Turing\",\"Hopper\"],\"topValues\":[{\"value\":\"Hopper\",\"count\":1},{\"value\":\"Lovelace\",\"count\":1},{\"value\":\"Turing\",\"count\":1}]},{\"name\":\"date_of_birth\",\"rowCount\":3,\"blankCount\":0,\"approxDistinct\":3,\"minLength\":10,\"maxLength\":10,\"valueKind\":\"date\",\"samples\":[\"10/12/1815\",\"23/06/1912\",\"09/12/1906\"],\"topValues\":[{\"value\":\"09/12/1906\",\"count\":1},{\"value\":\"10/12/1815\",\"count\":1},{\"value\":\"23/06/1912\",\"count\":1}]},{\"name\":\"email_address\",\"rowCount\":3,\"blankCount\":0,\"approxDistinct\":3,\"minLength\":15,\"maxLength\":18,\"valueKind\":\"email\",\"samples\":[\"ada@example.com\",\"alan@example.com\",\"grace@navy.example\"],\"topValues\":[{\"value\":\"ada@example.com\",\"count\":1},{\"value\":\"alan@example.com\",\"count\":1},{\"value\":\"grace@navy.example\",\"count\":1}]},{\"name\":\"phone\",\"rowCount\":3,\"blankCount\":0,\"approxDistinct\":3,\"minLength\":11,\"maxLength\":11,\"valueKind\":\"integer\",\"samples\":[\"07700900001\",\"07700900002\",\"07700900003\"],\"topValues\":[{\"value\":\"07700900001\",\"count\":1},{\"value\":\"07700900002\",\"count\":1},{\"value\":\"07700900003\",\"count\":1}]},{\"name\":\"postal code\",\"rowCount\":3,\"blankCount\":0,\"approxDistinct\":3,\"minLength\":6,\"maxLength\":7,\"valueKind\":\"text\",\"samples\":[\"SW1A1AA\",\"M139PL\",\"NW16XE\"],\"topValues\":[{\"value\":\"M139PL\",\"count\":1},{\"value\":\"NW16XE\",\"count\":1},{\"value\":\"SW1A1AA\",\"count\":1}]},{\"name\":\"organisation\",\"rowCount\":3,\"blankCount\":0,\"approxDistinct\":3,\"minLength\":14,\"maxLength\":22,\"valueKind\":\"text\",\"samples\":[\"Analytical Engines Ltd\",\"Bletchley Park\",\"United States Navy\"],\"topValues\":[{\"value\":\"Analytical Engines Ltd\",\"count\":1},{\"value\":\"Bletchley Park\",\"count\":1},{\"value\":\"United States Navy\",\"count\":1}]},{\"name\":\"gender\",\"rowCount\":3,\"blankCount\":0,\"approxDistinct\":2,\"minLength\":4,\"maxLength\":6,\"valueKind\":\"text\",\"samples\":[\"female\",\"male\"],\"topValues\":[{\"value\":\"female\",\"count\":2},{\"value\":\"male\",\"count\":1}]},{\"name\":\"refno\",\"rowCount\":3,\"blankCount\":0,\"approxDistinct\":3,\"minLength\":4,\"maxLength\":4,\"valueKind\":\"integer\",\"samples\":[\"9001\",\"9002\",\"9003\"],\"topValues\":[{\"value\":\"9001\",\"count\":1},{\"value\":\"9002\",\"count\":1},{\"value\":\"9003\",\"count\":1}]},{\"name\":\"note\",\"rowCount\":3,\"blankCount\":1,\"approxDistinct\":2,\"minLength\":1,\"maxLength\":1,\"valueKind\":\"text\",\"samples\":[\"x\",\"y\"],\"topValues\":[{\"value\":\"x\",\"count\":1},{\"value\":\"y\",\"count\":1}]},{\"name\":\"Joined\",\"rowCount\":3,\"blankCount\":0,\"approxDistinct\":3,\"minLength\":10,\"maxLength\":10,\"valueKind\":\"date\",\"samples\":[\"05/01/2020\",\"10/02/2020\",\"01/03/2021\"],\"topValues\":[{\"value\":\"01/03/2021\",\"count\":1},{\"value\":\"05/01/2020\",\"count\":1},{\"value\":\"10/02/2020\",\"count\":1}]},{\"name\":\"mark\",\"rowCount\":3,\"blankCount\":0,\"approxDistinct\":3,\"minLength\":1,\"maxLength\":1,\"valueKind\":\"integer\",\"samples\":[\"7\",\"8\",\"9\"],\"topValues\":[{\"value\":\"7\",\"count\":1},{\"value\":\"8\",\"count\":1},{\"value\":\"9\",\"count\":1}]}]"
+  },
+  "suggestions": {
+    "dedupe_fa": [
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          }
+        ],
+        "fieldType": "freeText",
+        "name": "id",
+        "sourceA": [
+          "id"
+        ],
+        "sourceB": []
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          }
+        ],
+        "fieldType": "freeText",
+        "name": "given",
+        "sourceA": [
+          "given"
+        ],
+        "sourceB": []
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          }
+        ],
+        "fieldType": "freeText",
+        "name": "family",
+        "sourceA": [
+          "family"
+        ],
+        "sourceB": []
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00",
+              "1900-01-01",
+              "9999-12-31"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "day_first": true,
+            "enabled": true,
+            "step": "readDate"
+          }
+        ],
+        "fieldType": "date",
+        "name": "date_of_birth",
+        "sourceA": [
+          "dob"
+        ],
+        "sourceB": []
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          }
+        ],
+        "fieldType": "email",
+        "name": "email",
+        "sourceA": [
+          "email"
+        ],
+        "sourceB": []
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "country_code": "44",
+            "enabled": true,
+            "step": "phoneDigits",
+            "trunk_prefix": "0"
+          }
+        ],
+        "fieldType": "phone",
+        "name": "phone",
+        "sourceA": [
+          "phone"
+        ],
+        "sourceB": []
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "uppercase"
+          },
+          {
+            "enabled": true,
+            "step": "lettersAndDigits"
+          }
+        ],
+        "fieldType": "postcode",
+        "name": "postcode",
+        "sourceA": [
+          "postcode"
+        ],
+        "sourceB": []
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          },
+          {
+            "enabled": true,
+            "step": "replaceWords",
+            "words": [
+              {
+                "from": "street",
+                "to": "st"
+              },
+              {
+                "from": "road",
+                "to": "rd"
+              },
+              {
+                "from": "avenue",
+                "to": "ave"
+              },
+              {
+                "from": "lane",
+                "to": "ln"
+              },
+              {
+                "from": "drive",
+                "to": "dr"
+              },
+              {
+                "from": "court",
+                "to": "ct"
+              },
+              {
+                "from": "place",
+                "to": "pl"
+              },
+              {
+                "from": "crescent",
+                "to": "cres"
+              },
+              {
+                "from": "close",
+                "to": "cl"
+              },
+              {
+                "from": "terrace",
+                "to": "tce"
+              },
+              {
+                "from": "square",
+                "to": "sq"
+              },
+              {
+                "from": "gardens",
+                "to": "gdns"
+              },
+              {
+                "from": "grove",
+                "to": "gr"
+              },
+              {
+                "from": "boulevard",
+                "to": "blvd"
+              },
+              {
+                "from": "highway",
+                "to": "hwy"
+              },
+              {
+                "from": "parkway",
+                "to": "pkwy"
+              },
+              {
+                "from": "apartment",
+                "to": "apt"
+              },
+              {
+                "from": "suite",
+                "to": "ste"
+              },
+              {
+                "from": "building",
+                "to": "bldg"
+              },
+              {
+                "from": "floor",
+                "to": "fl"
+              }
+            ]
+          }
+        ],
+        "fieldType": "address",
+        "name": "address",
+        "sourceA": [
+          "address"
+        ],
+        "sourceB": []
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          },
+          {
+            "enabled": true,
+            "step": "replaceWords",
+            "words": [
+              {
+                "from": "intl",
+                "to": "international"
+              },
+              {
+                "from": "mfg",
+                "to": "manufacturing"
+              },
+              {
+                "from": "bros",
+                "to": "brothers"
+              },
+              {
+                "from": "svcs",
+                "to": "services"
+              },
+              {
+                "from": "svc",
+                "to": "service"
+              },
+              {
+                "from": "assoc",
+                "to": "association"
+              },
+              {
+                "from": "dept",
+                "to": "department"
+              },
+              {
+                "from": "natl",
+                "to": "national"
+              },
+              {
+                "from": "univ",
+                "to": "university"
+              },
+              {
+                "from": "grp",
+                "to": "group"
+              },
+              {
+                "from": "hldgs",
+                "to": "holdings"
+              },
+              {
+                "from": "mgmt",
+                "to": "management"
+              },
+              {
+                "from": "tech",
+                "to": "technology"
+              }
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "removeWords",
+            "words": [
+              "the",
+              "and",
+              "of",
+              "for",
+              "at"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "removeTrailingWords",
+            "words": [
+              "ltd",
+              "limited",
+              "plc",
+              "llp",
+              "lp",
+              "llc",
+              "inc",
+              "incorporated",
+              "corp",
+              "corporation",
+              "co",
+              "company",
+              "pty",
+              "pte",
+              "gmbh",
+              "ag",
+              "cic",
+              "cio",
+              "dac",
+              "uc",
+              "nl"
+            ]
+          }
+        ],
+        "fieldType": "organisationName",
+        "name": "organisation_name",
+        "sourceA": [
+          "employer"
+        ],
+        "sourceB": []
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          }
+        ],
+        "fieldType": "freeText",
+        "name": "coords",
+        "sourceA": [
+          "coords"
+        ],
+        "sourceB": []
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          }
+        ],
+        "fieldType": "freeText",
+        "name": "region",
+        "sourceA": [
+          "region"
+        ],
+        "sourceB": []
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          }
+        ],
+        "fieldType": "freeText",
+        "name": "district",
+        "sourceA": [
+          "district"
+        ],
+        "sourceB": []
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          }
+        ],
+        "fieldType": "freeText",
+        "name": "ward",
+        "sourceA": [
+          "ward"
+        ],
+        "sourceB": []
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "uppercase"
+          },
+          {
+            "enabled": true,
+            "step": "lettersAndDigits"
+          }
+        ],
+        "fieldType": "id",
+        "name": "age",
+        "sourceA": [
+          "age"
+        ],
+        "sourceB": []
+      }
+    ],
+    "dedupe_sa": [
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          }
+        ],
+        "fieldType": "givenName",
+        "name": "given_name",
+        "sourceA": [
+          "First Name"
+        ],
+        "sourceB": []
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          }
+        ],
+        "fieldType": "familyName",
+        "name": "family_name",
+        "sourceA": [
+          "Surname"
+        ],
+        "sourceB": []
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00",
+              "1900-01-01",
+              "9999-12-31"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "day_first": true,
+            "enabled": true,
+            "step": "readDate"
+          }
+        ],
+        "fieldType": "date",
+        "name": "date_of_birth",
+        "sourceA": [
+          "DOB"
+        ],
+        "sourceB": []
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          }
+        ],
+        "fieldType": "email",
+        "name": "email",
+        "sourceA": [
+          "E-mail"
+        ],
+        "sourceB": []
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "country_code": "44",
+            "enabled": true,
+            "step": "phoneDigits",
+            "trunk_prefix": "0"
+          }
+        ],
+        "fieldType": "phone",
+        "name": "phone",
+        "sourceA": [
+          "Mobile"
+        ],
+        "sourceB": []
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "uppercase"
+          },
+          {
+            "enabled": true,
+            "step": "lettersAndDigits"
+          }
+        ],
+        "fieldType": "postcode",
+        "name": "postcode",
+        "sourceA": [
+          "Zip"
+        ],
+        "sourceB": []
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          },
+          {
+            "enabled": true,
+            "step": "replaceWords",
+            "words": [
+              {
+                "from": "intl",
+                "to": "international"
+              },
+              {
+                "from": "mfg",
+                "to": "manufacturing"
+              },
+              {
+                "from": "bros",
+                "to": "brothers"
+              },
+              {
+                "from": "svcs",
+                "to": "services"
+              },
+              {
+                "from": "svc",
+                "to": "service"
+              },
+              {
+                "from": "assoc",
+                "to": "association"
+              },
+              {
+                "from": "dept",
+                "to": "department"
+              },
+              {
+                "from": "natl",
+                "to": "national"
+              },
+              {
+                "from": "univ",
+                "to": "university"
+              },
+              {
+                "from": "grp",
+                "to": "group"
+              },
+              {
+                "from": "hldgs",
+                "to": "holdings"
+              },
+              {
+                "from": "mgmt",
+                "to": "management"
+              },
+              {
+                "from": "tech",
+                "to": "technology"
+              }
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "removeWords",
+            "words": [
+              "the",
+              "and",
+              "of",
+              "for",
+              "at"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "removeTrailingWords",
+            "words": [
+              "ltd",
+              "limited",
+              "plc",
+              "llp",
+              "lp",
+              "llc",
+              "inc",
+              "incorporated",
+              "corp",
+              "corporation",
+              "co",
+              "company",
+              "pty",
+              "pte",
+              "gmbh",
+              "ag",
+              "cic",
+              "cio",
+              "dac",
+              "uc",
+              "nl"
+            ]
+          }
+        ],
+        "fieldType": "organisationName",
+        "name": "organisation_name",
+        "sourceA": [
+          "Company"
+        ],
+        "sourceB": []
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          }
+        ],
+        "fieldType": "categorical",
+        "name": "gender",
+        "sourceA": [
+          "Sex"
+        ],
+        "sourceB": []
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          }
+        ],
+        "fieldType": "freeText",
+        "name": "notes",
+        "sourceA": [
+          "Notes"
+        ],
+        "sourceB": []
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00",
+              "1900-01-01",
+              "9999-12-31"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "day_first": true,
+            "enabled": true,
+            "step": "readDate"
+          }
+        ],
+        "fieldType": "date",
+        "name": "joined",
+        "sourceA": [
+          "joined"
+        ],
+        "sourceB": []
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          }
+        ],
+        "fieldType": "freeText",
+        "name": "score",
+        "sourceA": [
+          "score"
+        ],
+        "sourceB": []
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          }
+        ],
+        "fieldType": "email",
+        "name": "contact",
+        "sourceA": [
+          "contact"
+        ],
+        "sourceB": []
+      }
+    ],
+    "link_fa_fb": [
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          }
+        ],
+        "fieldType": "email",
+        "name": "email",
+        "sourceA": [
+          "email"
+        ],
+        "sourceB": [
+          "mail"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "country_code": "44",
+            "enabled": true,
+            "step": "phoneDigits",
+            "trunk_prefix": "0"
+          }
+        ],
+        "fieldType": "phone",
+        "name": "phone",
+        "sourceA": [
+          "phone"
+        ],
+        "sourceB": [
+          "tel"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "uppercase"
+          },
+          {
+            "enabled": true,
+            "step": "lettersAndDigits"
+          }
+        ],
+        "fieldType": "postcode",
+        "name": "postcode",
+        "sourceA": [
+          "postcode"
+        ],
+        "sourceB": [
+          "post_code"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          },
+          {
+            "enabled": true,
+            "step": "replaceWords",
+            "words": [
+              {
+                "from": "street",
+                "to": "st"
+              },
+              {
+                "from": "road",
+                "to": "rd"
+              },
+              {
+                "from": "avenue",
+                "to": "ave"
+              },
+              {
+                "from": "lane",
+                "to": "ln"
+              },
+              {
+                "from": "drive",
+                "to": "dr"
+              },
+              {
+                "from": "court",
+                "to": "ct"
+              },
+              {
+                "from": "place",
+                "to": "pl"
+              },
+              {
+                "from": "crescent",
+                "to": "cres"
+              },
+              {
+                "from": "close",
+                "to": "cl"
+              },
+              {
+                "from": "terrace",
+                "to": "tce"
+              },
+              {
+                "from": "square",
+                "to": "sq"
+              },
+              {
+                "from": "gardens",
+                "to": "gdns"
+              },
+              {
+                "from": "grove",
+                "to": "gr"
+              },
+              {
+                "from": "boulevard",
+                "to": "blvd"
+              },
+              {
+                "from": "highway",
+                "to": "hwy"
+              },
+              {
+                "from": "parkway",
+                "to": "pkwy"
+              },
+              {
+                "from": "apartment",
+                "to": "apt"
+              },
+              {
+                "from": "suite",
+                "to": "ste"
+              },
+              {
+                "from": "building",
+                "to": "bldg"
+              },
+              {
+                "from": "floor",
+                "to": "fl"
+              }
+            ]
+          }
+        ],
+        "fieldType": "address",
+        "name": "address",
+        "sourceA": [
+          "address"
+        ],
+        "sourceB": [
+          "addr"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          }
+        ],
+        "fieldType": "freeText",
+        "name": "district",
+        "sourceA": [
+          "district"
+        ],
+        "sourceB": [
+          "dist"
+        ]
+      }
+    ],
+    "link_sa_sb": [
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          }
+        ],
+        "fieldType": "givenName",
+        "name": "given_name",
+        "sourceA": [
+          "First Name"
+        ],
+        "sourceB": [
+          "forename"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          }
+        ],
+        "fieldType": "familyName",
+        "name": "family_name",
+        "sourceA": [
+          "Surname"
+        ],
+        "sourceB": [
+          "last_name"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00",
+              "1900-01-01",
+              "9999-12-31"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "day_first": true,
+            "enabled": true,
+            "step": "readDate"
+          }
+        ],
+        "fieldType": "date",
+        "name": "date_of_birth",
+        "sourceA": [
+          "DOB"
+        ],
+        "sourceB": [
+          "date_of_birth"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          }
+        ],
+        "fieldType": "email",
+        "name": "email",
+        "sourceA": [
+          "E-mail"
+        ],
+        "sourceB": [
+          "email_address"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "country_code": "44",
+            "enabled": true,
+            "step": "phoneDigits",
+            "trunk_prefix": "0"
+          }
+        ],
+        "fieldType": "phone",
+        "name": "phone",
+        "sourceA": [
+          "Mobile"
+        ],
+        "sourceB": [
+          "phone"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "uppercase"
+          },
+          {
+            "enabled": true,
+            "step": "lettersAndDigits"
+          }
+        ],
+        "fieldType": "postcode",
+        "name": "postcode",
+        "sourceA": [
+          "Zip"
+        ],
+        "sourceB": [
+          "postal code"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          },
+          {
+            "enabled": true,
+            "step": "replaceWords",
+            "words": [
+              {
+                "from": "intl",
+                "to": "international"
+              },
+              {
+                "from": "mfg",
+                "to": "manufacturing"
+              },
+              {
+                "from": "bros",
+                "to": "brothers"
+              },
+              {
+                "from": "svcs",
+                "to": "services"
+              },
+              {
+                "from": "svc",
+                "to": "service"
+              },
+              {
+                "from": "assoc",
+                "to": "association"
+              },
+              {
+                "from": "dept",
+                "to": "department"
+              },
+              {
+                "from": "natl",
+                "to": "national"
+              },
+              {
+                "from": "univ",
+                "to": "university"
+              },
+              {
+                "from": "grp",
+                "to": "group"
+              },
+              {
+                "from": "hldgs",
+                "to": "holdings"
+              },
+              {
+                "from": "mgmt",
+                "to": "management"
+              },
+              {
+                "from": "tech",
+                "to": "technology"
+              }
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "removeWords",
+            "words": [
+              "the",
+              "and",
+              "of",
+              "for",
+              "at"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "removeTrailingWords",
+            "words": [
+              "ltd",
+              "limited",
+              "plc",
+              "llp",
+              "lp",
+              "llc",
+              "inc",
+              "incorporated",
+              "corp",
+              "corporation",
+              "co",
+              "company",
+              "pty",
+              "pte",
+              "gmbh",
+              "ag",
+              "cic",
+              "cio",
+              "dac",
+              "uc",
+              "nl"
+            ]
+          }
+        ],
+        "fieldType": "organisationName",
+        "name": "organisation_name",
+        "sourceA": [
+          "Company"
+        ],
+        "sourceB": [
+          "organisation"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          }
+        ],
+        "fieldType": "categorical",
+        "name": "gender",
+        "sourceA": [
+          "Sex"
+        ],
+        "sourceB": [
+          "gender"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "uppercase"
+          },
+          {
+            "enabled": true,
+            "step": "lettersAndDigits"
+          }
+        ],
+        "fieldType": "id",
+        "name": "ref_no",
+        "sourceA": [
+          "ref_no"
+        ],
+        "sourceB": [
+          "refno"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          }
+        ],
+        "fieldType": "freeText",
+        "name": "notes",
+        "sourceA": [
+          "Notes"
+        ],
+        "sourceB": [
+          "note"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00",
+              "1900-01-01",
+              "9999-12-31"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "day_first": true,
+            "enabled": true,
+            "step": "readDate"
+          }
+        ],
+        "fieldType": "date",
+        "name": "joined",
+        "sourceA": [
+          "joined"
+        ],
+        "sourceB": [
+          "Joined"
+        ]
+      }
+    ],
+    "link_sb_sa": [
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          }
+        ],
+        "fieldType": "givenName",
+        "name": "given_name",
+        "sourceA": [
+          "forename"
+        ],
+        "sourceB": [
+          "First Name"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          }
+        ],
+        "fieldType": "familyName",
+        "name": "family_name",
+        "sourceA": [
+          "last_name"
+        ],
+        "sourceB": [
+          "Surname"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00",
+              "1900-01-01",
+              "9999-12-31"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "day_first": true,
+            "enabled": true,
+            "step": "readDate"
+          }
+        ],
+        "fieldType": "date",
+        "name": "date_of_birth",
+        "sourceA": [
+          "date_of_birth"
+        ],
+        "sourceB": [
+          "DOB"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          }
+        ],
+        "fieldType": "email",
+        "name": "email",
+        "sourceA": [
+          "email_address"
+        ],
+        "sourceB": [
+          "E-mail"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "country_code": "44",
+            "enabled": true,
+            "step": "phoneDigits",
+            "trunk_prefix": "0"
+          }
+        ],
+        "fieldType": "phone",
+        "name": "phone",
+        "sourceA": [
+          "phone"
+        ],
+        "sourceB": [
+          "Mobile"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "uppercase"
+          },
+          {
+            "enabled": true,
+            "step": "lettersAndDigits"
+          }
+        ],
+        "fieldType": "postcode",
+        "name": "postcode",
+        "sourceA": [
+          "postal code"
+        ],
+        "sourceB": [
+          "Zip"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          },
+          {
+            "enabled": true,
+            "step": "replaceWords",
+            "words": [
+              {
+                "from": "intl",
+                "to": "international"
+              },
+              {
+                "from": "mfg",
+                "to": "manufacturing"
+              },
+              {
+                "from": "bros",
+                "to": "brothers"
+              },
+              {
+                "from": "svcs",
+                "to": "services"
+              },
+              {
+                "from": "svc",
+                "to": "service"
+              },
+              {
+                "from": "assoc",
+                "to": "association"
+              },
+              {
+                "from": "dept",
+                "to": "department"
+              },
+              {
+                "from": "natl",
+                "to": "national"
+              },
+              {
+                "from": "univ",
+                "to": "university"
+              },
+              {
+                "from": "grp",
+                "to": "group"
+              },
+              {
+                "from": "hldgs",
+                "to": "holdings"
+              },
+              {
+                "from": "mgmt",
+                "to": "management"
+              },
+              {
+                "from": "tech",
+                "to": "technology"
+              }
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "removeWords",
+            "words": [
+              "the",
+              "and",
+              "of",
+              "for",
+              "at"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "removeTrailingWords",
+            "words": [
+              "ltd",
+              "limited",
+              "plc",
+              "llp",
+              "lp",
+              "llc",
+              "inc",
+              "incorporated",
+              "corp",
+              "corporation",
+              "co",
+              "company",
+              "pty",
+              "pte",
+              "gmbh",
+              "ag",
+              "cic",
+              "cio",
+              "dac",
+              "uc",
+              "nl"
+            ]
+          }
+        ],
+        "fieldType": "organisationName",
+        "name": "organisation_name",
+        "sourceA": [
+          "organisation"
+        ],
+        "sourceB": [
+          "Company"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          }
+        ],
+        "fieldType": "categorical",
+        "name": "gender",
+        "sourceA": [
+          "gender"
+        ],
+        "sourceB": [
+          "Sex"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "uppercase"
+          },
+          {
+            "enabled": true,
+            "step": "lettersAndDigits"
+          }
+        ],
+        "fieldType": "id",
+        "name": "refno",
+        "sourceA": [
+          "refno"
+        ],
+        "sourceB": [
+          "ref_no"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          }
+        ],
+        "fieldType": "freeText",
+        "name": "note",
+        "sourceA": [
+          "note"
+        ],
+        "sourceB": [
+          "Notes"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00",
+              "1900-01-01",
+              "9999-12-31"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "day_first": true,
+            "enabled": true,
+            "step": "readDate"
+          }
+        ],
+        "fieldType": "date",
+        "name": "joined",
+        "sourceA": [
+          "Joined"
+        ],
+        "sourceB": [
+          "joined"
+        ]
+      }
+    ]
+  },
+  "unprofiled": {
+    "link_sa_sb": [
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          }
+        ],
+        "fieldType": "givenName",
+        "name": "given_name",
+        "sourceA": [
+          "First Name"
+        ],
+        "sourceB": [
+          "forename"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          }
+        ],
+        "fieldType": "familyName",
+        "name": "family_name",
+        "sourceA": [
+          "Surname"
+        ],
+        "sourceB": [
+          "last_name"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00",
+              "1900-01-01",
+              "9999-12-31"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "day_first": true,
+            "enabled": true,
+            "step": "readDate"
+          }
+        ],
+        "fieldType": "date",
+        "name": "date_of_birth",
+        "sourceA": [
+          "DOB"
+        ],
+        "sourceB": [
+          "date_of_birth"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          }
+        ],
+        "fieldType": "email",
+        "name": "email",
+        "sourceA": [
+          "E-mail"
+        ],
+        "sourceB": [
+          "email_address"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "country_code": "44",
+            "enabled": true,
+            "step": "phoneDigits",
+            "trunk_prefix": "0"
+          }
+        ],
+        "fieldType": "phone",
+        "name": "phone",
+        "sourceA": [
+          "Mobile"
+        ],
+        "sourceB": [
+          "phone"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "uppercase"
+          },
+          {
+            "enabled": true,
+            "step": "lettersAndDigits"
+          }
+        ],
+        "fieldType": "postcode",
+        "name": "postcode",
+        "sourceA": [
+          "Zip"
+        ],
+        "sourceB": [
+          "postal code"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          },
+          {
+            "enabled": true,
+            "step": "replaceWords",
+            "words": [
+              {
+                "from": "intl",
+                "to": "international"
+              },
+              {
+                "from": "mfg",
+                "to": "manufacturing"
+              },
+              {
+                "from": "bros",
+                "to": "brothers"
+              },
+              {
+                "from": "svcs",
+                "to": "services"
+              },
+              {
+                "from": "svc",
+                "to": "service"
+              },
+              {
+                "from": "assoc",
+                "to": "association"
+              },
+              {
+                "from": "dept",
+                "to": "department"
+              },
+              {
+                "from": "natl",
+                "to": "national"
+              },
+              {
+                "from": "univ",
+                "to": "university"
+              },
+              {
+                "from": "grp",
+                "to": "group"
+              },
+              {
+                "from": "hldgs",
+                "to": "holdings"
+              },
+              {
+                "from": "mgmt",
+                "to": "management"
+              },
+              {
+                "from": "tech",
+                "to": "technology"
+              }
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "removeWords",
+            "words": [
+              "the",
+              "and",
+              "of",
+              "for",
+              "at"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "removeTrailingWords",
+            "words": [
+              "ltd",
+              "limited",
+              "plc",
+              "llp",
+              "lp",
+              "llc",
+              "inc",
+              "incorporated",
+              "corp",
+              "corporation",
+              "co",
+              "company",
+              "pty",
+              "pte",
+              "gmbh",
+              "ag",
+              "cic",
+              "cio",
+              "dac",
+              "uc",
+              "nl"
+            ]
+          }
+        ],
+        "fieldType": "organisationName",
+        "name": "organisation_name",
+        "sourceA": [
+          "Company"
+        ],
+        "sourceB": [
+          "organisation"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          }
+        ],
+        "fieldType": "categorical",
+        "name": "gender",
+        "sourceA": [
+          "Sex"
+        ],
+        "sourceB": [
+          "gender"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          }
+        ],
+        "fieldType": "freeText",
+        "name": "ref_no",
+        "sourceA": [
+          "ref_no"
+        ],
+        "sourceB": [
+          "refno"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          }
+        ],
+        "fieldType": "freeText",
+        "name": "notes",
+        "sourceA": [
+          "Notes"
+        ],
+        "sourceB": [
+          "note"
+        ]
+      },
+      {
+        "cleaning": [
+          {
+            "enabled": true,
+            "step": "placeholders",
+            "values": [
+              "N/A",
+              "NA",
+              "NULL",
+              "NONE",
+              "UNKNOWN",
+              "-",
+              "?",
+              ".",
+              "0000-00-00"
+            ]
+          },
+          {
+            "enabled": true,
+            "step": "trim"
+          },
+          {
+            "enabled": true,
+            "step": "collapseSpaces"
+          },
+          {
+            "enabled": true,
+            "step": "lowercase"
+          },
+          {
+            "enabled": true,
+            "step": "removeAccents"
+          },
+          {
+            "enabled": true,
+            "step": "punctuation"
+          }
+        ],
+        "fieldType": "freeText",
+        "name": "joined",
+        "sourceA": [
+          "joined"
+        ],
+        "sourceB": [
+          "Joined"
+        ]
+      }
+    ]
+  }
+}

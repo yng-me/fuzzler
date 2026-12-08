@@ -1,0 +1,4 @@
+forename,last_name,date_of_birth,email_address,phone,postal code,organisation,gender,refno,note,Joined,mark
+Ada,Lovelace,10/12/1815,ada@example.com,07700900001,SW1A1AA,Analytical Engines Ltd,female,9001,x,05/01/2020,7
+Alan,Turing,23/06/1912,alan@example.com,07700900002,M139PL,Bletchley Park,male,9002,y,10/02/2020,8
+Grace,Hopper,09/12/1906,grace@navy.example,07700900003,NW16XE,United States Navy,female,9003,,01/03/2021,9
