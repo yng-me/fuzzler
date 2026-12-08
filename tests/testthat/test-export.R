@@ -1,3 +1,5 @@
+LINK_TABLES <- c("summary", "long", "wide", "pairs", "decisions")
+
 # The exports the engine wrote from the fuzzy fixtures, with a Source ID on
 # Dataset a and some Verdicts (`export_*` fixture folders), made again in R.
 
@@ -18,9 +20,9 @@ for (link in c(FALSE, TRUE)) {
     }
     folder <- tempfile()
     dir.create(folder)
-    written <- fz_export(p, folder, EXPORT_TABLES)
+    written <- fz_export(p, folder, LINK_TABLES)
     expect_length(written, 10)
-    for (table in EXPORT_TABLES) {
+    for (table in LINK_TABLES) {
       expected <- golden(file.path(name, paste0(table, ".csv")))
       expect_equal(exported(file.path(folder, paste0(table, ".csv"))), exported(expected), label = table)
       manifest <- function(path) {
@@ -42,6 +44,8 @@ test_that("export refuses to overwrite, and protects formulas when asked", {
   fz_export(p, folder, "decisions")
   expect_fuzzle_error(fz_export(p, folder, "decisions"), "EXPORT_FILES_EXIST")
   expect_fuzzle_error(fz_export(p, folder, character()), "NOTHING_TO_EXPORT")
+  expect_fuzzle_error(fz_results(p, "id_changes"), "ID_CHANGES_NEED_A_PANEL")
+  expect_fuzzle_error(fz_export(p, folder, "household_events"), "HOUSEHOLD_EVENTS_NEED_A_PANEL")
   DBI::dbExecute(p$con, "UPDATE ds_1_raw SET id = '=HYPERLINK(1)' WHERE record_id = 1")
   fz_export(p, folder, "long", replace = TRUE, protect_formulas = TRUE)
   expect_match(readLines(file.path(folder, "long.csv"))[2], "'=HYPERLINK(1)", fixed = TRUE)

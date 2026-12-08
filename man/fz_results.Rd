@@ -19,8 +19,8 @@ fz_export(
 \arguments{
 \item{p}{A \code{fuzzle_project} from \code{fz_create_project()} or \code{fz_open_project()}.}
 
-\item{table, tables}{Which of \code{"summary"}, \code{"long"}, \code{"wide"}, \code{"pairs"}
-and \code{"decisions"}.}
+\item{table, tables}{Which of \code{"summary"}, \code{"long"}, \code{"wide"}, \code{"pairs"},
+\code{"decisions"}, and for a Panel \code{"id_changes"} and \code{"household_events"}.}
 
 \item{folder}{An existing folder to write into.}
 
@@ -50,6 +50,13 @@ each compared Field's level.
 }
 }
 \details{
+A Panel's tables differ: \code{long} names each Record by Panel ID and Wave,
+its status \code{"followed"}, \code{"review"} or \code{"single"}; \code{wide} has a row per
+Panel member with each Wave's Record beside the others, prefixed \code{w1_},
+\code{w2_} and on; \code{pairs} and \code{decisions} name the Dataset and Wave of both
+ends. Two tables are a Panel's only: \code{id_changes}, every change of a
+Record's Panel ID, and \code{household_events}.
+
 \code{fz_results()} returns one table as a data frame. \code{fz_export()} writes
 tables to \code{folder} as \verb{<table>.<format>}, each with a
 \verb{<table>.manifest.json} recording what it was made from: settings and input

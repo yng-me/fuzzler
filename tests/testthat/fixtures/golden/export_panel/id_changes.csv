@@ -1,0 +1,5 @@
+changed_at,dataset,wave,record_id,old_panel_id,new_panel_id,reason,in_last_run
+2026-12-08T03:16:52Z,c,3,3,P001,P006,brought_in_clash,false
+2026-12-08T03:16:52Z,a,1,9,P009,P008,joined,true
+2026-12-08T03:16:52Z,b,2,3,1,P003,joined,true
+2026-12-08T03:16:52Z,c,3,3,P006,4,split,true

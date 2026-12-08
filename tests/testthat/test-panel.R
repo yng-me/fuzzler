@@ -78,7 +78,6 @@ test_that("Panels refuse what the engine refuses", {
   fz_run_matching(p)
   expect_fuzzle_error(fz_choose_datasets(p, "a"), "PANEL_CANNOT_GO_BACK")
   expect_fuzzle_error(fz_set_verdicts(p, 1, 1, "matched"), "INVALID_PAIRS")
-  expect_fuzzle_error(fz_export(p, tempfile()), "PANEL_NOT_SUPPORTED")
 })
 
 # The engine's review session on the weighted Panel (`panel_review_*`):
@@ -135,3 +134,29 @@ for (stop in c("update", "thresholds")) {
     expect_equal(summary, expected)
   })
 }
+
+# The engine's export of the weighted Panel after a few Verdicts (`export_panel`).
+test_that("Panel export matches the Fuzzle engine", {
+  p <- panel_project(FALSE)
+  fz_set_verdicts(p, 3, 3, "matched", "a", "b")
+  fz_set_verdicts(p, 5, 2, "uncertain", "b", "c")
+  fz_set_verdicts(p, 5, 3, "unmatched", "b", "c")
+  fz_update_groups(p)
+  folder <- tempfile()
+  dir.create(folder)
+  tables <- c("summary", "long", "wide", "pairs", "decisions", "id_changes", "household_events")
+  expect_length(fz_export(p, folder, tables), 14)
+  exported <- function(path) gsub("\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ", "<time>", readLines(path))
+  manifest <- function(path) {
+    m <- jsonlite::fromJSON(path, simplifyVector = FALSE)
+    m[setdiff(names(m), c("fuzzleVersion", "exportedAt", "inputs"))]
+  }
+  for (table in tables) {
+    expected <- golden(file.path("export_panel", paste0(table, ".csv")))
+    # Wide's order is open between rows of one member: two Records in one Wave.
+    rows <- function(path) if (table == "wide") sort(exported(path), method = "radix") else exported(path)
+    expect_equal(rows(file.path(folder, paste0(table, ".csv"))), rows(expected), label = table)
+    expect_equal(manifest(file.path(folder, paste0(table, ".manifest.json"))),
+      manifest(golden(file.path("export_panel", paste0(table, ".manifest.json")))), label = paste(table, "manifest"))
+  }
+})

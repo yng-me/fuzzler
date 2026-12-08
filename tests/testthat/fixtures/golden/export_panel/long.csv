@@ -1,0 +1,28 @@
+panel_id,wave,dataset,reference_date,record_id,match_status,lowest_score,id,name,dob,email,phone,postcode,address,employer,place,area,age
+2,3,c,2023-01-01,2,review,,C02,Jon Smyth,02/01/1980,jsmyth@example.com,07700 900006,B1 1AB,10 Broad St Birmingham,ACME Corp,"52.4799, -1.9030",16 02 03,48
+3,3,c,2023-01-01,6,single,,C06,Zoe Ng,01/01/1999,zoe@example.com,07700 900123,E1 6AN,1 Brick Lane London,Self,"51.5205, -0.0717",12 07 02,24
+4,3,c,2023-01-01,3,single,,C03,John Smith,01/02/1980,john.smith@example.com,07700 900006,B1 1AA,10 Broad Street Birmingham,Acme Corporation,"52.4797, -1.9027",16 02 03,47
+P001,1,a,2020-01-01,1,followed,89.0,P001,Ada Lovelace,10/12/1815,ada@example.com,020 7946 0001,SW1A 1AA,12 Downing Street London,Analytical Engines Ltd,"51.5034, -0.1276",12 03 07,36
+P001,2,b,2021-07-01,1,followed,89.0,P001,"Lovelace, Ada",1815-12-10,ada@example.com,02079460001,SW1A1AA,12 Downing St London,Analytical Engines Limited,"51.5035, -0.1277",12 03 07,36
+P001,3,c,2023-01-01,4,followed,89.0,C04,Ada Lovelace,10/12/1815,ada@example.com,020 7946 0001,SW1A 1AA,12 Downing Street London,Analytical Engines Ltd,"51.5034, -0.1276",12 03 07,39
+P002,1,a,2020-01-01,2,followed,91.5,P002,Alan Turing,23/06/1912,alan.turing@example.org,+44 161 496 0002,M13 9PL,Oxford Road Manchester,University of Manchester,"53.4668, -2.2339",12 05 01,41
+P002,2,b,2021-07-01,2,followed,91.5,P0021,Alan M Turing,1912-06-23,alan.turing@example.org,01614960002,M13 9PL,Oxford Rd Manchester,Univ of Manchester,"53.4670, -2.2340",12 05,41
+P003,1,a,2020-01-01,3,followed,78.5,P003,Grace Hopper,09/12/1906,grace@navy.example,07700 900003,NW1 6XE,221B Baker Street London,US Navy,"51.5238, -0.1586",12 03 09,85
+P003,2,b,2021-07-01,3,followed,78.5,X003,Dr Grace Hopper,1906-09-12,ghopper@navy.example,07700900003,NW1 6XF,221b Baker St London,United States Navy,"51.5240, -0.1590",12 03 08,86
+P004,1,a,2020-01-01,4,followed,92.6,P004,Katherine Johnson,26/08/1918,kjohnson@nasa.example,07700 900004,LS1 4AP,1 Park Row Leeds,NASA Langley,"53.7997, -1.5492",14 01 02,101
+P004,2,b,2021-07-01,4,followed,92.6,P004,Katharine Johnson,1918-08-26,kjohnson@nasa.example,,LS1 4AP,1 Park Row Leeds,NASA,"53.7997, -1.5492",14 01 02,102
+P005,1,a,2020-01-01,5,followed,88.5,P005,Mary Jackson,09/04/1921,,07700 900005,LS1 4AP,1 Park Row Leeds,NASA Langley,"53.7998, -1.5490",14 01 02,
+P005,3,c,2023-01-01,1,followed,88.5,C01,Mary Jackson,09/04/1921,,07700 900005,LS1 4AP,1 Park Row Leeds,NASA Langley,"53.7998, -1.5490",14 01 02,
+P006,1,a,2020-01-01,6,followed,100.0,P006,John Smith,01/02/1980,john.smith@example.com,07700 900006,B1 1AA,10 Broad Street Birmingham,Acme Corporation,"52.4797, -1.9027",16 02 03,44
+P006,2,b,2021-07-01,5,followed,100.0,P006,John Smith,1980-02-01,john.smith@example.com,07700900006,B1 1AA,10 Broad Street Birmingham,Acme Corporation,"52.4797, -1.9027",16 02 03,44
+P007,1,a,2020-01-01,7,review,,P007,Jon Smyth,02/01/1980,jsmyth@example.com,07700 900006,B1 1AB,10 Broad St Birmingham,ACME Corp,"52.4799, -1.9030",16 02 03,45
+P008,1,a,2020-01-01,8,followed,81.8,P008,Li Wei,15/05/1990,li.wei@example.cn,07700 900008,EH1 1YZ,1 Princes Street Edinburgh,Example University,"55.9533, -3.1883",18 01 01,34
+P008,1,a,2020-01-01,9,followed,81.8,P009,Wei Li,15/05/1990,wei.li@example.cn,07700 900009,EH1 1YZ,1 Princes Street Edinburgh,Example University,"55.9534, -3.1884",18 01 01,34
+P008,2,b,2021-07-01,6,followed,81.8,Q008,Wei Li,1990-05-15,,07700900008,EH1 1YZ,1 Princes St Edinburgh,Example Uni,"55.9533, -3.1883",18 01 01,35
+P008,3,c,2023-01-01,7,followed,81.8,C07,Wei Li,15/05/1990,wei.li@example.cn,07700 900008,EH1 1YZ,1 Princes Street Edinburgh,Example University,"55.9533, -3.1883",18 01 01,37
+P010,1,a,2020-01-01,10,followed,80.7,P010,Amira Haddad,03/03/1975,amira@example.com,07700 900010,CF10 1AA,5 Queen Street Cardiff,Cardiff Council,"51.4816, -3.1791",20 04 05,49
+P010,2,b,2021-07-01,7,followed,80.7,R010,Amira Hadad,1975-03-03,amira.h@example.com,07700900010,CF10 1AB,5 Queen St Cardiff,Cardiff City Council,"51.4817, -3.1790",20 04 06,49
+P011,1,a,2020-01-01,11,followed,84.1,P011,Hannah Schmidt,30/11/1960,h.schmidt@example.de,N/A,,,,,,
+P011,2,b,2021-07-01,8,followed,84.1,S100,Hannah Schmidt,1960-11-30,h.schmidt@example.de,,,,,,,
+PP1,2,b,2021-07-01,9,followed,90.0,S101,Peter Parker,2001-08-10,peter@example.com,07700900099,NY1 1AA,20 Ingram Street,Daily Bugle,"40.7128, -74.0060",30 01 01,23
+PP1,3,c,2023-01-01,5,followed,90.0,C05,Peter Parker,10/08/2001,peter@example.com,07700 900099,NY1 1AA,20 Ingram Street,Daily Bugle,"40.7128, -74.0060",30 01 01,25

@@ -1,0 +1,19 @@
+panel_id,a_dataset,a_wave,a_record_id,b_dataset,b_wave,b_record_id,rules,score,band,across_gap,lost_one_to_one,verdict,decided_at,id_level,name_level,dob_level,email_level,phone_level,postcode_level,address_level,employer_level,place_level,area_level,age_level
+P001,a,1,1,b,2,1,same id,100.0,match,false,false,,,exact,exact,exact,exact,exact,exact,exact,exact,exact,exact,exact
+P001,b,2,1,c,3,4,,89.0,match,false,false,,,disagree,exact,exact,exact,exact,exact,exact,exact,exact,exact,close
+P002,a,1,2,b,2,2,,91.5,match,false,false,,,close,close,exact,exact,exact,exact,exact,exact,exact,partial,exact
+P003,a,1,3,b,2,3,,78.5,review,false,false,matched,2026-12-08T03:16:52Z,close,exact,close,disagree,exact,partial,exact,disagree,exact,close,exact
+P004,a,1,4,b,2,4,same id,92.6,match,false,false,,,exact,close,exact,exact,missing,exact,exact,partial,exact,exact,exact
+P004,b,2,4,c,3,1,,29.6,non_match,false,false,,,disagree,disagree,disagree,missing,missing,exact,exact,partial,exact,exact,missing
+P005,a,1,5,c,3,1,,88.5,match,true,false,,,disagree,exact,exact,missing,exact,exact,exact,exact,exact,exact,missing
+P005,a,1,5,b,2,4,,39.5,non_match,false,false,,,close,disagree,disagree,missing,missing,exact,exact,partial,exact,exact,missing
+P006,a,1,6,b,2,5,same id,100.0,match,false,false,,,exact,exact,exact,exact,exact,exact,exact,exact,exact,exact,exact
+P006,b,2,5,c,3,2,,60.0,review,false,false,uncertain,2026-12-08T03:16:52Z,disagree,partial,close,disagree,exact,partial,exact,exact,exact,exact,partial
+P006,b,2,5,c,3,3,,89.0,match,false,false,unmatched,2026-12-08T03:16:52Z,disagree,exact,exact,exact,exact,exact,exact,exact,exact,exact,close
+P007,a,1,7,b,2,5,,67.9,review,false,false,,,close,partial,close,disagree,exact,partial,exact,exact,exact,exact,partial
+P008,a,1,8,b,2,6,,91.6,match,false,false,,,close,close,exact,missing,exact,exact,exact,close,exact,exact,exact
+P008,a,1,9,b,2,6,,81.8,match,false,true,,,disagree,exact,exact,missing,disagree,exact,exact,close,exact,exact,exact
+P008,b,2,6,c,3,7,,88.3,match,false,false,,,disagree,exact,exact,missing,exact,exact,exact,close,exact,exact,exact
+P010,a,1,10,b,2,7,,80.7,match,false,false,,,close,close,exact,disagree,exact,partial,exact,close,exact,close,exact
+P011,a,1,11,b,2,8,,84.1,match,false,false,,,disagree,exact,exact,exact,missing,missing,missing,missing,missing,missing,missing
+PP1,b,2,9,c,3,5,,90.0,match,false,false,,,disagree,exact,exact,exact,exact,exact,exact,exact,exact,exact,exact

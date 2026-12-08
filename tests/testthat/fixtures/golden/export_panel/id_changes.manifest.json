@@ -1,0 +1,945 @@
+{
+  "fuzzleVersion": "0.1.0",
+  "exportedAt": "2026-12-08T03:16:52Z",
+  "file": "id_changes.csv",
+  "format": "csv",
+  "encrypted": false,
+  "mode": "panel",
+  "inputs": [
+    {
+      "dataset": "a",
+      "path": "fuzzy_a.csv",
+      "sizeBytes": 1530,
+      "sha256": "f3456a6c95b6748738a8f7c563f3721add40eb3cff7b30070104e2c4675705dc",
+      "records": 11
+    },
+    {
+      "dataset": "b",
+      "path": "fuzzy_b.csv",
+      "sizeBytes": 1211,
+      "sha256": "85a5459bdb1820795d9712d421ec5930f45131d2bd1fddacbd3126c3984c884f",
+      "records": 9
+    },
+    {
+      "dataset": "c",
+      "path": "panel_c.csv",
+      "sizeBytes": 1019,
+      "sha256": "dde00ffabdfbdd4b80fe4cfa0181ad9977ce413982c131bac39d29395354d3bc",
+      "records": 7
+    }
+  ],
+  "fields": [
+    {
+      "name": "id",
+      "fieldType": "id",
+      "sourceA": [
+        "id"
+      ],
+      "sourceB": [
+        "ref"
+      ],
+      "cleaning": [
+        {
+          "enabled": true,
+          "step": "placeholders",
+          "values": [
+            "N/A",
+            "NA",
+            "NULL",
+            "NONE",
+            "UNKNOWN",
+            "-",
+            "?",
+            ".",
+            "0000-00-00"
+          ]
+        },
+        {
+          "enabled": true,
+          "step": "uppercase"
+        },
+        {
+          "enabled": true,
+          "step": "lettersAndDigits"
+        }
+      ]
+    },
+    {
+      "name": "name",
+      "fieldType": "personName",
+      "sourceA": [
+        "given",
+        "family"
+      ],
+      "sourceB": [
+        "name"
+      ],
+      "cleaning": [
+        {
+          "enabled": true,
+          "step": "placeholders",
+          "values": [
+            "N/A",
+            "NA",
+            "NULL",
+            "NONE",
+            "UNKNOWN",
+            "-",
+            "?",
+            ".",
+            "0000-00-00"
+          ]
+        },
+        {
+          "enabled": true,
+          "step": "trim"
+        },
+        {
+          "enabled": true,
+          "step": "collapseSpaces"
+        },
+        {
+          "enabled": true,
+          "step": "lowercase"
+        },
+        {
+          "enabled": true,
+          "step": "removeAccents"
+        },
+        {
+          "enabled": true,
+          "step": "commaNameOrder"
+        },
+        {
+          "enabled": true,
+          "step": "punctuation"
+        },
+        {
+          "enabled": true,
+          "step": "removeWords",
+          "words": [
+            "mr",
+            "mrs",
+            "ms",
+            "miss",
+            "mx",
+            "dr",
+            "prof",
+            "sir",
+            "dame",
+            "lord",
+            "lady",
+            "rev",
+            "revd",
+            "fr"
+          ]
+        },
+        {
+          "enabled": true,
+          "step": "removeTrailingWords",
+          "words": [
+            "jr",
+            "jnr",
+            "sr",
+            "snr",
+            "ii",
+            "iii",
+            "iv",
+            "phd",
+            "md",
+            "esq",
+            "obe",
+            "mbe",
+            "cbe"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dob",
+      "fieldType": "date",
+      "sourceA": [
+        "dob"
+      ],
+      "sourceB": [
+        "birth"
+      ],
+      "cleaning": [
+        {
+          "enabled": true,
+          "step": "placeholders",
+          "values": [
+            "N/A",
+            "NA",
+            "NULL",
+            "NONE",
+            "UNKNOWN",
+            "-",
+            "?",
+            ".",
+            "0000-00-00",
+            "1900-01-01",
+            "9999-12-31"
+          ]
+        },
+        {
+          "enabled": true,
+          "step": "trim"
+        },
+        {
+          "enabled": true,
+          "step": "readDate",
+          "day_first": true
+        }
+      ]
+    },
+    {
+      "name": "email",
+      "fieldType": "email",
+      "sourceA": [
+        "email"
+      ],
+      "sourceB": [
+        "mail"
+      ],
+      "cleaning": [
+        {
+          "enabled": true,
+          "step": "placeholders",
+          "values": [
+            "N/A",
+            "NA",
+            "NULL",
+            "NONE",
+            "UNKNOWN",
+            "-",
+            "?",
+            ".",
+            "0000-00-00"
+          ]
+        },
+        {
+          "enabled": true,
+          "step": "trim"
+        },
+        {
+          "enabled": true,
+          "step": "lowercase"
+        }
+      ]
+    },
+    {
+      "name": "phone",
+      "fieldType": "phone",
+      "sourceA": [
+        "phone"
+      ],
+      "sourceB": [
+        "tel"
+      ],
+      "cleaning": [
+        {
+          "enabled": true,
+          "step": "placeholders",
+          "values": [
+            "N/A",
+            "NA",
+            "NULL",
+            "NONE",
+            "UNKNOWN",
+            "-",
+            "?",
+            ".",
+            "0000-00-00"
+          ]
+        },
+        {
+          "enabled": true,
+          "step": "phoneDigits",
+          "country_code": "44",
+          "trunk_prefix": "0"
+        }
+      ]
+    },
+    {
+      "name": "postcode",
+      "fieldType": "postcode",
+      "sourceA": [
+        "postcode"
+      ],
+      "sourceB": [
+        "post_code"
+      ],
+      "cleaning": [
+        {
+          "enabled": true,
+          "step": "placeholders",
+          "values": [
+            "N/A",
+            "NA",
+            "NULL",
+            "NONE",
+            "UNKNOWN",
+            "-",
+            "?",
+            ".",
+            "0000-00-00"
+          ]
+        },
+        {
+          "enabled": true,
+          "step": "uppercase"
+        },
+        {
+          "enabled": true,
+          "step": "lettersAndDigits"
+        }
+      ]
+    },
+    {
+      "name": "address",
+      "fieldType": "address",
+      "sourceA": [
+        "address"
+      ],
+      "sourceB": [
+        "addr"
+      ],
+      "cleaning": [
+        {
+          "enabled": true,
+          "step": "placeholders",
+          "values": [
+            "N/A",
+            "NA",
+            "NULL",
+            "NONE",
+            "UNKNOWN",
+            "-",
+            "?",
+            ".",
+            "0000-00-00"
+          ]
+        },
+        {
+          "enabled": true,
+          "step": "trim"
+        },
+        {
+          "enabled": true,
+          "step": "collapseSpaces"
+        },
+        {
+          "enabled": true,
+          "step": "lowercase"
+        },
+        {
+          "enabled": true,
+          "step": "removeAccents"
+        },
+        {
+          "enabled": true,
+          "step": "punctuation"
+        },
+        {
+          "enabled": true,
+          "step": "replaceWords",
+          "words": [
+            {
+              "from": "street",
+              "to": "st"
+            },
+            {
+              "from": "road",
+              "to": "rd"
+            },
+            {
+              "from": "avenue",
+              "to": "ave"
+            },
+            {
+              "from": "lane",
+              "to": "ln"
+            },
+            {
+              "from": "drive",
+              "to": "dr"
+            },
+            {
+              "from": "court",
+              "to": "ct"
+            },
+            {
+              "from": "place",
+              "to": "pl"
+            },
+            {
+              "from": "crescent",
+              "to": "cres"
+            },
+            {
+              "from": "close",
+              "to": "cl"
+            },
+            {
+              "from": "terrace",
+              "to": "tce"
+            },
+            {
+              "from": "square",
+              "to": "sq"
+            },
+            {
+              "from": "gardens",
+              "to": "gdns"
+            },
+            {
+              "from": "grove",
+              "to": "gr"
+            },
+            {
+              "from": "boulevard",
+              "to": "blvd"
+            },
+            {
+              "from": "highway",
+              "to": "hwy"
+            },
+            {
+              "from": "parkway",
+              "to": "pkwy"
+            },
+            {
+              "from": "apartment",
+              "to": "apt"
+            },
+            {
+              "from": "suite",
+              "to": "ste"
+            },
+            {
+              "from": "building",
+              "to": "bldg"
+            },
+            {
+              "from": "floor",
+              "to": "fl"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "employer",
+      "fieldType": "organisationName",
+      "sourceA": [
+        "employer"
+      ],
+      "sourceB": [
+        "org"
+      ],
+      "cleaning": [
+        {
+          "enabled": true,
+          "step": "placeholders",
+          "values": [
+            "N/A",
+            "NA",
+            "NULL",
+            "NONE",
+            "UNKNOWN",
+            "-",
+            "?",
+            ".",
+            "0000-00-00"
+          ]
+        },
+        {
+          "enabled": true,
+          "step": "trim"
+        },
+        {
+          "enabled": true,
+          "step": "collapseSpaces"
+        },
+        {
+          "enabled": true,
+          "step": "lowercase"
+        },
+        {
+          "enabled": true,
+          "step": "removeAccents"
+        },
+        {
+          "enabled": true,
+          "step": "punctuation"
+        },
+        {
+          "enabled": true,
+          "step": "replaceWords",
+          "words": [
+            {
+              "from": "intl",
+              "to": "international"
+            },
+            {
+              "from": "mfg",
+              "to": "manufacturing"
+            },
+            {
+              "from": "bros",
+              "to": "brothers"
+            },
+            {
+              "from": "svcs",
+              "to": "services"
+            },
+            {
+              "from": "svc",
+              "to": "service"
+            },
+            {
+              "from": "assoc",
+              "to": "association"
+            },
+            {
+              "from": "dept",
+              "to": "department"
+            },
+            {
+              "from": "natl",
+              "to": "national"
+            },
+            {
+              "from": "univ",
+              "to": "university"
+            },
+            {
+              "from": "grp",
+              "to": "group"
+            },
+            {
+              "from": "hldgs",
+              "to": "holdings"
+            },
+            {
+              "from": "mgmt",
+              "to": "management"
+            },
+            {
+              "from": "tech",
+              "to": "technology"
+            }
+          ]
+        },
+        {
+          "enabled": true,
+          "step": "removeWords",
+          "words": [
+            "the",
+            "and",
+            "of",
+            "for",
+            "at"
+          ]
+        },
+        {
+          "enabled": true,
+          "step": "removeTrailingWords",
+          "words": [
+            "ltd",
+            "limited",
+            "plc",
+            "llp",
+            "lp",
+            "llc",
+            "inc",
+            "incorporated",
+            "corp",
+            "corporation",
+            "co",
+            "company",
+            "pty",
+            "pte",
+            "gmbh",
+            "ag",
+            "cic",
+            "cio",
+            "dac",
+            "uc",
+            "nl"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "place",
+      "fieldType": "coordinates",
+      "sourceA": [
+        "coords"
+      ],
+      "sourceB": [
+        "location"
+      ],
+      "cleaning": [
+        {
+          "enabled": true,
+          "step": "readCoordinates",
+          "projected": false,
+          "reversed": false
+        }
+      ]
+    },
+    {
+      "name": "area",
+      "fieldType": "areaCode",
+      "sourceA": [
+        "region",
+        "district",
+        "ward"
+      ],
+      "sourceB": [
+        "reg",
+        "dist",
+        "wd"
+      ],
+      "cleaning": [
+        {
+          "enabled": true,
+          "step": "placeholders",
+          "values": [
+            "N/A",
+            "NA",
+            "NULL",
+            "NONE",
+            "UNKNOWN",
+            "-",
+            "?",
+            ".",
+            "0000-00-00"
+          ]
+        },
+        {
+          "enabled": true,
+          "step": "readAreaCode",
+          "widths": []
+        }
+      ]
+    },
+    {
+      "name": "age",
+      "fieldType": "age",
+      "sourceA": [
+        "age"
+      ],
+      "sourceB": [
+        "age_years"
+      ],
+      "cleaning": [
+        {
+          "enabled": true,
+          "step": "placeholders",
+          "values": [
+            "N/A",
+            "NA",
+            "NULL",
+            "NONE",
+            "UNKNOWN",
+            "-",
+            "?",
+            ".",
+            "0000-00-00"
+          ]
+        },
+        {
+          "enabled": true,
+          "step": "trim"
+        }
+      ]
+    }
+  ],
+  "exactRules": [
+    {
+      "name": "same id",
+      "enabled": true,
+      "terms": [
+        {
+          "field": "id",
+          "part": null
+        }
+      ]
+    }
+  ],
+  "matchSettings": {
+    "commonValueLimit": 1000,
+    "largeGroupSize": 10
+  },
+  "fuzzySettings": {
+    "blockingRules": [
+      {
+        "name": "family sound and birth year",
+        "enabled": true,
+        "keys": [
+          {
+            "field": "name",
+            "part": "family",
+            "transform": {
+              "kind": "soundex"
+            }
+          },
+          {
+            "field": "dob",
+            "part": null,
+            "transform": {
+              "kind": "year"
+            }
+          }
+        ]
+      },
+      {
+        "name": "postcode start",
+        "enabled": true,
+        "keys": [
+          {
+            "field": "postcode",
+            "part": null,
+            "transform": {
+              "kind": "firstChars",
+              "count": 3
+            }
+          }
+        ]
+      },
+      {
+        "name": "same email",
+        "enabled": true,
+        "keys": [
+          {
+            "field": "email",
+            "part": null,
+            "transform": {
+              "kind": "whole"
+            }
+          }
+        ]
+      },
+      {
+        "name": "nearby",
+        "enabled": true,
+        "keys": [
+          {
+            "field": "place",
+            "part": null,
+            "transform": {
+              "kind": "gridCell",
+              "metres": 500
+            }
+          }
+        ]
+      },
+      {
+        "name": "same district",
+        "enabled": true,
+        "keys": [
+          {
+            "field": "area",
+            "part": null,
+            "transform": {
+              "kind": "firstLevels",
+              "count": 2
+            }
+          }
+        ]
+      },
+      {
+        "name": "given name start",
+        "enabled": false,
+        "keys": [
+          {
+            "field": "name",
+            "part": "given",
+            "transform": {
+              "kind": "firstChars",
+              "count": 1
+            }
+          }
+        ]
+      }
+    ],
+    "comparisons": [
+      {
+        "field": "id",
+        "enabled": true,
+        "comparator": "id",
+        "weight": 10.0,
+        "cutoffs": {
+          "close": 0.9,
+          "partial": 0.8
+        },
+        "termFrequency": false
+      },
+      {
+        "field": "name",
+        "enabled": true,
+        "comparator": "personName",
+        "weight": 25.0,
+        "cutoffs": {
+          "close": 0.92,
+          "partial": 0.85
+        },
+        "termFrequency": false
+      },
+      {
+        "field": "dob",
+        "enabled": true,
+        "comparator": "date",
+        "weight": 20.0,
+        "cutoffs": {
+          "close": 0.9,
+          "partial": 0.8
+        },
+        "termFrequency": false
+      },
+      {
+        "field": "email",
+        "enabled": true,
+        "comparator": "email",
+        "weight": 8.0,
+        "cutoffs": {
+          "close": 0.9,
+          "partial": 0.8
+        },
+        "termFrequency": false
+      },
+      {
+        "field": "phone",
+        "enabled": true,
+        "comparator": "phone",
+        "weight": 6.0,
+        "cutoffs": {
+          "close": 0.9,
+          "partial": 0.8
+        },
+        "termFrequency": false
+      },
+      {
+        "field": "postcode",
+        "enabled": true,
+        "comparator": "postcode",
+        "weight": 6.0,
+        "cutoffs": {
+          "close": 0.9,
+          "partial": 0.8
+        },
+        "termFrequency": false
+      },
+      {
+        "field": "address",
+        "enabled": true,
+        "comparator": "address",
+        "weight": 8.0,
+        "cutoffs": {
+          "close": 0.85,
+          "partial": 0.6
+        },
+        "termFrequency": false
+      },
+      {
+        "field": "employer",
+        "enabled": true,
+        "comparator": "organisation",
+        "weight": 4.0,
+        "cutoffs": {
+          "close": 0.88,
+          "partial": 0.7
+        },
+        "termFrequency": false
+      },
+      {
+        "field": "place",
+        "enabled": true,
+        "comparator": {
+          "distance": {
+            "exact": 50,
+            "close": 250,
+            "partial": 1000
+          }
+        },
+        "weight": 5.0,
+        "cutoffs": {
+          "close": 0.9,
+          "partial": 0.8
+        },
+        "termFrequency": false
+      },
+      {
+        "field": "area",
+        "enabled": true,
+        "comparator": "areaCode",
+        "weight": 3.0,
+        "cutoffs": {
+          "close": 0.9,
+          "partial": 0.8
+        },
+        "termFrequency": false
+      },
+      {
+        "field": "age",
+        "enabled": true,
+        "comparator": "age",
+        "weight": 5.5,
+        "cutoffs": {
+          "close": 0.9,
+          "partial": 0.8
+        },
+        "termFrequency": false
+      }
+    ],
+    "hardRules": [
+      {
+        "field": "dob",
+        "part": "year",
+        "condition": {
+          "kind": "differsByMoreThan",
+          "amount": 2.0
+        },
+        "enabled": true
+      },
+      {
+        "field": "email",
+        "part": null,
+        "condition": {
+          "kind": "differs"
+        },
+        "enabled": false
+      }
+    ],
+    "upperThreshold": 80,
+    "lowerThreshold": 50,
+    "keepFrom": 20,
+    "oneToOne": true,
+    "scoring": "weighted"
+  },
+  "counts": {
+    "records": 27,
+    "pairs": 18,
+    "groups": 14
+  },
+  "waves": [
+    {
+      "prefix": "w1_",
+      "dataset": "a",
+      "referenceDate": "2020-01-01"
+    },
+    {
+      "prefix": "w2_",
+      "dataset": "b",
+      "referenceDate": "2021-07-01"
+    },
+    {
+      "prefix": "w3_",
+      "dataset": "c",
+      "referenceDate": "2023-01-01"
+    }
+  ]
+}
