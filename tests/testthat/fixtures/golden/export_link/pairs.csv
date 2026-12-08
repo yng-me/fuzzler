@@ -1,0 +1,12 @@
+group_id,a_dataset,a_record_id,b_dataset,b_record_id,rules,score,band,verdict,decided_at,id_level,name_level,dob_level,email_level,phone_level,postcode_level,address_level,employer_level,place_level,area_level,age_level
+1,a,1,b,1,same id,100.0,match,,,exact,exact,exact,exact,exact,exact,exact,exact,exact,exact,exact
+2,a,2,b,2,,91.5,match,,,close,close,exact,exact,exact,exact,exact,exact,exact,partial,exact
+3,a,3,b,3,,77.4,review,matched,2026-12-08T02:22:24Z,close,exact,close,disagree,exact,partial,exact,disagree,exact,close,close
+4,a,4,b,4,same id,91.4,match,,,exact,close,exact,exact,missing,exact,exact,partial,exact,exact,close
+5,a,5,b,4,,39.5,non_match,,,close,disagree,disagree,missing,missing,exact,exact,partial,exact,exact,missing
+6,a,6,b,5,same id,100.0,match,,,exact,exact,exact,exact,exact,exact,exact,exact,exact,exact,exact
+7,a,7,b,5,,69.6,review,uncertain,2026-12-08T02:22:24Z,close,partial,close,disagree,exact,partial,exact,exact,exact,exact,close
+8,a,8,b,6,,90.4,match,,,close,close,exact,missing,exact,exact,exact,close,exact,exact,close
+9,a,9,b,6,,80.6,review,,,disagree,exact,exact,missing,disagree,exact,exact,close,exact,exact,close
+10,a,10,b,7,,80.7,match,,,close,close,exact,disagree,exact,partial,exact,close,exact,close,exact
+11,a,11,b,8,,84.1,match,,,disagree,exact,exact,exact,missing,missing,missing,missing,missing,missing,missing

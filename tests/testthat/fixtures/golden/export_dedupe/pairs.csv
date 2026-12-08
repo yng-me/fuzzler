@@ -1,0 +1,4 @@
+group_id,a_dataset,a_record_id,b_dataset,b_record_id,rules,score,band,verdict,decided_at,id_level,name_level,dob_level,email_level,phone_level,postcode_level,address_level,employer_level,place_level,area_level,age_level
+4,a,4,a,5,,39.1,non_match,,,close,disagree,disagree,missing,disagree,exact,exact,exact,exact,exact,missing
+6,a,6,a,7,,69.6,review,uncertain,2026-12-08T02:22:24Z,close,partial,close,disagree,exact,partial,exact,exact,exact,exact,close
+8,a,8,a,9,,79.1,review,,,close,close,exact,disagree,disagree,exact,exact,exact,exact,exact,exact

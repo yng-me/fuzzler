@@ -1,0 +1,21 @@
+group_id,dataset,record_id,match_status,lowest_score,id_source,id,name,dob,email,phone,postcode,address,employer,place,area,age
+1,a,1,matched,100.0,P001,P001,Ada Lovelace,10/12/1815,ada@example.com,020 7946 0001,SW1A 1AA,12 Downing Street London,Analytical Engines Ltd,"51.5034, -0.1276",12 03 07,36
+1,b,1,matched,100.0,,P001,"Lovelace, Ada",1815-12-10,ada@example.com,02079460001,SW1A1AA,12 Downing St London,Analytical Engines Limited,"51.5035, -0.1277",12 03 07,36
+2,a,2,matched,91.5,P002,P002,Alan Turing,23/06/1912,alan.turing@example.org,+44 161 496 0002,M13 9PL,Oxford Road Manchester,University of Manchester,"53.4668, -2.2339",12 05 01,41
+2,b,2,matched,91.5,,P0021,Alan M Turing,1912-06-23,alan.turing@example.org,01614960002,M13 9PL,Oxford Rd Manchester,Univ of Manchester,"53.4670, -2.2340",12 05,41
+3,a,3,unmatched,,P003,P003,Grace Hopper,09/12/1906,grace@navy.example,07700 900003,NW1 6XE,221B Baker Street London,US Navy,"51.5238, -0.1586",12 03 09,85
+4,a,4,matched,91.4,P004,P004,Katherine Johnson,26/08/1918,kjohnson@nasa.example,07700 900004,LS1 4AP,1 Park Row Leeds,NASA Langley,"53.7997, -1.5492",14 01 02,101
+4,b,4,matched,91.4,,P004,Katharine Johnson,1918-08-26,kjohnson@nasa.example,,LS1 4AP,1 Park Row Leeds,NASA,"53.7997, -1.5492",14 01 02,102
+5,a,5,unmatched,,P005,P005,Mary Jackson,09/04/1921,,07700 900005,LS1 4AP,1 Park Row Leeds,NASA Langley,"53.7998, -1.5490",14 01 02,
+6,a,6,matched,100.0,P006,P006,John Smith,01/02/1980,john.smith@example.com,07700 900006,B1 1AA,10 Broad Street Birmingham,Acme Corporation,"52.4797, -1.9027",16 02 03,44
+6,b,5,matched,100.0,,P006,John Smith,1980-02-01,john.smith@example.com,07700900006,B1 1AA,10 Broad Street Birmingham,Acme Corporation,"52.4797, -1.9027",16 02 03,44
+7,a,7,review,,P007,P007,Jon Smyth,02/01/1980,jsmyth@example.com,07700 900006,B1 1AB,10 Broad St Birmingham,ACME Corp,"52.4799, -1.9030",16 02 03,45
+8,a,8,matched,90.4,P008,P008,Li Wei,15/05/1990,li.wei@example.cn,07700 900008,EH1 1YZ,1 Princes Street Edinburgh,Example University,"55.9533, -3.1883",18 01 01,34
+8,b,6,matched,90.4,,Q008,Wei Li,1990-05-15,,07700900008,EH1 1YZ,1 Princes St Edinburgh,Example Uni,"55.9533, -3.1883",18 01 01,35
+9,a,9,review,,P009,P009,Wei Li,15/05/1990,wei.li@example.cn,07700 900009,EH1 1YZ,1 Princes Street Edinburgh,Example University,"55.9534, -3.1884",18 01 01,34
+10,a,10,matched,80.7,P010,P010,Amira Haddad,03/03/1975,amira@example.com,07700 900010,CF10 1AA,5 Queen Street Cardiff,Cardiff Council,"51.4816, -3.1791",20 04 05,49
+10,b,7,matched,80.7,,R010,Amira Hadad,1975-03-03,amira.h@example.com,07700900010,CF10 1AB,5 Queen St Cardiff,Cardiff City Council,"51.4817, -3.1790",20 04 06,49
+11,a,11,matched,84.1,P011,P011,Hannah Schmidt,30/11/1960,h.schmidt@example.de,N/A,,,,,,
+11,b,8,matched,84.1,,S100,Hannah Schmidt,1960-11-30,h.schmidt@example.de,,,,,,,
+12,b,3,unmatched,,,X003,Dr Grace Hopper,1906-09-12,ghopper@navy.example,07700900003,NW1 6XF,221b Baker St London,United States Navy,"51.5240, -0.1590",12 03 08,86
+13,b,9,unmatched,,,S101,Peter Parker,2001-08-10,peter@example.com,07700900099,NY1 1AA,20 Ingram Street,Daily Bugle,"40.7128, -74.0060",30 01 01,23

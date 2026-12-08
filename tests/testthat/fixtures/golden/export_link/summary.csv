@@ -1,0 +1,2 @@
+records,matched_records,unmatched_records,groups,largest_group,match_pairs,review_pairs,non_match_pairs,to_review,matched_verdicts,unmatched_verdicts,uncertain_verdicts
+20,14,6,13,2,7,3,3,1,1,0,1
