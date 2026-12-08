@@ -3,8 +3,8 @@
 # a third Wave added with Panel ID columns, run; then, for the weighted run,
 # a Verdict splitting a member and a second run.
 
-panel_project <- function(exact_only, env = parent.frame()) {
-  p <- fuzzy_project(TRUE, env = env)
+panel_project <- function(exact_only, settings = "fuzzy_settings.json", env = parent.frame()) {
+  p <- fuzzy_project(TRUE, settings, env = env)
   if (exact_only) DBI::dbExecute(p$con, "DELETE FROM fuzzy_settings")
   fz_convert_to_panel(p, "2020-01-01", "2021-07-01")
   fz_import_csv(p, golden("panel_c.csv"), "c")
@@ -59,6 +59,21 @@ test_that("a weighted Panel run matches the Fuzzle engine, then keeps its Panel 
   fz_run_matching(p)
   expect_panel_run(p, "panel_weighted_run2")
   expect_equal(fz_panel_id_changes(p)$reason, c("broughtInClash", "split"))
+})
+
+test_that("a probabilistic Panel run trains one Model on every Wave link, as the Fuzzle engine does", {
+  p <- panel_project(FALSE, "probabilistic_settings.json")
+  expected <- DBI::dbGetQuery(p$con, sprintf("SELECT * FROM read_csv('%s', all_varchar = true)", golden("panel_prob_model.csv")))
+  saved <- DBI::dbGetQuery(p$con, "SELECT inputs, model FROM trained_model")
+  expect_identical(saved$inputs, expected$inputs)
+  expect_identical(saved$model, expected$model)
+  # The engine's fixtures are of a second run, which keeps the Model.
+  fz_run_matching(p)
+  expect_panel_run(p, "panel_prob")
+  expect_identical(DBI::dbGetQuery(p$con, "SELECT inputs, model FROM trained_model"), saved)
+  # Training again finds the same Model.
+  DBI::dbExecute(p$con, "DELETE FROM trained_model")
+  expect_identical(model_json(fz_train_model(p)), expected$model)
 })
 
 test_that("an Exact-rules-only Panel run matches the Fuzzle engine", {

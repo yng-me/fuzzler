@@ -62,11 +62,7 @@ fz_run_matching <- function(p) {
     fz_abort("NO_RULES", "Switch on an Exact rule, or set up fuzzy matching, before running.")
   }
   if (panel) {
-    # shortcut: Panels run with Exact rules and weighted scoring only; port
-    # probabilistic.rs stage_panel_training and households.rs when wanted.
-    if (!is.null(fuzzy) && identical(fuzzy$scoring, "probabilistic")) {
-      fz_abort("PANEL_NOT_SUPPORTED", "Probabilistic scoring of a Panel is not supported yet; use weighted scoring or the Fuzzle app.")
-    }
+    # shortcut: Panels run without Households; port households.rs when wanted.
     if (any(vapply(fz_mapping(p)$datasets$waves, function(w) !is.null(w$householdColumn), TRUE))) {
       fz_abort("PANEL_NOT_SUPPORTED", "Households are not supported yet; use the Fuzzle app.")
     }
@@ -176,8 +172,8 @@ fz_matched_pairs <- function(p, n = Inf) {
 
 # One link of a run: `left` with `right` (or with itself when
 # deduplicating), its pairs naming Datasets `pairing`.
-link_spec <- function(left, right, pairing, years = 0, suffix = "", one_to_one = FALSE) {
-  list(left = left, right = right, pairing = pairing, years = years, suffix = suffix, one_to_one = one_to_one)
+link_spec <- function(left, right, pairing, years = 0, suffix = "", one_to_one = FALSE, train = TRUE) {
+  list(left = left, right = right, pairing = pairing, years = years, suffix = suffix, one_to_one = one_to_one, train = train)
 }
 
 # Links `link$left` with `link$right` under `plan`: the Exact rules, blocking
@@ -211,7 +207,7 @@ stage_link <- function(p, plan, link, stage) {
        SELECT a, b, []::VARCHAR[], NULL, []::VARCHAR[], FALSE, 'nonMatch', []::VARCHAR[]
        FROM reviewed r WHERE NOT EXISTS (SELECT 1 FROM exact_stage e WHERE e.a = r.a AND e.b = r.b)")
   } else {
-    stage_fuzzy(p, plan$fuzzy, plan$blocking, plan$mapping, link$left, link$right, plan$limit, stage, link$years, link$suffix)
+    stage_fuzzy(p, plan$fuzzy, plan$blocking, plan$mapping, link$left, link$right, plan$limit, stage, link$years, link$suffix, link$train)
   }
   exec(sprintf("ALTER TABLE pair_stage ADD COLUMN dataset_a BIGINT DEFAULT %s", pairing[1]),
     sprintf("ALTER TABLE pair_stage ADD COLUMN dataset_b BIGINT DEFAULT %s", pairing[2]),
@@ -231,6 +227,12 @@ stage_link <- function(p, plan, link, stage) {
 stage_panel <- function(p, plan, waves, stage) {
   exec <- function(...) for (sql in c(...)) DBI::dbExecute(p$con, sql)
   exec("CREATE OR REPLACE TEMP TABLE panel_counts (kind VARCHAR, key BIGINT, n UBIGINT)")
+  # One Model scores every link: it learns from each Wave with the one before.
+  if (!is.null(plan$fuzzy) && identical(plan$fuzzy$scoring, "probabilistic")) {
+    trained <- stage_panel_training(p, plan$fuzzy, plan$blocking, plan$mapping, plan$limit, stage, across_waves = TRUE)
+    stage(trained$name, trained$rows, NULL, trained)
+    exec("DROP TABLE IF EXISTS training_candidates")
+  }
   skipped <- list()
   links <- list()
   gather <- function(one, link, first) {
@@ -253,7 +255,7 @@ stage_panel <- function(p, plan, waves, stage) {
     before <- waves[[k - 1]]
     now <- waves[[k]]
     link <- link_spec(clean_table(before$dataset), clean_table(now$dataset), c(before$dataset, now$dataset),
-      years_between(before, now), sprintf(" (Waves %d\u2013%d)", k - 1L, k), one_to_one = TRUE)
+      years_between(before, now), sprintf(" (Waves %d\u2013%d)", k - 1L, k), one_to_one = TRUE, train = FALSE)
     gather(stage_link(p, plan, link, stage), link, k == 2)
     for (j in rev(seq_len(k - 2))) {
       earlier <- waves[[j]]
@@ -264,7 +266,7 @@ stage_panel <- function(p, plan, waves, stage) {
       if (query_value(p$con, "SELECT count(*) FROM gap_left") == 0 ||
           query_value(p$con, "SELECT count(*) FROM gap_right") == 0) next
       link <- link_spec("gap_left", "gap_right", c(earlier$dataset, now$dataset), years_between(earlier, now),
-        sprintf(" (Waves %d\u2013%d, missed between)", j, k), one_to_one = TRUE)
+        sprintf(" (Waves %d\u2013%d, missed between)", j, k), one_to_one = TRUE, train = FALSE)
       gather(stage_link(p, plan, link, stage), link, FALSE)
     }
   }
@@ -515,7 +517,7 @@ stage_candidates <- function(p, blocking, mapping, left, right, limit, stage, su
 
 # Finds Candidate pairs, scores every pair a rule or blocking found, and
 # leaves the kept ones in `pair_stage` with their Band and Blocking rules.
-stage_fuzzy <- function(p, settings, blocking, mapping, left, right, limit, stage, years = 0, suffix = "") {
+stage_fuzzy <- function(p, settings, blocking, mapping, left, right, limit, stage, years = 0, suffix = "", train = TRUE) {
   exec <- function(...) for (sql in c(...)) DBI::dbExecute(p$con, sql)
   stage_candidates(p, blocking, mapping, left, right, limit, stage, suffix)
   # Ages are compared allowing for the time between the two sides.
@@ -525,8 +527,10 @@ stage_fuzzy <- function(p, settings, blocking, mapping, left, right, limit, stag
   })
   scorer <- NULL
   if (identical(settings$scoring, "probabilistic")) {
-    trained <- stage_training(p, blocking, scored, left, right)
-    stage(trained$name, trained$rows, NULL, trained)
+    if (train) {
+      trained <- stage_training(p, blocking, list(training_part(left, right, "SELECT DISTINCT a, b FROM candidate_stage", scored)))
+      stage(trained$name, trained$rows, NULL, trained)
+    }
     scorer <- probabilistic_scorer(p, mapping, scored)
   }
   since <- proc.time()[["elapsed"]]

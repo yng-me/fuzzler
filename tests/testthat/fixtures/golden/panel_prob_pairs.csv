@@ -1,0 +1,19 @@
+dataset_a,dataset_b,a,b,rules,score,levels,vetoed,band,blocks,linked,lost_one_to_one
+1,2,1,1,same id,99.999999966,exact|exact|exact|exact|exact|exact|exact|exact|exact|exact|exact,false,match,family sound and birth year|postcode start|same email|nearby|same district,true,false
+1,2,2,2,"",99.999999755,close|close|exact|exact|exact|exact|exact|exact|exact|partial|exact,false,match,family sound and birth year|postcode start|same email|nearby|same district,true,false
+1,2,3,3,"",99.996897917,close|exact|close|disagree|exact|partial|exact|disagree|exact|close|exact,false,match,family sound and birth year|postcode start|nearby|same district,true,false
+1,2,4,4,same id,99.999999896,exact|close|exact|exact|missing|exact|exact|partial|exact|exact|exact,false,match,family sound and birth year|postcode start|same email|nearby|same district,true,false
+1,2,5,4,"",99.589274794,close|disagree|disagree|missing|missing|exact|exact|partial|exact|exact|missing,true,nonMatch,postcode start|nearby|same district,false,false
+1,2,6,5,same id,99.999999966,exact|exact|exact|exact|exact|exact|exact|exact|exact|exact|exact,false,match,family sound and birth year|postcode start|same email|nearby|same district,true,false
+1,2,7,5,"",99.999964168,close|partial|close|disagree|exact|partial|exact|exact|exact|exact|partial,false,review,family sound and birth year|postcode start|nearby|same district,false,true
+1,2,8,6,"",99.999999483,close|close|exact|missing|exact|exact|exact|close|exact|exact|exact,false,match,postcode start|nearby|same district,true,false
+1,2,9,6,"",99.999339677,disagree|exact|exact|missing|disagree|exact|exact|close|exact|exact|exact,false,review,family sound and birth year|postcode start|nearby|same district,false,true
+1,2,10,7,"",99.999994085,close|close|exact|disagree|exact|partial|exact|close|exact|close|exact,false,match,family sound and birth year|postcode start|nearby|same district,true,false
+1,2,11,8,"",97.341544245,disagree|exact|exact|exact|missing|missing|missing|missing|missing|missing|missing,false,match,family sound and birth year|same email,true,false
+1,3,5,1,"",99.999968952,disagree|exact|exact|missing|exact|exact|exact|exact|exact|exact|missing,false,match,family sound and birth year|postcode start|nearby|same district,true,false
+2,3,1,4,"",99.999998607,disagree|exact|exact|exact|exact|exact|exact|exact|exact|exact|close,false,match,family sound and birth year|postcode start|same email|nearby|same district,true,false
+2,3,4,1,"",98.49920746,disagree|disagree|disagree|missing|missing|exact|exact|partial|exact|exact|missing,true,nonMatch,postcode start|nearby|same district,false,false
+2,3,5,2,"",99.99986762,disagree|partial|close|disagree|exact|partial|exact|exact|exact|exact|partial,false,review,family sound and birth year|postcode start|nearby|same district,false,true
+2,3,5,3,"",99.999998607,disagree|exact|exact|exact|exact|exact|exact|exact|exact|exact|close,false,match,family sound and birth year|postcode start|same email|nearby|same district,true,false
+2,3,6,7,"",99.999994905,disagree|exact|exact|missing|exact|exact|exact|close|exact|exact|exact,false,match,family sound and birth year|postcode start|nearby|same district,true,false
+2,3,9,5,"",99.999999443,disagree|exact|exact|exact|exact|exact|exact|exact|exact|exact|exact,false,match,family sound and birth year|postcode start|same email|nearby|same district,true,false

@@ -20,7 +20,9 @@ PROBABILITY_FLOOR <- 1e-6
 #' `fz_train_model()` estimates those from the Candidate pairs of the saved
 #' fuzzy settings and a seeded random sample of all pairs, and saves the
 #' Model. A Model trained from the same Cleaning, Blocking rules and
-#' comparisons is kept as it is. [fz_run_matching()] trains it when needed.
+#' comparisons is kept as it is. A Panel's Model learns from each Wave with
+#' the one before, and a run keeps it when only the Waves changed.
+#' [fz_run_matching()] trains it when needed.
 #' `fz_model()` returns the saved Model.
 #'
 #' @inheritParams fz_close_project
@@ -40,12 +42,17 @@ fz_train_model <- function(p) {
   blocking <- enabled_blocking(settings)
   scored <- scored_fields(settings, mapping)
   if (length(blocking) == 0 || length(scored) == 0) nothing_to_train()
-  ids <- mapping_ids(mapping$datasets)
-  left <- clean_table(ids[1])
-  right <- if (length(ids) > 1) clean_table(ids[2])
-  on.exit(drop_temp_tables(p, RUN_TEMP_TABLES), add = TRUE)
-  stage_candidates(p, blocking, mapping, left, right, fz_match_settings(p)$commonValueLimit, function(...) NULL)
-  stage_training(p, blocking, scored, left, right)
+  limit <- fz_match_settings(p)$commonValueLimit
+  on.exit(drop_temp_tables(p, c(RUN_TEMP_TABLES, "training_candidates")), add = TRUE)
+  if (identical(mapping$datasets$mode, "panel")) {
+    stage_panel_training(p, settings, blocking, mapping, limit, function(...) NULL, across_waves = FALSE)
+  } else {
+    ids <- mapping_ids(mapping$datasets)
+    left <- clean_table(ids[1])
+    right <- if (length(ids) > 1) clean_table(ids[2])
+    stage_candidates(p, blocking, mapping, left, right, limit, function(...) NULL)
+    stage_training(p, blocking, list(training_part(left, right, "SELECT DISTINCT a, b FROM candidate_stage", scored)))
+  }
   fz_model(p)
 }
 
@@ -74,17 +81,62 @@ training_inputs <- function(p, blocking, scored) {
     paste(comparisons, collapse = ","), format(fz_match_settings(p)$commonValueLimit, scientific = FALSE))
 }
 
-# Trains and saves a Model from the Candidate pairs in `candidate_stage`,
-# unless the saved one was trained from the same inputs. Returns the stage.
-stage_training <- function(p, blocking, scored, left, right) {
+# One part of what a Model is trained on: the Candidate pairs `candidates`
+# (a SELECT of a, b) of `left` with `right`, compared as `scored` says.
+training_part <- function(left, right, candidates, scored) {
+  list(left = left, right = right, candidates = candidates, scored = scored)
+}
+
+# What a Model was trained from without the Datasets taking part: a Panel's
+# Model is kept when only its Waves changed.
+without_waves <- function(inputs) {
+  inputs <- from_json(inputs)
+  inputs$cleaning$datasets <- NULL
+  inputs
+}
+
+# Blocks each of a Panel's Waves with the one before, then trains one Model
+# on all their Candidate pairs (as the engine's stage_panel_training). With
+# `across_waves`, a saved Model trained from the same inputs but other Waves
+# is kept, and nothing is blocked. Returns the Training stage.
+stage_panel_training <- function(p, settings, blocking, mapping, limit, stage, across_waves) {
+  waves <- mapping$datasets$waves
+  scored <- scored_fields(settings, mapping)
+  if (across_waves) {
+    saved <- query_value(p$con, "SELECT inputs FROM trained_model")
+    if (!is.na(saved) && identical(without_waves(saved), without_waves(training_inputs(p, blocking, scored)))) {
+      return(list(name = "Training", rows = 0, ms = 0, reused = TRUE))
+    }
+  }
+  DBI::dbExecute(p$con, "CREATE OR REPLACE TEMP TABLE training_candidates (a BIGINT, b BIGINT, link INTEGER)")
+  parts <- lapply(seq(2, length(waves)), function(k) {
+    before <- waves[[k - 1]]
+    now <- waves[[k]]
+    left <- clean_table(before$dataset)
+    right <- clean_table(now$dataset)
+    stage_candidates(p, blocking, mapping, left, right, limit, stage, sprintf(" (Waves %d\u2013%d)", k - 1L, k))
+    DBI::dbExecute(p$con, sprintf("INSERT INTO training_candidates SELECT DISTINCT a, b, %d FROM candidate_stage", k - 2L))
+    years <- years_between(before, now)
+    training_part(left, right, sprintf("SELECT a, b FROM training_candidates WHERE link = %d", k - 2L),
+      lapply(scored, function(s) {
+        s$years_between <- years
+        s
+      }))
+  })
+  stage_training(p, blocking, parts)
+}
+
+# Trains and saves a Model from the Candidate pairs of `parts`, unless the
+# saved one was trained from the same inputs. Returns the stage.
+stage_training <- function(p, blocking, parts) {
   since <- proc.time()[["elapsed"]]
-  inputs <- training_inputs(p, blocking, scored)
-  candidates <- query_value(p$con, "SELECT count(*) FROM (SELECT DISTINCT a, b FROM candidate_stage)")
+  inputs <- training_inputs(p, blocking, parts[[1]]$scored)
+  candidates <- sum(vapply(parts, function(part) as.numeric(query_value(p$con, sprintf("SELECT count(*) FROM (%s)", part$candidates))), 0))
   if (identical(query_value(p$con, "SELECT inputs FROM trained_model"), inputs)) {
     return(list(name = "Training", rows = candidates, ms = 0, reused = TRUE))
   }
   fz_message("Training the probabilistic Model.")
-  json <- model_json(estimate_model(p, scored, left, right))
+  json <- model_json(estimate_model(p, parts))
   in_transaction(p, {
     DBI::dbExecute(p$con, "DELETE FROM trained_model")
     DBI::dbExecute(p$con, "INSERT INTO trained_model (inputs, model) VALUES (?, ?)", params = list(inputs, json))
@@ -92,22 +144,41 @@ stage_training <- function(p, blocking, scored, left, right) {
   list(name = "Training", rows = candidates, ms = round((proc.time()[["elapsed"]] - since) * 1000))
 }
 
-# Estimates a Model from the Candidate pairs and a random sample of all pairs.
-estimate_model <- function(p, scored, left, right) {
-  records <- function(table) query_value(p$con, sprintf("SELECT count(*) FROM %s", table))
-  n_left <- records(left)
-  n_right <- if (is.null(right)) n_left else records(right)
-  all_pairs <- if (is.null(right)) n_left * (n_left - 1) / 2 else n_left * n_right
-  candidates <- level_patterns(p, scored, "SELECT DISTINCT a, b FROM candidate_stage", left, right)
+# Estimates a Model from the Candidate pairs of `parts` and a random sample
+# of all their pairs, each part's share of the sample its share of all pairs.
+estimate_model <- function(p, parts) {
+  records <- function(table) as.numeric(query_value(p$con, sprintf("SELECT count(*) FROM %s", table)))
+  sizes <- lapply(parts, function(part) {
+    n_left <- records(part$left)
+    n_right <- if (is.null(part$right)) n_left else records(part$right)
+    c(n_left, n_right, if (is.null(part$right)) n_left * (n_left - 1) / 2 else n_left * n_right)
+  })
+  combine <- function(patterns) list(levels = do.call(rbind, lapply(patterns, `[[`, "levels")),
+    n = unlist(lapply(patterns, `[[`, "n")))
+  candidates <- combine(lapply(parts, function(part) level_patterns(p, part$scored, part$candidates, part$left, part$right)))
+  all_pairs <- sum(vapply(sizes, `[`, 0, 3))
   candidate_count <- sum(candidates$n)
   if (candidate_count == 0) nothing_to_train()
-  sample <- format(min(U_SAMPLE, floor(all_pairs)), scientific = FALSE)
+  sample <- min(U_SAMPLE, floor(all_pairs))
   random_pair <- function(side, count) sprintf("(hash(i * 2 + %d + %d) %% %s)::BIGINT + 1", side, U_SEED, format(count, scientific = FALSE))
-  ra <- random_pair(0, n_left)
-  rb <- random_pair(1, n_right)
-  random <- sprintf("SELECT %s AS a, %s AS b FROM range(0, %s) r(i)", ra, rb, sample)
-  if (is.null(right)) random <- sprintf("SELECT least(a, b) AS a, greatest(a, b) AS b FROM (%s) WHERE a <> b", random)
-  u <- level_probabilities(level_patterns(p, scored, random, left, right), 1)
+  # Each part samples on from where the one before stopped.
+  from <- 0
+  random_patterns <- list()
+  for (i in seq_along(parts)) {
+    part <- parts[[i]]
+    size <- sizes[[i]]
+    # Rounded half away from zero, as Rust rounds.
+    share <- if (length(parts) == 1) sample else floor(sample * size[3] / all_pairs + 0.5)
+    if (share == 0) next
+    to <- from + share
+    random <- sprintf("SELECT %s AS a, %s AS b FROM range(%s, %s) r(i)", random_pair(0, size[1]), random_pair(1, size[2]),
+      format(from, scientific = FALSE), format(to, scientific = FALSE))
+    if (is.null(part$right)) random <- sprintf("SELECT least(a, b) AS a, greatest(a, b) AS b FROM (%s) WHERE a <> b", random)
+    random_patterns[[length(random_patterns) + 1]] <- level_patterns(p, part$scored, random, part$left, part$right)
+    from <- to
+  }
+  scored <- parts[[1]]$scored
+  u <- level_probabilities(combine(random_patterns), 1)
   em <- expectation_maximisation(candidates, u)
   list(
     prior = min(max(em$prior * candidate_count / all_pairs, PROBABILITY_FLOOR), 1),
@@ -222,7 +293,7 @@ probabilistic_scorer <- function(p, mapping, scored) {
 
 # SQL selecting, as `v`, Field `field`'s cleaned values in every Record.
 values_sql <- function(mapping, field) {
-  paste(sprintf("SELECT %s AS v FROM %s", sql_identifier(field), clean_table(mapping_ids(mapping$datasets))),
+  paste(sprintf("SELECT %s AS v FROM %s", sql_identifier(field), clean_table(dataset_ids(mapping$datasets))),
     collapse = " UNION ALL ")
 }
 

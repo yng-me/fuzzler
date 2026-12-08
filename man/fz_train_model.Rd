@@ -23,6 +23,8 @@ true matches show it (m) against how often random pairs do (u).
 \code{fz_train_model()} estimates those from the Candidate pairs of the saved
 fuzzy settings and a seeded random sample of all pairs, and saves the
 Model. A Model trained from the same Cleaning, Blocking rules and
-comparisons is kept as it is. \code{\link[=fz_run_matching]{fz_run_matching()}} trains it when needed.
+comparisons is kept as it is. A Panel's Model learns from each Wave with
+the one before, and a run keeps it when only the Waves changed.
+\code{\link[=fz_run_matching]{fz_run_matching()}} trains it when needed.
 \code{fz_model()} returns the saved Model.
 }
