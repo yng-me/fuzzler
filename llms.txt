@@ -1,0 +1,177 @@
+# fuzzler
+
+fuzzler finds Records that refer to the same real-world person or
+organisation, either across two Datasets (linkage) or within one
+(deduplication). Its functions follow the steps of the **Fuzzle**
+desktop app and read and write the same `.fuzzle` Project files, so a
+Project started in R can be continued in the app, and the other way
+round. Storage and matching run in [DuckDB](https://duckdb.org).
+
+## Installation
+
+You can install the development version of fuzzler from
+[GitHub](https://github.com/) with:
+
+``` r
+
+# install.packages("pak")
+pak::pak("yng-me/fuzzler")
+```
+
+## Example
+
+Link a clinic’s patient list to a registry that should hold the same
+people:
+
+``` r
+
+library(fuzzler)
+
+clinic <- system.file("extdata", "clinic.csv", package = "fuzzler")
+registry <- system.file("extdata", "registry.csv", package = "fuzzler")
+
+# 1. Create a Project and import the Datasets
+p <- fz_create_project(tempfile(fileext = ".fuzzle"))
+fz_import_csv(p, clinic, name = "clinic")
+fz_import_csv(p, registry, name = "registry")
+
+# 2. Map the Fields each Dataset supplies
+fz_choose_datasets(p, "clinic", "registry")
+fz_save_mapping(p, list(
+  fz_field("name", "person_name", a = c("first_name", "last_name"), b = "full_name"),
+  fz_field("dob", "date", a = "date_of_birth", b = "birth_date"),
+  fz_field("postcode", "postcode", a = "postcode", b = "post_code")
+))
+
+# 3. Clean every Field with its type's default steps
+fz_apply_cleaning(p)
+
+# 4. Say which cleaned values must agree for a match
+fz_save_exact_rules(p, list(
+  fz_exact_rule("name and date of birth", "name", "dob"),
+  fz_exact_rule("date of birth and postcode", "dob", "postcode")
+))
+
+# 5. Run matching
+fz_run_matching(p)
+fz_matching_summary(p)[c("matchedRecords", "unmatchedRecords", "groups")]
+#> $matchedRecords
+#> [1] 19
+#> 
+#> $unmatchedRecords
+#> [1] 3
+#> 
+#> $groups
+#> [1] 12
+pairs <- fz_matched_pairs(p)
+pairs$rules <- vapply(pairs$rules, paste, "", collapse = ", ")
+pairs
+#>     a  b                                              rules
+#> 1   1  1 name and date of birth, date of birth and postcode
+#> 2   2  2 name and date of birth, date of birth and postcode
+#> 3   3  3 name and date of birth, date of birth and postcode
+#> 4   4  4 name and date of birth, date of birth and postcode
+#> 5   5  5                         date of birth and postcode
+#> 6   6  6 name and date of birth, date of birth and postcode
+#> 7   7  7 name and date of birth, date of birth and postcode
+#> 8   9  8 name and date of birth, date of birth and postcode
+#> 9  10  1                         date of birth and postcode
+#> 10 11 10 name and date of birth, date of birth and postcode
+
+fz_close_project(p)
+```
+
+The Project is an ordinary `.fuzzle` file: open it again with
+[`fz_open_project()`](https://yng-me.github.io/fuzzler/reference/fz_create_project.md),
+or in the Fuzzle app, to carry on where you left off.
+
+See
+[`vignette("matching-two-datasets", package = "fuzzler")`](https://yng-me.github.io/fuzzler/articles/matching-two-datasets.md)
+for the full walkthrough, including cleaning previews and custom
+cleaning steps.
+
+# Package index
+
+## All functions
+
+- [`fz_apply_cleaning()`](https://yng-me.github.io/fuzzler/reference/fz_apply_cleaning.md)
+  [`fz_cleaning_status()`](https://yng-me.github.io/fuzzler/reference/fz_apply_cleaning.md)
+  [`fz_field_cleaning()`](https://yng-me.github.io/fuzzler/reference/fz_apply_cleaning.md)
+  : Apply Cleaning
+- [`fz_blocking_rule()`](https://yng-me.github.io/fuzzler/reference/fz_blocking_rule.md)
+  [`fz_key()`](https://yng-me.github.io/fuzzler/reference/fz_blocking_rule.md)
+  : Blocking rules and keys
+- [`fz_choose_datasets()`](https://yng-me.github.io/fuzzler/reference/fz_choose_datasets.md)
+  [`fz_save_mapping()`](https://yng-me.github.io/fuzzler/reference/fz_choose_datasets.md)
+  [`fz_mapping()`](https://yng-me.github.io/fuzzler/reference/fz_choose_datasets.md)
+  : Choose the Datasets to match, and the Mapping
+- [`fz_comparison()`](https://yng-me.github.io/fuzzler/reference/fz_comparison.md)
+  : How a Field is compared and weighed
+- [`fz_create_project()`](https://yng-me.github.io/fuzzler/reference/fz_create_project.md)
+  [`fz_open_project()`](https://yng-me.github.io/fuzzler/reference/fz_create_project.md)
+  [`fz_close_project()`](https://yng-me.github.io/fuzzler/reference/fz_create_project.md)
+  : Create, open and close a Project
+- [`fz_datasets()`](https://yng-me.github.io/fuzzler/reference/fz_datasets.md)
+  [`fz_records()`](https://yng-me.github.io/fuzzler/reference/fz_datasets.md)
+  : Datasets and their Records
+- [`fz_default_cleaning()`](https://yng-me.github.io/fuzzler/reference/fz_default_cleaning.md)
+  : The default Cleaning of a Field type
+- [`fz_exact_rule()`](https://yng-me.github.io/fuzzler/reference/fz_exact_rule.md)
+  [`fz_term()`](https://yng-me.github.io/fuzzler/reference/fz_exact_rule.md)
+  [`fz_exact_rules()`](https://yng-me.github.io/fuzzler/reference/fz_exact_rule.md)
+  [`fz_save_exact_rules()`](https://yng-me.github.io/fuzzler/reference/fz_exact_rule.md)
+  : Exact rules
+- [`fz_field()`](https://yng-me.github.io/fuzzler/reference/fz_field.md)
+  : Define a Field
+- [`fz_hard_rule()`](https://yng-me.github.io/fuzzler/reference/fz_hard_rule.md)
+  : Hard rules
+- [`fz_import_csv()`](https://yng-me.github.io/fuzzler/reference/fz_import_csv.md)
+  [`fz_preview_csv()`](https://yng-me.github.io/fuzzler/reference/fz_import_csv.md)
+  : Import a CSV or TSV file
+- [`fz_import_parquet()`](https://yng-me.github.io/fuzzler/reference/fz_import_parquet.md)
+  [`fz_preview_parquet()`](https://yng-me.github.io/fuzzler/reference/fz_import_parquet.md)
+  : Import a Parquet file
+- [`fz_match_settings()`](https://yng-me.github.io/fuzzler/reference/fz_match_settings.md)
+  [`fz_save_match_settings()`](https://yng-me.github.io/fuzzler/reference/fz_match_settings.md)
+  : Matching settings
+- [`fz_matched_pairs()`](https://yng-me.github.io/fuzzler/reference/fz_matched_pairs.md)
+  : Matched pairs
+- [`fz_preview_cleaning()`](https://yng-me.github.io/fuzzler/reference/fz_preview_cleaning.md)
+  [`fz_cleaned_records()`](https://yng-me.github.io/fuzzler/reference/fz_preview_cleaning.md)
+  : Preview Cleaning, and the cleaned Records
+- [`fz_project_about()`](https://yng-me.github.io/fuzzler/reference/fz_project_about.md)
+  [`fz_save_project_about()`](https://yng-me.github.io/fuzzler/reference/fz_project_about.md)
+  : A Project's title and description
+- [`fz_run_matching()`](https://yng-me.github.io/fuzzler/reference/fz_run_matching.md)
+  [`fz_matching_status()`](https://yng-me.github.io/fuzzler/reference/fz_run_matching.md)
+  [`fz_matching_summary()`](https://yng-me.github.io/fuzzler/reference/fz_run_matching.md)
+  : Run matching
+- [`fz_save_fuzzy_settings()`](https://yng-me.github.io/fuzzler/reference/fz_save_fuzzy_settings.md)
+  [`fz_fuzzy_settings()`](https://yng-me.github.io/fuzzler/reference/fz_save_fuzzy_settings.md)
+  : Fuzzy matching settings
+- [`fz_step_placeholders()`](https://yng-me.github.io/fuzzler/reference/fz_step.md)
+  [`fz_step_trim()`](https://yng-me.github.io/fuzzler/reference/fz_step.md)
+  [`fz_step_collapse_spaces()`](https://yng-me.github.io/fuzzler/reference/fz_step.md)
+  [`fz_step_lowercase()`](https://yng-me.github.io/fuzzler/reference/fz_step.md)
+  [`fz_step_uppercase()`](https://yng-me.github.io/fuzzler/reference/fz_step.md)
+  [`fz_step_letters_and_digits()`](https://yng-me.github.io/fuzzler/reference/fz_step.md)
+  [`fz_step_phone_digits()`](https://yng-me.github.io/fuzzler/reference/fz_step.md)
+  [`fz_step_remove_accents()`](https://yng-me.github.io/fuzzler/reference/fz_step.md)
+  [`fz_step_comma_name_order()`](https://yng-me.github.io/fuzzler/reference/fz_step.md)
+  [`fz_step_read_date()`](https://yng-me.github.io/fuzzler/reference/fz_step.md)
+  [`fz_step_replace_words()`](https://yng-me.github.io/fuzzler/reference/fz_step.md)
+  [`fz_step_remove_words()`](https://yng-me.github.io/fuzzler/reference/fz_step.md)
+  [`fz_step_remove_trailing_words()`](https://yng-me.github.io/fuzzler/reference/fz_step.md)
+  [`fz_step_punctuation()`](https://yng-me.github.io/fuzzler/reference/fz_step.md)
+  [`fz_step_replace()`](https://yng-me.github.io/fuzzler/reference/fz_step.md)
+  [`fz_step_read_coordinates()`](https://yng-me.github.io/fuzzler/reference/fz_step.md)
+  [`fz_step_read_area_code()`](https://yng-me.github.io/fuzzler/reference/fz_step.md)
+  [`fz_step_map_values()`](https://yng-me.github.io/fuzzler/reference/fz_step.md)
+  : Cleaning steps
+
+# Articles
+
+### All vignettes
+
+- [Matching two
+  datasets](https://yng-me.github.io/fuzzler/articles/matching-two-datasets.md):
