@@ -183,7 +183,7 @@ fz_convert_to_panel <- function(p, date_a, date_b) {
 }
 
 # Validates and writes a Mapping with its Exact rules fitted to its Fields.
-store_mapping <- function(p, mapping) {
+store_mapping <- function(p, mapping, rules = stored_rules(p), fuzzy = stored_fuzzy(p)) {
   fields <- lapply(mapping$fields, unclass)
   names <- tolower(vapply(fields, `[[`, "", "name"))
   if (anyDuplicated(names)) fz_abort("FIELD_NAME_TAKEN", "Two Fields have the same name.")
@@ -194,7 +194,8 @@ store_mapping <- function(p, mapping) {
   }
   if (panel) {
     for (f in fields) for (step in f$cleaning) check_step(p, step)
-    return(write_mapping(p, list(datasets = panel_datasets(p, mapping$datasets$waves, fields), fields = fields)))
+    return(write_mapping(p, list(datasets = panel_datasets(p, mapping$datasets$waves, fields), fields = fields),
+      rules = rules, fuzzy = fuzzy))
   }
   ids <- mapping_ids(mapping$datasets)
   if (length(ids) == 2 && ids[1] == ids[2]) {
@@ -208,20 +209,20 @@ store_mapping <- function(p, mapping) {
     }
     for (step in f$cleaning) check_step(p, step)
   }
-  write_mapping(p, list(datasets = mapping$datasets, fields = fields))
+  write_mapping(p, list(datasets = mapping$datasets, fields = fields), rules = rules, fuzzy = fuzzy)
 }
 
-# Writes `mapping`, already checked, with its Exact rules and fuzzy settings
-# fitted to its Fields; `then` runs in the same transaction.
-write_mapping <- function(p, mapping, then = NULL) {
+# Writes `mapping`, already checked, with Exact `rules` and `fuzzy` settings
+# (the saved ones unless given) fitted to its Fields; `then` runs in the same
+# transaction.
+write_mapping <- function(p, mapping, then = NULL, rules = stored_rules(p), fuzzy = stored_fuzzy(p)) {
   fields <- mapping$fields
-  rules <- fit_rules(stored_rules(p), fields)
-  fuzzy <- query_value(p$con, "SELECT settings FROM fuzzy_settings")
+  rules <- fit_rules(rules, fields)
   in_transaction(p, {
     DBI::dbExecute(p$con, "DELETE FROM mapping")
     DBI::dbExecute(p$con, "INSERT INTO mapping (mapping) VALUES (?)", params = list(to_json(mapping)))
     write_rules(p, rules)
-    if (!is.na(fuzzy)) write_fuzzy(p, fit_fuzzy(from_json(fuzzy), fields))
+    if (!is.null(fuzzy)) write_fuzzy(p, fit_fuzzy(fuzzy, fields))
     for (sql in then) DBI::dbExecute(p$con, sql)
   })
   invisible(p)
@@ -311,6 +312,12 @@ field_type <- function(type) {
 stored_rules <- function(p) {
   json <- query_value(p$con, "SELECT rules FROM exact_rules")
   if (is.na(json)) list() else from_json(json)
+}
+
+# The saved fuzzy settings as stored, or NULL.
+stored_fuzzy <- function(p) {
+  json <- query_value(p$con, "SELECT settings FROM fuzzy_settings")
+  if (is.na(json)) NULL else from_json(json)
 }
 
 write_rules <- function(p, rules) {
