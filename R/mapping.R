@@ -130,13 +130,17 @@ fz_mapping <- function(p) {
 #'   (`a` in [fz_field()]) when the Dataset has them all.
 #' @param panel_id_column A column of Panel IDs from an earlier system, to
 #'   keep; `NULL` for none.
+#' @param household_column A column whose shared values group the Wave's
+#'   Records into Households (see [fz_household_ids()]); `NULL` for none.
 #' @param waves A list of Waves from `fz_wave()`.
 #' @param date_a,date_b The reference dates of Datasets A and B.
 #' @return `fz_wave()`: a list. The others: `p`, invisibly.
 #' @export
-fz_wave <- function(dataset, date, sources = list(), panel_id_column = NULL) {
-  list(dataset = dataset, referenceDate = format(as.Date(date), "%Y-%m-%d"),
+fz_wave <- function(dataset, date, sources = list(), panel_id_column = NULL, household_column = NULL) {
+  wave <- list(dataset = dataset, referenceDate = format(as.Date(date), "%Y-%m-%d"),
     sources = lapply(sources, function(s) as.list(as.character(s))), panelIdColumn = panel_id_column)
+  wave$householdColumn <- household_column
+  wave
 }
 
 #' @rdname fz_wave

@@ -135,7 +135,8 @@ rebuild_groups <- function(p, thresholds, save) {
       DBI::dbExecute(p$con, sql)
     }
     assign_panel_ids(p, datasets)
-    for (sql in c("DELETE FROM household_ids", "DELETE FROM household_events",
+    link_households(p, datasets, household_plan(p, inputs$cleaning, fuzzy))
+    for (sql in c(
       sprintf("UPDATE verdicts SET grouped = verdict WHERE %s", run_decided_on(datasets)),
       sprintf("DELETE FROM verdicts WHERE %s AND verdict IS NULL", run_decided_on(datasets)))) {
       DBI::dbExecute(p$con, sql)

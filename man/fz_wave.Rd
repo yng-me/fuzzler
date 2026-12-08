@@ -6,7 +6,13 @@
 \alias{fz_convert_to_panel}
 \title{Panels: follow the same people through Waves}
 \usage{
-fz_wave(dataset, date, sources = list(), panel_id_column = NULL)
+fz_wave(
+  dataset,
+  date,
+  sources = list(),
+  panel_id_column = NULL,
+  household_column = NULL
+)
 
 fz_choose_waves(p, waves)
 
@@ -23,6 +29,9 @@ character vectors; a Field it leaves out takes the Field's own columns
 
 \item{panel_id_column}{A column of Panel IDs from an earlier system, to
 keep; \code{NULL} for none.}
+
+\item{household_column}{A column whose shared values group the Wave's
+Records into Households (see \code{\link[=fz_household_ids]{fz_household_ids()}}); \code{NULL} for none.}
 
 \item{p}{A \code{fuzzle_project} from \code{fz_create_project()} or \code{fz_open_project()}.}
 

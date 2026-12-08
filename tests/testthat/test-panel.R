@@ -202,3 +202,40 @@ test_that("a Panel previews and returns each Wave's cleaned values", {
   fz_import_csv(p, golden("panel_c.csv"), "d")
   expect_fuzzle_error(fz_preview_cleaning(p, "name", "d"), "DATASET_NOT_FOUND")
 })
+
+test_that("Households are followed across Waves as the Fuzzle engine follows them", {
+  p <- fuzzy_project(TRUE)
+  fz_convert_to_panel(p, "2020-01-01", "2021-07-01")
+  fz_import_csv(p, golden("panel_c.csv"), "c")
+  household <- function(waves, b_column) lapply(waves, function(w) {
+    w$householdColumn <- if (w$dataset == 2) b_column else "district"
+    w
+  })
+  waves <- fz_mapping(p)$datasets$waves
+  waves[[1]]$panelIdColumn <- "id"
+  waves[[3]] <- fz_wave("c", "2023-01-01", panel_id_column = "pid")
+  fz_choose_waves(p, household(waves, "dist"))
+  fz_apply_cleaning(p)
+  expect_equal(fz_wave_households(p),
+    data.frame(dataset = c(1, 2, 3), households = c(6, 6, 4), records = c(11, 9, 7), alone = c(3, 4, 2)))
+  fz_run_matching(p)
+  expect_households <- function(run) {
+    file <- function(table) sprintf("panel_households_run%d_%s.csv", run, table)
+    expect_golden(p, "SELECT * FROM household_ids ORDER BY dataset, record_id", file("ids"))
+    expect_golden(p, "SELECT * FROM household_events ORDER BY seq", file("events"))
+    expect_golden(p, "SELECT * FROM household_id_next", file("next"))
+    expect_golden(p, "SELECT * FROM panel_ids ORDER BY dataset, record_id", file("panel_ids"))
+  }
+  expect_households(1)
+  # Choosing another Household column needs no Cleaning; Records keep the IDs they had.
+  fz_choose_waves(p, household(fz_mapping(p)$datasets$waves, "wd"))
+  expect_identical(query_value(p$con, "SELECT mapping FROM mapping"), readLines(golden("panel_households_mapping.json"), warn = FALSE))
+  expect_equal(fz_cleaning_status(p), "up_to_date")
+  fz_run_matching(p)
+  expect_households(2)
+  expect_equal(fz_household_events(p)$kind[8:9], c("split", "ended"))
+  expect_equal(nrow(fz_household_ids(p)), 27)
+  # New thresholds link them again from the same Panel IDs.
+  fz_apply_thresholds(p, 90, 50)
+  expect_equal(nrow(fz_household_ids(p)), 27)
+})

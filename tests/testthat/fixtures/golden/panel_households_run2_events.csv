@@ -1,0 +1,15 @@
+seq,dataset,household_id,kind,other
+0,1,H000001,new,
+1,1,H000002,new,
+2,1,H000003,new,
+3,1,H000004,new,
+4,1,H000005,new,
+5,1,H000006,new,
+6,2,H000008,new,
+7,2,H000009,split,H000003
+8,2,H000002,ended,
+9,2,H000005,ended,
+10,2,H000006,ended,
+11,2,H000008,ended,
+12,3,H000007,new,
+13,3,H000003,merged,H000009

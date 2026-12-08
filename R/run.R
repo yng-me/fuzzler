@@ -61,12 +61,6 @@ fz_run_matching <- function(p) {
   if (length(rules) == 0 && is.null(fuzzy)) {
     fz_abort("NO_RULES", "Switch on an Exact rule, or set up fuzzy matching, before running.")
   }
-  if (panel) {
-    # shortcut: Panels run without Households; port households.rs when wanted.
-    if (any(vapply(fz_mapping(p)$datasets$waves, function(w) !is.null(w$householdColumn), TRUE))) {
-      fz_abort("PANEL_NOT_SUPPORTED", "Households are not supported yet; use the Fuzzle app.")
-    }
-  }
   inputs <- to_json(run_inputs(p))
   plan <- list(rules = rules, fuzzy = fuzzy, blocking = blocking, mapping = mapping,
     limit = fz_match_settings(p)$commonValueLimit)
@@ -114,7 +108,8 @@ fz_run_matching <- function(p) {
       "DELETE FROM matching_run",
       STORE_PAIRS_SQL, PAIR_BANDS_SQL, REVIEW_PAIRS_SQL, group_summary_sql(datasets))
     assign_panel_ids(p, datasets)
-    exec("DELETE FROM household_ids", "DELETE FROM household_events",
+    link_households(p, datasets, household_plan(p, mapping, fuzzy))
+    exec(
       sprintf("UPDATE verdicts SET grouped = verdict WHERE %s", run_decided_on(datasets)),
       sprintf("DELETE FROM verdicts WHERE %s AND verdict IS NULL", run_decided_on(datasets)),
       "DELETE FROM score_histogram",
