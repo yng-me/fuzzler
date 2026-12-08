@@ -64,12 +64,14 @@ test_that("projects from other versions are refused", {
   expect_fuzzle_error(fz_open_project(path2), "PROJECT_TOO_OLD")
 })
 
-test_that("a Panel project is refused", {
+test_that("a Panel project opens", {
   path <- tempfile(fileext = ".fuzzle")
   p <- fz_create_project(path)
   DBI::dbExecute(p$con, "INSERT INTO mapping VALUES ('{\"datasets\":{\"mode\":\"panel\",\"waves\":[]},\"fields\":[]}')")
   fz_close_project(p)
-  expect_fuzzle_error(fz_open_project(path), "PANEL_NOT_SUPPORTED")
+  p <- fz_open_project(path)
+  on.exit(fz_close_project(p))
+  expect_equal(fz_mapping(p)$datasets$mode, "panel")
 })
 
 test_that("a missing file is not found and nothing is created", {

@@ -10,8 +10,8 @@ open_projects <- new.env(parent = emptyenv())
 #'
 #' `fz_create_project()` adds the `.fuzzle` extension when `path` lacks it and
 #' refuses a file that already exists. `fz_open_project()` opens a Project the
-#' app or this package made; it refuses Sealed and Locked projects, Panel
-#' projects, and projects from another version of Fuzzle.
+#' app or this package made; it refuses Sealed and Locked projects and
+#' projects from another version of Fuzzle.
 #'
 #' @param path Path to the `.fuzzle` file.
 #' @param threads Threads DuckDB may use; `NULL` lets DuckDB decide.
@@ -79,10 +79,6 @@ fz_open_project <- function(path, threads = NULL, memory_limit = NULL) {
   # shortcut: no schema upgrades, as agreed for v1; port project.rs UPGRADES if old files turn up.
   if (version < SCHEMA_VERSION) {
     fz_abort("PROJECT_TOO_OLD", "This project was saved by an older Fuzzle; open it once in the Fuzzle app to upgrade it.")
-  }
-  mapping <- query_value(p$con, "SELECT mapping FROM mapping")
-  if (!is.na(mapping) && identical(jsonlite::fromJSON(mapping)$datasets$mode, "panel")) {
-    fz_abort("PANEL_NOT_SUPPORTED", "Panel projects are not supported yet; open this one in the Fuzzle app.")
   }
   ok <- TRUE
   p

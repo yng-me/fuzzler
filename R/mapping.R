@@ -109,11 +109,89 @@ fz_mapping <- function(p) {
   mapping
 }
 
+#' Panels: follow the same people through Waves
+#'
+#' A Panel links two or more Datasets, its Waves, each collected on a
+#' reference date: each Wave is linked one-to-one with the one before, then
+#' Records still unlinked are tried against earlier Waves, nearest first.
+#' Every Panel member gets a Panel ID that later runs keep.
+#'
+#' `fz_wave()` describes one Wave. `fz_choose_waves()` makes the Mapping a
+#' Panel of `waves`. `fz_convert_to_panel()` makes a Link project a Panel of
+#' its two Datasets, each side's columns becoming its Wave's; Verdicts,
+#' Decisions and Labels are kept, turned round when B is the earlier Wave.
+#' Once a Panel has run there is no going back to deduplicating or linking.
+#'
+#' @inheritParams fz_close_project
+#' @param dataset The Wave's Dataset, by name or ID.
+#' @param date Its reference date, as a `Date` or `"YYYY-MM-DD"`.
+#' @param sources The columns it gives each Field, as a named list of
+#'   character vectors; a Field it leaves out takes the Field's own columns
+#'   (`a` in [fz_field()]) when the Dataset has them all.
+#' @param panel_id_column A column of Panel IDs from an earlier system, to
+#'   keep; `NULL` for none.
+#' @param waves A list of Waves from `fz_wave()`.
+#' @param date_a,date_b The reference dates of Datasets A and B.
+#' @return `fz_wave()`: a list. The others: `p`, invisibly.
+#' @export
+fz_wave <- function(dataset, date, sources = list(), panel_id_column = NULL) {
+  list(dataset = dataset, referenceDate = format(as.Date(date), "%Y-%m-%d"),
+    sources = lapply(sources, function(s) as.list(as.character(s))), panelIdColumn = panel_id_column)
+}
+
+#' @rdname fz_wave
+#' @export
+fz_choose_waves <- function(p, waves) {
+  check_project(p)
+  waves <- lapply(waves, function(w) {
+    w$dataset <- dataset_id(p, w$dataset)
+    w
+  })
+  fields <- lapply(fz_mapping(p)$fields, unclass)
+  store_mapping(p, list(datasets = list(mode = "panel", waves = waves), fields = fields))
+}
+
+#' @rdname fz_wave
+#' @export
+fz_convert_to_panel <- function(p, date_a, date_b) {
+  check_project(p)
+  mapping <- fz_mapping(p)
+  if (!identical(mapping$datasets$mode, "link")) fz_abort("NOT_A_LINK", "Only a Link project can become a Panel.")
+  a <- mapping$datasets$a
+  b <- mapping$datasets$b
+  fields <- lapply(mapping$fields, unclass)
+  wave <- function(dataset, date, side) {
+    sources <- Filter(length, lapply(fields, `[[`, side))
+    names(sources) <- vapply(Filter(function(f) length(f[[side]]) > 0, fields), `[[`, "", "name")
+    fz_wave(dataset, date, sources)
+  }
+  waves <- list(wave(a, date_a, "sourceA"), wave(b, date_b, "sourceB"))
+  # A Panel's pairs run from the earlier Wave to the later.
+  turn_round <- if (as.Date(date_b) < as.Date(date_a)) unlist(lapply(c("verdicts", "decisions", "labels"), function(table) c(
+    sprintf("CREATE OR REPLACE TEMP TABLE turned AS
+       SELECT * REPLACE (%s AS dataset_a, %s AS dataset_b, b AS a, a AS b)
+       FROM %s WHERE dataset_a = %s AND dataset_b = %s", b, a, table, a, b),
+    sprintf("DELETE FROM %s WHERE dataset_a = %s AND dataset_b = %s", table, a, b),
+    sprintf("INSERT INTO %s SELECT * FROM turned", table),
+    "DROP TABLE turned")))
+  for (f in fields) for (step in f$cleaning) check_step(p, step)
+  write_mapping(p, list(datasets = panel_datasets(p, waves, fields), fields = fields), turn_round)
+}
+
 # Validates and writes a Mapping with its Exact rules fitted to its Fields.
 store_mapping <- function(p, mapping) {
   fields <- lapply(mapping$fields, unclass)
   names <- tolower(vapply(fields, `[[`, "", "name"))
   if (anyDuplicated(names)) fz_abort("FIELD_NAME_TAKEN", "Two Fields have the same name.")
+  ran <- query_value(p$con, "SELECT inputs FROM matching_run")
+  panel <- identical(mapping$datasets$mode, "panel")
+  if (!is.na(ran) && identical(from_json(ran)$cleaning$datasets$mode, "panel") && !panel) {
+    fz_abort("PANEL_CANNOT_GO_BACK", "A Panel that has run cannot go back to deduplicating or linking.")
+  }
+  if (panel) {
+    for (f in fields) for (step in f$cleaning) check_step(p, step)
+    return(write_mapping(p, list(datasets = panel_datasets(p, mapping$datasets$waves, fields), fields = fields)))
+  }
   ids <- mapping_ids(mapping$datasets)
   if (length(ids) == 2 && ids[1] == ids[2]) {
     fz_abort("DATASET_NOT_FOUND", "A Dataset cannot be linked with itself.")
@@ -126,7 +204,13 @@ store_mapping <- function(p, mapping) {
     }
     for (step in f$cleaning) check_step(p, step)
   }
-  mapping <- list(datasets = mapping$datasets, fields = fields)
+  write_mapping(p, list(datasets = mapping$datasets, fields = fields))
+}
+
+# Writes `mapping`, already checked, with its Exact rules and fuzzy settings
+# fitted to its Fields; `then` runs in the same transaction.
+write_mapping <- function(p, mapping, then = NULL) {
+  fields <- mapping$fields
   rules <- fit_rules(stored_rules(p), fields)
   fuzzy <- query_value(p$con, "SELECT settings FROM fuzzy_settings")
   in_transaction(p, {
@@ -134,8 +218,42 @@ store_mapping <- function(p, mapping) {
     DBI::dbExecute(p$con, "INSERT INTO mapping (mapping) VALUES (?)", params = list(to_json(mapping)))
     write_rules(p, rules)
     if (!is.na(fuzzy)) write_fuzzy(p, fit_fuzzy(from_json(fuzzy), fields))
+    for (sql in then) DBI::dbExecute(p$con, sql)
   })
   invisible(p)
+}
+
+# A Panel's `waves` checked and made whole (as the engine's panel_mapping):
+# in date order, each giving every Field the columns it names, or else the
+# Field's own (`sourceA`) when its Dataset has them all, or none.
+panel_datasets <- function(p, waves, fields) {
+  if (length(waves) < 2) fz_abort("TOO_FEW_WAVES", "A Panel needs two Waves or more.")
+  dates <- vapply(waves, function(w) as.character(w$referenceDate), "")
+  waves <- waves[order(dates, method = "radix")]
+  dates <- sort(dates, method = "radix")
+  if (anyDuplicated(dates)) fz_abort("WAVE_DATE_TAKEN", "Two Waves have the same reference date.")
+  ids <- vapply(waves, function(w) as.numeric(w$dataset), 0)
+  if (anyDuplicated(ids)) fz_abort("DATASET_IN_TWO_WAVES", "A Dataset can be in one Wave only.")
+  waves <- lapply(waves, function(wave) {
+    columns <- column_names(p, wave$dataset)
+    present <- function(source) all(unlist(source) %in% columns)
+    if (!all(vapply(wave$sources, present, TRUE)) || !present(c(wave$panelIdColumn, wave$householdColumn))) {
+      fz_abort("COLUMN_NOT_FOUND", "A Wave names a column that is not in its Dataset.")
+    }
+    sources <- lapply(fields, function(f) {
+      own <- wave$sources[[f$name]]
+      as.list(as.character(unlist(if (!is.null(own)) own else if (present(f$sourceA)) f$sourceA)))
+    })
+    names(sources) <- vapply(fields, `[[`, "", "name")
+    # Written as serde writes a BTreeMap: keys in byte order.
+    sources <- sources[order(names(sources), method = "radix")]
+    if (length(sources) == 0) sources <- structure(list(), names = character())
+    out <- list(dataset = wave$dataset, referenceDate = wave$referenceDate, sources = sources,
+      panelIdColumn = wave$panelIdColumn)
+    if (!is.null(wave$householdColumn)) out$householdColumn <- wave$householdColumn
+    out
+  })
+  list(mode = "panel", waves = waves)
 }
 
 # Dataset A, and B when linking.
@@ -143,9 +261,28 @@ mapping_ids <- function(datasets) {
   switch(datasets$mode,
     dedupe = datasets$dataset,
     link = c(datasets$a, datasets$b),
-    fz_abort("PANEL_NOT_SUPPORTED", "Panel projects are not supported yet.")
+    fz_abort("PANEL_NOT_SUPPORTED", "This is not supported for Panels yet; use the Fuzzle app.")
   )
 }
+
+# Every Dataset taking part: a Panel's in date order.
+dataset_ids <- function(datasets) {
+  if (identical(datasets$mode, "panel")) vapply(datasets$waves, function(w) as.numeric(w$dataset), 0) else mapping_ids(datasets)
+}
+
+# The columns `field` reads in Dataset `id`: a Wave's own, or the Field's
+# side A or B.
+columns_in <- function(mapping, field, id) {
+  if (identical(mapping$datasets$mode, "panel")) {
+    wave <- Filter(function(w) w$dataset == id, mapping$datasets$waves)
+    return(if (length(wave)) wave[[1]]$sources[[field$name]] else list())
+  }
+  ids <- mapping_ids(mapping$datasets)
+  if (id == ids[1]) field$sourceA else if (length(ids) > 1 && id == ids[2]) field$sourceB else list()
+}
+
+# Years from Wave `a`'s reference date to Wave `b`'s.
+years_between <- function(a, b) as.numeric(as.Date(b$referenceDate) - as.Date(a$referenceDate)) / 365.25
 
 # A Dataset's column names, or DATASET_NOT_FOUND.
 column_names <- function(p, id) {

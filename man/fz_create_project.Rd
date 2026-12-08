@@ -34,8 +34,8 @@ is the same file the Fuzzle desktop app opens.
 \details{
 \code{fz_create_project()} adds the \code{.fuzzle} extension when \code{path} lacks it and
 refuses a file that already exists. \code{fz_open_project()} opens a Project the
-app or this package made; it refuses Sealed and Locked projects, Panel
-projects, and projects from another version of Fuzzle.
+app or this package made; it refuses Sealed and Locked projects and
+projects from another version of Fuzzle.
 }
 \examples{
 path <- tempfile(fileext = ".fuzzle")

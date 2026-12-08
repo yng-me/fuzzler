@@ -132,7 +132,7 @@ rebuild_groups <- function(p, thresholds, save) {
     for (sql in c(store, REVIEW_PAIRS_SQL,
       "DELETE FROM group_members",
       "INSERT INTO group_members SELECT side, record_id, group_id FROM group_stage",
-      group_summary_sql(),
+      group_summary_sql(datasets),
       sprintf("UPDATE verdicts SET grouped = verdict WHERE %s", decided_on(pairing)),
       sprintf("DELETE FROM verdicts WHERE %s AND verdict IS NULL", decided_on(pairing)))) {
       DBI::dbExecute(p$con, sql)

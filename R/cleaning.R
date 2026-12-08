@@ -427,7 +427,7 @@ fz_apply_cleaning <- function(p) {
   check_project(p)
   mapping <- fz_mapping(p)
   if (is.null(mapping)) fz_abort("NO_MAPPING", "Choose the datasets to match with fz_choose_datasets() first.")
-  datasets <- mapping_ids(mapping$datasets)
+  datasets <- dataset_ids(mapping$datasets)
   json <- query_value(p$con, "SELECT mapping FROM mapping")
   stages <- list()
   in_transaction(p, {
@@ -437,9 +437,8 @@ fz_apply_cleaning <- function(p) {
     for (index in seq_along(datasets)) {
       dataset <- datasets[index]
       selects <- vapply(mapping$fields, function(field) {
-        source <- if (index == 1) field$sourceA else field$sourceB
         sprintf("(%s SELECT record_id, %s FROM cleaned_values)",
-          cleaned_values_sql(dataset, source, field), paste(clean_columns(field), collapse = ", "))
+          cleaned_values_sql(dataset, columns_in(mapping, field, dataset), field), paste(clean_columns(field), collapse = ", "))
       }, "")
       joins <- sprintf(" LEFT JOIN %s f%d ON f%d.record_id = r.record_id", selects, seq_along(selects), seq_along(selects))
       columns <- sprintf(", f%d.* EXCLUDE (record_id)", seq_along(selects))
@@ -447,7 +446,7 @@ fz_apply_cleaning <- function(p) {
       DBI::dbExecute(p$con, sprintf("CREATE TABLE %s AS SELECT r.record_id%s FROM %s r%s ORDER BY r.record_id",
         clean_table(dataset), paste(columns, collapse = ""), raw_table(dataset), paste(joins, collapse = "")))
       rows <- query_value(p$con, sprintf("SELECT count(*) FROM %s", clean_table(dataset)))
-      side <- if (mapping$datasets$mode == "link") c(" (A)", " (B)")[index] else ""
+      side <- switch(mapping$datasets$mode, link = c(" (A)", " (B)")[index], panel = sprintf(" (Wave %d)", index), "")
       stages[[index]] <- list(name = sprintf("Clean %d Fields%s", length(selects), side), rows = rows,
         ms = round((proc.time()[["elapsed"]] - started) * 1000))
       fz_message(sprintf("Cleaned %s records%s.", format(rows, big.mark = ","), side))
@@ -476,11 +475,14 @@ applied_mapping <- function(p) {
 # A Mapping as Cleaning sees it: no Household columns, which no Cleaning reads.
 for_cleaning <- function(mapping) {
   mapping$fields <- lapply(mapping$fields, unclass)
+  if (identical(mapping$datasets$mode, "panel")) {
+    mapping$datasets$waves <- lapply(mapping$datasets$waves, function(w) w[names(w) != "householdColumn"])
+  }
   mapping
 }
 
 cleaned_tables_exist <- function(p, applied) {
-  all(vapply(mapping_ids(applied$datasets), function(id) DBI::dbExistsTable(p$con, clean_table(id)), TRUE))
+  all(vapply(dataset_ids(applied$datasets), function(id) DBI::dbExistsTable(p$con, clean_table(id)), TRUE))
 }
 
 #' @rdname fz_apply_cleaning

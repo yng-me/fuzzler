@@ -1,0 +1,8 @@
+id,given,family,dob,email,phone,postcode,address,employer,coords,region,district,ward,age,pid
+C01,Mary,Jackson,09/04/1921,,07700 900005,LS1 4AP,1 Park Row Leeds,NASA Langley,"53.7998, -1.5490",14,01,02,,P005
+C02,Jon,Smyth,02/01/1980,jsmyth@example.com,07700 900006,B1 1AB,10 Broad St Birmingham,ACME Corp,"52.4799, -1.9030",16,02,03,48,
+C03,John,Smith,01/02/1980,john.smith@example.com,07700 900006,B1 1AA,10 Broad Street Birmingham,Acme Corporation,"52.4797, -1.9027",16,02,03,47,P001
+C04,Ada,Lovelace,10/12/1815,ada@example.com,020 7946 0001,SW1A 1AA,12 Downing Street London,Analytical Engines Ltd,"51.5034, -0.1276",12,03,07,39,
+C05,Peter,Parker,10/08/2001,peter@example.com,07700 900099,NY1 1AA,20 Ingram Street,Daily Bugle,"40.7128, -74.0060",30,01,01,25,PP1
+C06,Zoe,Ng,01/01/1999,zoe@example.com,07700 900123,E1 6AN,1 Brick Lane London,Self,"51.5205, -0.0717",12,07,02,24,
+C07,Wei,Li,15/05/1990,wei.li@example.cn,07700 900008,EH1 1YZ,1 Princes Street Edinburgh,Example University,"55.9533, -3.1883",18,01,01,37,
