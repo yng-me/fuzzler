@@ -51,7 +51,9 @@ fz_open_project <- function(path, threads = NULL, memory_limit = NULL) {
   check_not_open(path)
   # Windows won't let R read a file another program holds open; DuckDB then says why.
   first <- tryCatch(readBin(path, "raw", 1L), error = function(e) raw())
-  if (identical(first, charToRaw("{"))) {
+  # A database's first byte is part of its checksum, so it can be `{` too: a
+  # Sealed or Locked project's file is also JSON (sealed_project.rs).
+  if (identical(first, charToRaw("{")) && is_json_file(path)) {
     fz_abort("PROJECT_SEALED_OR_LOCKED", sprintf(
       "'%s' is a Sealed or Locked project; open it in the Fuzzle app.", path
     ))
@@ -196,6 +198,10 @@ check_project <- function(p) {
 
 # Resolves the parent folder, so the key works before the file exists and two
 # spellings of one path give the same key.
+is_json_file <- function(path) {
+  isTRUE(tryCatch(is.list(jsonlite::fromJSON(path, simplifyVector = FALSE)), error = function(e) FALSE))
+}
+
 canonical_key <- function(path) {
   file.path(normalizePath(dirname(path), mustWork = TRUE), basename(path))
 }

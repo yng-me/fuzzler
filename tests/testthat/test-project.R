@@ -39,6 +39,13 @@ test_that("a Sealed or Locked project's plain file is refused", {
   expect_fuzzle_error(fz_open_project(path), "PROJECT_SEALED_OR_LOCKED")
 })
 
+test_that("a file that starts with `{` but is not JSON is not taken for a Sealed project", {
+  # A database's checksum makes its first byte `{` about once in 256 files.
+  path <- tempfile(fileext = ".fuzzle")
+  writeBin(c(charToRaw("{"), as.raw(c(0, 1, 2, 255))), path)
+  expect_fuzzle_error(fz_open_project(path), "NOT_A_FUZZLE_PROJECT")
+})
+
 test_that("a project already open in this session is locked", {
   p <- new_project("people")
   expect_fuzzle_error(fz_open_project(p$path), "PROJECT_LOCKED")
