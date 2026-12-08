@@ -26,7 +26,7 @@ PAIR_BANDS_SQL <- c("DELETE FROM pair_bands",
 RUN_TEMP_TABLES <- c("exact_stage", "group_stage", "candidate_stage", "pairs", "exact", "scored_stage",
   "histogram_stage", "pair_stage", "block_x", "block_y", "block_common", "kept_pairs", "group_labels",
   "group_next", "group_edges", "exact_x", "exact_y", "exact_common", "reviewed", "unfound",
-  "link_counts", "run_counts", "block_near", "score_cp", "pair_blocks")
+  "link_counts", "run_counts", "block_near", "score_cp", "pair_blocks", "metaphone_codes")
 
 #' Run matching
 #'
@@ -357,6 +357,7 @@ stage_fuzzy <- function(p, settings, blocking, mapping, left, right, limit, stag
   exec <- function(...) for (sql in c(...)) DBI::dbExecute(p$con, sql)
   projected <- projected_fields(mapping)
   exec("CREATE OR REPLACE TEMP TABLE candidate_stage (a BIGINT, b BIGINT, rule_index INTEGER)")
+  prepare_double_metaphone(p, blocking, c(left, right))
   for (index in seq_along(blocking)) {
     since <- proc.time()[["elapsed"]]
     rule <- blocking[[index]]

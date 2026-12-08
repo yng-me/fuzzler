@@ -20,8 +20,20 @@ SOUNDEX_MACRO <- "CREATE OR REPLACE TEMP MACRO soundex(s) AS (
         lambda d: d), lambda d: d <> '0'), ''), 3), 3, '0')
     END)[1])"
 
-# shortcut: Double Metaphone keys are refused until the R port of rphonetic's encoder lands.
-DOUBLE_METAPHONE_MACRO <- "CREATE OR REPLACE TEMP MACRO double_metaphone(s) AS error('Double Metaphone keys are not supported by the fuzzler package yet.')"
+# Registers `double_metaphone` for a run's Blocking rules: the codes of every
+# value a Double Metaphone key reads, looked up from a temp table.
+# shortcut: codes are computed in R (R/metaphone.R), one value at a time; port to SQL if runs with many distinct values get slow.
+prepare_double_metaphone <- function(p, blocking, tables) {
+  keys <- Filter(function(k) k$transform$kind == "doubleMetaphone", unlist(lapply(blocking, `[[`, "keys"), recursive = FALSE))
+  if (length(keys) == 0) return(invisible())
+  values <- unique(unlist(lapply(tables, function(table) lapply(keys, function(k) {
+    DBI::dbGetQuery(p$con, sprintf("SELECT DISTINCT %s AS v FROM %s c WHERE v IS NOT NULL", key_column_sql(k, "c"), table))$v
+  }))))
+  codes <- data.frame(value = as.character(values), code = double_metaphone(as.character(values)))
+  DBI::dbWriteTable(p$con, "metaphone_codes", codes, temporary = TRUE, overwrite = TRUE)
+  DBI::dbExecute(p$con, "CREATE OR REPLACE TEMP MACRO double_metaphone(s) AS (SELECT code FROM temp.main.metaphone_codes WHERE value = s)")
+  invisible()
+}
 
 # SQL for the cleaned value one key part reads, before its transform.
 key_column_sql <- function(key, alias) {

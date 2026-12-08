@@ -177,7 +177,6 @@ connect <- function(path, threads, memory_limit) {
     stop(e)
   })
   DBI::dbExecute(con, SOUNDEX_MACRO)
-  DBI::dbExecute(con, DOUBLE_METAPHONE_MACRO)
   assign(key, TRUE, envir = open_projects)
   p <- new.env(parent = emptyenv())
   p$con <- con
