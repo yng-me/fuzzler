@@ -189,3 +189,16 @@ test_that("Panel Labels and Evaluation match the Fuzzle engine", {
   expect_equal(fz_evaluate(p, 60, 30), engine_evaluation(expected$at60_30, TRUE), ignore_attr = TRUE)
   expect_fuzzle_error(fz_import_labels(p, golden("labels_link.csv")), "LABELS_INVALID")
 })
+
+test_that("a Panel previews and returns each Wave's cleaned values", {
+  p <- panel_project(TRUE)
+  preview <- fz_preview_cleaning(p, "name", "c", n = 2)
+  expect_equal(preview$rows$raw[1:2], c("Mary Jackson", "Jon Smyth"))
+  expect_equal(nrow(fz_preview_cleaning(p, "name", 2)$rows), 9)
+  records <- fz_cleaned_records(p, "c")
+  expect_equal(nrow(records), 7)
+  expect_identical(records, DBI::dbGetQuery(p$con, "SELECT * FROM ds_3_clean ORDER BY record_id"))
+  expect_fuzzle_error(fz_cleaned_records(p, "nope"), "DATASET_NOT_FOUND")
+  fz_import_csv(p, golden("panel_c.csv"), "d")
+  expect_fuzzle_error(fz_preview_cleaning(p, "name", "d"), "DATASET_NOT_FOUND")
+})

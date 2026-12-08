@@ -525,7 +525,8 @@ fz_field_cleaning <- function(p) {
 #'
 #' @inheritParams fz_close_project
 #' @param field The Field's name.
-#' @param side `"a"` or `"b"`: which Dataset of the Mapping.
+#' @param side `"a"` or `"b"`: which Dataset of the Mapping. In a Panel, the
+#'   name or id of a Wave's Dataset.
 #' @param changed_only Whether to show only Records whose value changed.
 #' @param n The most Records to return.
 #' @return `fz_preview_cleaning()`: a list with `rows` (a data frame of
@@ -540,9 +541,8 @@ fz_preview_cleaning <- function(p, field, side = "a", changed_only = FALSE, n = 
   found <- Filter(function(f) f$name == field, mapping$fields)
   if (length(found) == 0) fz_abort("FIELD_NOT_FOUND", sprintf("No Field '%s' in the Mapping.", field))
   field <- found[[1]]
-  index <- side_index(mapping, side)
-  source <- if (index == 1) field$sourceA else field$sourceB
-  values <- cleaned_values_sql(mapping_ids(mapping$datasets)[index], source, field)
+  id <- side_dataset(p, mapping, side)
+  values <- cleaned_values_sql(id, columns_in(mapping, field, id), field)
   parts <- part_names(field$fieldType)
   rows <- DBI::dbGetQuery(p$con, sprintf(
     "%s SELECT record_id, raw, cleaned%s FROM cleaned_values %s ORDER BY record_id LIMIT %d",
@@ -562,15 +562,21 @@ fz_cleaned_records <- function(p, side = "a", n = Inf) {
   check_project(p)
   applied <- applied_mapping(p)
   if (is.null(applied)) fz_abort("CLEANING_NOT_APPLIED", "Apply Cleaning with fz_apply_cleaning() first.")
-  table <- clean_table(mapping_ids(applied$datasets)[side_index(applied, side)])
+  table <- clean_table(side_dataset(p, applied, side))
   limit <- if (is.finite(n)) sprintf(" LIMIT %d", as.integer(n)) else ""
   DBI::dbGetQuery(p$con, sprintf("SELECT * FROM %s ORDER BY record_id%s", table, limit))
 }
 
-side_index <- function(mapping, side) {
+# The id of the Dataset `side` names in `mapping`.
+side_dataset <- function(p, mapping, side) {
+  if (identical(mapping$datasets$mode, "panel")) {
+    id <- as.numeric(dataset_id(p, side))
+    if (!id %in% dataset_ids(mapping$datasets)) fz_abort("DATASET_NOT_FOUND", sprintf("Dataset '%s' is not a Wave of the Panel.", side))
+    return(id)
+  }
   side <- match.arg(tolower(side), c("a", "b"))
   if (side == "b" && mapping$datasets$mode != "link") {
     fz_abort("DATASET_NOT_FOUND", "Deduplicating has no Dataset B.")
   }
-  if (side == "a") 1L else 2L
+  mapping_ids(mapping$datasets)[if (side == "a") 1L else 2L]
 }

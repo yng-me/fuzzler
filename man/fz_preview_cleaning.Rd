@@ -20,7 +20,8 @@ fz_cleaned_records(p, side = "a", n = Inf)
 
 \item{field}{The Field's name.}
 
-\item{side}{\code{"a"} or \code{"b"}: which Dataset of the Mapping.}
+\item{side}{\code{"a"} or \code{"b"}: which Dataset of the Mapping. In a Panel, the
+name or id of a Wave's Dataset.}
 
 \item{changed_only}{Whether to show only Records whose value changed.}
 
