@@ -4,11 +4,14 @@ Title: Record Linkage and Deduplication with 'DuckDB'
 Version: 0.1.0
 Authors@R: c(
     person(
-      "FIRST", "LAST",
+      "Bhas", 
+      "Abdulsamad", 
       email = "aeabdulsamad@gmail.com",
-      role = c("aut", "cre")
+      comment = c(ORCID = "0009-0002-5891-8124"),
+      role = c("aut", "cre", "cph")
     )
   )
+Author: Bhas Abdulsamad [aut, cre, cph] (<https://orcid.org/0009-0002-5891-8124>)
 Description: Finds records referring to the same real-world person or
     organisation, either across datasets (linkage) or within one dataset
     (deduplication). Works on the same '.fuzzle' project files as the

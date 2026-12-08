@@ -1,4 +1,4 @@
 library(testthat)
-library(fuzzle)
+library(fuzzler)
 
-test_check("fuzzle")
+test_check("fuzzler")

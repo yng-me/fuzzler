@@ -201,7 +201,7 @@ runnable_fuzzy <- function(p, mapping) {
   if (length(enabled_blocking(settings)) == 0 || length(scored_fields(settings, mapping)) == 0) return(NULL)
   if (identical(settings$scoring, "probabilistic")) {
     # shortcut: probabilistic scoring arrives in slice 6; until then it is refused.
-    fz_abort("PROBABILISTIC_NOT_SUPPORTED_YET", "Probabilistic scoring is not supported by the fuzzle package yet.")
+    fz_abort("PROBABILISTIC_NOT_SUPPORTED_YET", "Probabilistic scoring is not supported by the fuzzler package yet.")
   }
   settings
 }

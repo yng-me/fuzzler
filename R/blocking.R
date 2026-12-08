@@ -1,7 +1,7 @@
 # Blocking (as the engine's blocking.rs): the keys that decide which Records
 # are compared at all.
 
-KEY_SEPARATOR <- " · "
+KEY_SEPARATOR <- " \u00b7 "
 EARTH_RADIUS <- 6371008.8
 METRES_PER_DEGREE <- EARTH_RADIUS * pi / 180
 
