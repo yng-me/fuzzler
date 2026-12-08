@@ -1,0 +1,1232 @@
+{
+  "at60_30": {
+    "curve": [
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 0
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 1
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 2
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 3
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 4
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 5
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 6
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 7
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 8
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 9
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 10
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 11
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 12
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 13
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 14
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 15
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 16
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 17
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 18
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 19
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 20
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 21
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 22
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 23
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 24
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 25
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 26
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 27
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 28
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 29
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 30
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 31
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 32
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 33
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 34
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 35
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 36
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 37
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 38
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 39
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 40
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 41
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 42
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 43
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 44
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 45
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 46
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 47
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 48
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 49
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 50
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 51
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 52
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 53
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 54
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 55
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 56
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 57
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 58
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 59
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 60
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 61
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 62
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 63
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 64
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 65
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 66
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 67
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 68
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 69
+      },
+      {
+        "precision": 0.0,
+        "recall": 0.0,
+        "threshold": 70
+      },
+      {
+        "precision": 0.0,
+        "recall": 0.0,
+        "threshold": 71
+      },
+      {
+        "precision": 0.0,
+        "recall": 0.0,
+        "threshold": 72
+      },
+      {
+        "precision": 0.0,
+        "recall": 0.0,
+        "threshold": 73
+      },
+      {
+        "precision": 0.0,
+        "recall": 0.0,
+        "threshold": 74
+      },
+      {
+        "precision": 0.0,
+        "recall": 0.0,
+        "threshold": 75
+      },
+      {
+        "precision": 0.0,
+        "recall": 0.0,
+        "threshold": 76
+      },
+      {
+        "precision": 0.0,
+        "recall": 0.0,
+        "threshold": 77
+      },
+      {
+        "precision": 0.0,
+        "recall": 0.0,
+        "threshold": 78
+      },
+      {
+        "precision": 0.0,
+        "recall": 0.0,
+        "threshold": 79
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 80
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 81
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 82
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 83
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 84
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 85
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 86
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 87
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 88
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 89
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 90
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 91
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 92
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 93
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 94
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 95
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 96
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 97
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 98
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 99
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 100
+      }
+    ],
+    "f1": 0.5,
+    "falseNegativeSamples": [
+      {
+        "a": 10,
+        "aCleaned": [
+          "P010",
+          "amira haddad",
+          "1975-03-03",
+          "amira@example.com",
+          "07700900010",
+          "CF101AA",
+          "5 queen st cardiff",
+          "cardiff council",
+          "51.481600 -3.179100",
+          "20 04 05",
+          "49"
+        ],
+        "b": 11,
+        "bCleaned": [
+          "P011",
+          "hannah schmidt",
+          "1960-11-30",
+          "h.schmidt@example.de",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "band": "nonMatch",
+        "datasetA": 1,
+        "datasetB": 1,
+        "kept": false,
+        "missedByBlocking": true,
+        "score": null
+      }
+    ],
+    "falseNegatives": 1,
+    "falsePositiveSamples": [
+      {
+        "a": 8,
+        "aCleaned": [
+          "P008",
+          "li wei",
+          "1990-05-15",
+          "li.wei@example.cn",
+          "07700900008",
+          "EH11YZ",
+          "1 princes st edinburgh",
+          "example university",
+          "55.953300 -3.188300",
+          "18 01 01",
+          "34"
+        ],
+        "b": 9,
+        "bCleaned": [
+          "P009",
+          "wei li",
+          "1990-05-15",
+          "wei.li@example.cn",
+          "07700900009",
+          "EH11YZ",
+          "1 princes st edinburgh",
+          "example university",
+          "55.953400 -3.188400",
+          "18 01 01",
+          "34"
+        ],
+        "band": "match",
+        "datasetA": 1,
+        "datasetB": 1,
+        "kept": true,
+        "missedByBlocking": false,
+        "score": 79.1044776119403
+      }
+    ],
+    "falsePositives": 1,
+    "fields": [
+      "id",
+      "name",
+      "dob",
+      "email",
+      "phone",
+      "postcode",
+      "address",
+      "employer",
+      "place",
+      "area",
+      "age"
+    ],
+    "inReview": 0,
+    "labels": {
+      "conflicts": 0,
+      "imported": 4,
+      "verdicts": 1
+    },
+    "missedByBlocking": 1,
+    "precision": 0.5,
+    "recall": 0.5,
+    "trueNegatives": 1,
+    "truePositives": 1,
+    "wavePairs": []
+  },
+  "atRun": {
+    "curve": [
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 0
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 1
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 2
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 3
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 4
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 5
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 6
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 7
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 8
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 9
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 10
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 11
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 12
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 13
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 14
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 15
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 16
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 17
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 18
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 19
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 20
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 21
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 22
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 23
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 24
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 25
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 26
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 27
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 28
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 29
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 30
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 31
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 32
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 33
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 34
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 35
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 36
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 37
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 38
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 39
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 40
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 41
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 42
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 43
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 44
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 45
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 46
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 47
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 48
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 49
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 50
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 51
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 52
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 53
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 54
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 55
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 56
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 57
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 58
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 59
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 60
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 61
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 62
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 63
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 64
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 65
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 66
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 67
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 68
+      },
+      {
+        "precision": 0.5,
+        "recall": 0.5,
+        "threshold": 69
+      },
+      {
+        "precision": 0.0,
+        "recall": 0.0,
+        "threshold": 70
+      },
+      {
+        "precision": 0.0,
+        "recall": 0.0,
+        "threshold": 71
+      },
+      {
+        "precision": 0.0,
+        "recall": 0.0,
+        "threshold": 72
+      },
+      {
+        "precision": 0.0,
+        "recall": 0.0,
+        "threshold": 73
+      },
+      {
+        "precision": 0.0,
+        "recall": 0.0,
+        "threshold": 74
+      },
+      {
+        "precision": 0.0,
+        "recall": 0.0,
+        "threshold": 75
+      },
+      {
+        "precision": 0.0,
+        "recall": 0.0,
+        "threshold": 76
+      },
+      {
+        "precision": 0.0,
+        "recall": 0.0,
+        "threshold": 77
+      },
+      {
+        "precision": 0.0,
+        "recall": 0.0,
+        "threshold": 78
+      },
+      {
+        "precision": 0.0,
+        "recall": 0.0,
+        "threshold": 79
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 80
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 81
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 82
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 83
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 84
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 85
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 86
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 87
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 88
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 89
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 90
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 91
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 92
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 93
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 94
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 95
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 96
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 97
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 98
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 99
+      },
+      {
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 100
+      }
+    ],
+    "f1": null,
+    "falseNegativeSamples": [
+      {
+        "a": 10,
+        "aCleaned": [
+          "P010",
+          "amira haddad",
+          "1975-03-03",
+          "amira@example.com",
+          "07700900010",
+          "CF101AA",
+          "5 queen st cardiff",
+          "cardiff council",
+          "51.481600 -3.179100",
+          "20 04 05",
+          "49"
+        ],
+        "b": 11,
+        "bCleaned": [
+          "P011",
+          "hannah schmidt",
+          "1960-11-30",
+          "h.schmidt@example.de",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "band": "nonMatch",
+        "datasetA": 1,
+        "datasetB": 1,
+        "kept": false,
+        "missedByBlocking": true,
+        "score": null
+      },
+      {
+        "a": 6,
+        "aCleaned": [
+          "P006",
+          "john smith",
+          "1980-02-01",
+          "john.smith@example.com",
+          "07700900006",
+          "B11AA",
+          "10 broad st birmingham",
+          "acme",
+          "52.479700 -1.902700",
+          "16 02 03",
+          "44"
+        ],
+        "b": 7,
+        "bCleaned": [
+          "P007",
+          "jon smyth",
+          "1980-01-02",
+          "jsmyth@example.com",
+          "07700900006",
+          "B11AB",
+          "10 broad st birmingham",
+          "acme",
+          "52.479900 -1.903000",
+          "16 02 03",
+          "45"
+        ],
+        "band": "review",
+        "datasetA": 1,
+        "datasetB": 1,
+        "kept": true,
+        "missedByBlocking": false,
+        "score": 69.55223880597015
+      }
+    ],
+    "falseNegatives": 2,
+    "falsePositiveSamples": [],
+    "falsePositives": 0,
+    "fields": [
+      "id",
+      "name",
+      "dob",
+      "email",
+      "phone",
+      "postcode",
+      "address",
+      "employer",
+      "place",
+      "area",
+      "age"
+    ],
+    "inReview": 2,
+    "labels": {
+      "conflicts": 0,
+      "imported": 4,
+      "verdicts": 1
+    },
+    "missedByBlocking": 1,
+    "precision": null,
+    "recall": 0.0,
+    "trueNegatives": 2,
+    "truePositives": 0,
+    "wavePairs": []
+  },
+  "imported": {
+    "invalidRows": 2,
+    "labels": 4,
+    "recordsNotFound": 1
+  }
+}
