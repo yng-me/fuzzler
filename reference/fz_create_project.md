@@ -51,7 +51,7 @@ path <- tempfile(fileext = ".fuzzle")
 p <- fz_create_project(path)
 fz_project_about(p)
 #> $title
-#> [1] "file1baa57ab7dfa"
+#> [1] "file1c7d5d80db42"
 #> 
 #> $description
 #> [1] ""
