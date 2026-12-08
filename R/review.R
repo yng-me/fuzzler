@@ -242,41 +242,17 @@ fz_pair_details <- function(p, a, b, dataset_a = NULL, dataset_b = NULL) {
   record <- function(id, record_id) {
     DBI::dbGetQuery(p$con, sprintf("SELECT record_id, * EXCLUDE (record_id) FROM %s WHERE record_id = ?", raw_table(id)), params = list(record_id))
   }
-  fields <- data.frame(field = character(), a = character(), b = character(), level = character(),
-    similarity = numeric(), weight = numeric(), points = numeric(), match_weight = numeric())
+  fields <- no_fields()
   match_weight <- NA_real_
   if (!is.null(inputs$fuzzy)) {
-    scored <- scored_fields(inputs$fuzzy, mapping)
-    if (is_panel(datasets)) {
-      # Ages are compared allowing for the years between the two Waves.
+    # In a Panel, ages are compared allowing for the years between the two Waves.
+    years <- if (is_panel(datasets)) {
       wave <- function(id) Filter(function(w) w$dataset == id, datasets$waves)[[1]]
-      years <- years_between(wave(pairing[1]), wave(pairing[2]))
-      scored <- lapply(scored, function(s) {
-        s$years_between <- years
-        s
-      })
-    }
-    scorer <- if (identical(inputs$fuzzy$scoring, "probabilistic")) probabilistic_scorer(p, mapping, scored)
-    columns <- unlist(lapply(seq_along(scored), function(i) {
-      compared <- comparison_sql(scored[[i]], "x", "y")
-      column <- sql_identifier(scored[[i]]$scoring$field)
-      c(sprintf("CAST(x.%s AS VARCHAR)", column), sprintf("CAST(y.%s AS VARCHAR)", column), compared$level, compared$similarity,
-        if (is.null(scorer)) "NULL::DOUBLE" else field_weight_sql(scorer, i, scored, "x", "y"))
-    }))
-    row <- DBI::dbGetQuery(p$con, sprintf("SELECT %s, %s FROM %s x, %s y WHERE x.record_id = ? AND y.record_id = ?",
-      paste(columns, collapse = ", "), if (is.null(scorer)) "NULL::DOUBLE" else match_weight_sql(scorer, scored, "x", "y"),
-      sounds_sql(scored, clean_table(pairing[1])), sounds_sql(scored, clean_table(pairing[2]))), params = list(a, b))
-    n <- length(scored)
-    at <- function(k) unlist(row[5 * (seq_len(n) - 1) + k])
-    weights <- vapply(scored, function(s) s$scoring$weight, 0)
-    level <- at(3)
-    possible <- sum(weights[level != "missing"])
-    fields <- data.frame(field = vapply(scored, function(s) s$scoring$field, ""), a = at(1), b = at(2),
-      level = level, similarity = as.numeric(at(4)), weight = weights,
-      points = if (is.null(scorer) && possible > 0) 100 * weights * c(exact = 1, close = CLOSE_CREDIT, partial = PARTIAL_CREDIT,
-        disagree = 0, missing = 0)[level] / possible else 0,
-      match_weight = as.numeric(at(5)), row.names = NULL)
-    match_weight <- row[[ncol(row)]]
+      years_between(wave(pairing[1]), wave(pairing[2]))
+    } else 0
+    compared <- compare_pair(p, inputs$fuzzy, mapping, clean_table(pairing[1]), a, clean_table(pairing[2]), b, years)
+    fields <- compared$fields
+    match_weight <- compared$match_weight
   }
   details <- list(a = record(pairing[1], a), b = record(pairing[2], b), fields = fields,
     score = pair$score, match_weight = match_weight, band = pair$band,
@@ -288,4 +264,80 @@ fz_pair_details <- function(p, a, b, dataset_a = NULL, dataset_b = NULL) {
     details$across_gap <- at[2] > at[1] + 1
   }
   details
+}
+
+no_fields <- function() {
+  data.frame(field = character(), a = character(), b = character(), level = character(),
+    similarity = numeric(), weight = numeric(), points = numeric(), match_weight = numeric())
+}
+
+# Record `a` of cleaned table `table_a` against record `b` of `table_b` under
+# fuzzy `settings`, the second `years` after the first (as the engine's
+# compare_in and field_scores): each compared Field's cleaned values, level,
+# similarity, weight, points and Match weight, and the Score and Match
+# weight of the pair.
+compare_pair <- function(p, settings, mapping, table_a, a, table_b, b, years = 0) {
+  scored <- lapply(scored_fields(settings, mapping), function(s) {
+    s$years_between <- years
+    s
+  })
+  if (length(scored) == 0) return(list(fields = no_fields(), score = NA_real_, match_weight = NA_real_))
+  scorer <- if (identical(settings$scoring, "probabilistic")) probabilistic_scorer(p, mapping, scored)
+  columns <- unlist(lapply(seq_along(scored), function(i) {
+    compared <- comparison_sql(scored[[i]], "x", "y")
+    column <- sql_identifier(scored[[i]]$scoring$field)
+    c(sprintf("CAST(x.%s AS VARCHAR)", column), sprintf("CAST(y.%s AS VARCHAR)", column), compared$level, compared$similarity,
+      if (is.null(scorer)) "NULL::DOUBLE" else field_weight_sql(scorer, i, scored, "x", "y"))
+  }))
+  score <- if (is.null(scorer)) score_sql(scored, "x", "y") else probabilistic_score_sql(scored, scorer, "x", "y")
+  row <- DBI::dbGetQuery(p$con, sprintf("SELECT %s, (%s)::DOUBLE AS score, %s AS match_weight
+      FROM %s x, %s y WHERE x.record_id = ? AND y.record_id = ?",
+    paste(columns, collapse = ", "), score, if (is.null(scorer)) "NULL::DOUBLE" else match_weight_sql(scorer, scored, "x", "y"),
+    sounds_sql(scored, table_a), sounds_sql(scored, table_b)), params = list(a, b))
+  if (nrow(row) == 0) fz_abort("RECORD_NOT_FOUND", "No Record with that ID in the cleaned Dataset.")
+  n <- length(scored)
+  at <- function(k) unlist(row[5 * (seq_len(n) - 1) + k])
+  weights <- vapply(scored, function(s) s$scoring$weight, 0)
+  level <- at(3)
+  possible <- sum(weights[level != "missing"])
+  fields <- data.frame(field = vapply(scored, function(s) s$scoring$field, ""), a = at(1), b = at(2),
+    level = level, similarity = as.numeric(at(4)), weight = weights,
+    points = if (is.null(scorer) && possible > 0) 100 * weights * c(exact = 1, close = CLOSE_CREDIT, partial = PARTIAL_CREDIT,
+      disagree = 0, missing = 0)[level] / possible else 0,
+    match_weight = as.numeric(at(5)), row.names = NULL)
+  list(fields = fields, score = row$score, match_weight = row$match_weight)
+}
+
+#' Try a pair
+#'
+#' Scores Record `a` of Dataset A against Record `b` of Dataset B (both of the
+#' one Dataset when deduplicating) under fuzzy `settings`, which need not be
+#' saved: to see what a change to the comparisons, weights, thresholds or
+#' hard rules would do before running. Needs Cleaning applied, not a run.
+#' Exact rules are not tried.
+#'
+#' @inheritParams fz_pair_details
+#' @param a,b Record IDs.
+#' @param settings Fuzzy settings, as [fz_fuzzy_settings()] returns them; by
+#'   default the saved ones.
+#' @return A list: `fields` (as in [fz_pair_details()]), `score` (0-100, `NA`
+#'   when no Field could be compared), `match_weight` (under probabilistic
+#'   scoring), `band` (from the Score and hard rules) and `vetoed`.
+#' @export
+fz_try_pair <- function(p, a, b, settings = fz_fuzzy_settings(p)) {
+  check_project(p)
+  mapping <- applied_mapping(p)
+  if (is.null(mapping)) fz_abort("CLEANING_NOT_APPLIED", "Apply Cleaning with fz_apply_cleaning() first.")
+  if (is_panel(mapping$datasets)) fz_abort("NOT_YET_FOR_PANELS", "Trying a pair is not supported for Panels yet.")
+  if (is.null(settings)) fz_abort("NO_FUZZY_SETTINGS", "Save fuzzy settings with fz_save_fuzzy_settings() first.")
+  settings <- unclass(settings)
+  ids <- mapping_ids(mapping$datasets)
+  tables <- clean_table(c(ids[1], ids[length(ids)]))
+  compared <- compare_pair(p, settings, mapping, tables[1], a, tables[2], b)
+  vetoed <- isTRUE(query_value(p$con, sprintf("SELECT coalesce(%s, FALSE) FROM %s x, %s y
+      WHERE x.record_id = ? AND y.record_id = ?", vetoed_sql(settings, "x", "y"), tables[1], tables[2]), list(a, b)))
+  score <- compared$score
+  band <- if (vetoed || is.na(score)) "nonMatch" else if (score >= settings$upperThreshold) "match"
+    else if (score >= settings$lowerThreshold) "review" else "nonMatch"
+  list(fields = compared$fields, score = score, match_weight = compared$match_weight, band = band, vetoed = vetoed)
 }
