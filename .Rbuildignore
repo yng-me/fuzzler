@@ -3,3 +3,4 @@
 ^\.Rhistory$
 ^.*\.md$
 ^README\.Rmd$
+^\.github$

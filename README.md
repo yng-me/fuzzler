@@ -5,6 +5,7 @@
 
 <!-- badges: start -->
 
+[![R-CMD-check](https://github.com/yng-me/fuzzler/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/yng-me/fuzzler/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 fuzzler finds Records that refer to the same real-world person or
