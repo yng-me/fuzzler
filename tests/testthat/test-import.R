@@ -179,3 +179,8 @@ test_that("a CSV origin is written as the app writes it", {
   expect_equal(DBI::dbGetQuery(p$con, "SELECT origin FROM dataset_origins")$origin,
     '{"kind":"csv","format":{"delimiter":",","hasHeader":true,"encoding":"utf-8"}}')
 })
+
+test_that("a missing file is refused", {
+  p <- new_project()
+  expect_fuzzle_error(fz_import_csv(p, tempfile(fileext = ".csv"), "x"), "FILE_NOT_FOUND")
+})

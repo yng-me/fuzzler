@@ -42,10 +42,10 @@ fz_blocking_rule <- function(name, ..., enabled = TRUE) {
 #' @export
 fz_key <- function(field, part = NULL, transform = "whole", count = NULL, metres = NULL) {
   kind <- camel(transform)
-  if (!kind %in% TRANSFORMS) stop(sprintf("Unknown key transform '%s'.", transform), call. = FALSE)
+  if (!kind %in% TRANSFORMS) fz_abort("UNKNOWN_KEY_TRANSFORM", sprintf("Unknown key transform '%s'.", transform))
   transform <- switch(kind,
-    firstChars = , firstLevels = list(kind = kind, count = as.integer(count %||% stop("`count` is needed.", call. = FALSE))),
-    gridCell = list(kind = kind, metres = as.integer(metres %||% stop("`metres` is needed.", call. = FALSE))),
+    firstChars = , firstLevels = list(kind = kind, count = as.integer(count %||% fz_abort("ARGUMENT_MISSING", "`count` is needed."))),
+    gridCell = list(kind = kind, metres = as.integer(metres %||% fz_abort("ARGUMENT_MISSING", "`metres` is needed."))),
     list(kind = kind)
   )
   list(field = field, part = part, transform = transform)
@@ -90,7 +90,7 @@ fz_comparison <- function(field, comparator = NULL, weight = NULL, close = NULL,
                           distance = NULL, enabled = TRUE, term_frequency = FALSE) {
   if (!is.null(comparator)) {
     comparator <- camel(comparator)
-    if (!comparator %in% COMPARATORS) stop(sprintf("Unknown Comparator '%s'.", comparator), call. = FALSE)
+    if (!comparator %in% COMPARATORS) fz_abort("UNKNOWN_COMPARATOR", sprintf("Unknown Comparator '%s'.", comparator))
   }
   structure(list(field = field, comparator = comparator, weight = weight, close = close,
     partial = partial, distance = distance, enabled = enabled, term_frequency = term_frequency),

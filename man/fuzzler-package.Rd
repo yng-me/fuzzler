@@ -17,11 +17,11 @@ Errors carry the engine's code in \verb{$code} and a class \verb{fuzzler_<code>}
 as \code{fuzzler_dataset_name_taken}.
 }
 \author{
-\strong{Maintainer}: FIRST LAST \email{aeabdulsamad@gmail.com}
+\strong{Maintainer}: Bhas Abdulsamad \email{aeabdulsamad@gmail.com} (\href{https://orcid.org/0009-0002-5891-8124}{ORCID}) [copyright holder]
 
 Authors:
 \itemize{
-  \item FIRST LAST \email{aeabdulsamad@gmail.com}
+  \item Bhas Abdulsamad \email{aeabdulsamad@gmail.com} (\href{https://orcid.org/0009-0002-5891-8124}{ORCID}) [copyright holder]
 }
 
 }

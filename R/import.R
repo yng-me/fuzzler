@@ -254,7 +254,7 @@ suggest_dataset_name <- function(p, path) {
 # --- CSV -------------------------------------------------------------------
 
 csv_reader <- function(p, path, delimiter, header, encoding) {
-  if (!file.exists(path)) stop(sprintf("No file at '%s'.", path), call. = FALSE)
+  if (!file.exists(path)) fz_abort("FILE_NOT_FOUND", sprintf("No file at '%s'.", path))
   encoding <- encoding %||% detect_encoding(path)
   encoding <- match.arg(encoding, c("utf-8", "utf-16", "latin-1"))
   sniffed <- DBI::dbGetQuery(p$con, sprintf(
@@ -319,7 +319,7 @@ unique_column_names <- function(header) {
 # --- Parquet ---------------------------------------------------------------
 
 parquet_reader <- function(p, path, key) {
-  if (!file.exists(path)) stop(sprintf("No file at '%s'.", path), call. = FALSE)
+  if (!file.exists(path)) fz_abort("FILE_NOT_FOUND", sprintf("No file at '%s'.", path))
   key_option <- sprintf(", encryption_config = {footer_key: %s}", sql_string(IMPORT_KEY))
   describe <- function(options) with_key_errors(DBI::dbGetQuery(p$con, sprintf(
     "DESCRIBE SELECT * FROM read_parquet(%s%s)", sql_path(path), options

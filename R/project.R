@@ -179,7 +179,7 @@ connect <- function(path, threads, memory_limit) {
 
 check_project <- function(p) {
   if (!inherits(p, "fuzzle_project")) {
-    stop("`p` must be a fuzzle_project from fz_create_project() or fz_open_project().", call. = FALSE)
+    fz_abort("NOT_A_PROJECT", "`p` must be a project from fz_create_project() or fz_open_project().")
   }
   if (!isTRUE(p$open)) fz_abort("PROJECT_CLOSED", "This project has been closed.")
   invisible(p)

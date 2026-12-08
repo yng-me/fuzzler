@@ -217,18 +217,14 @@ fz_default_cleaning <- function(type) {
   )
 }
 
-# Fails with INVALID_PATTERN if a regular expression won't compile.
+# Fails with INVALID_PATTERN if a regular expression won't compile, or
+# UNKNOWN_CLEANING_STEP for a step the app lacks.
 check_step <- function(p, step) {
   if (identical(step$step, "replace") && isTRUE(step$regex)) {
     tryCatch(DBI::dbGetQuery(p$con, "SELECT regexp_matches('', ?)", params = list(step$find)),
       error = function(e) fz_abort("INVALID_PATTERN", sprintf("'%s' is not a valid regular expression.", step$find)))
   }
-  if (!step$step %in% c("placeholders", "trim", "collapseSpaces", "lowercase", "uppercase",
-    "lettersAndDigits", "phoneDigits", "removeAccents", "commaNameOrder", "readDate",
-    "replaceWords", "removeWords", "removeTrailingWords", "punctuation", "replace",
-    "readCoordinates", "readAreaCode", "mapValues")) {
-    stop(sprintf("Unknown Cleaning step '%s'.", step$step), call. = FALSE)
-  }
+  step_sql(step, "value") # fails with UNKNOWN_CLEANING_STEP
 }
 
 # --- SQL -------------------------------------------------------------------
@@ -291,7 +287,7 @@ step_sql <- function(step, value) {
     readAreaCode = read_area_code_sql(value, as.integer(unlist(step$widths))),
     mapValues = if (length(step$values) == 0) value else
       sprintf("CASE %s %s ELSE %s END", value, cases(step$values), value),
-    stop(sprintf("Unknown Cleaning step '%s'.", step$step), call. = FALSE)
+    fz_abort("UNKNOWN_CLEANING_STEP", sprintf("Unknown Cleaning step '%s'.", step$step))
   )
 }
 

@@ -368,8 +368,7 @@ stage_fuzzy <- function(p, settings, blocking, mapping, left, right, limit, stag
   }
   since <- proc.time()[["elapsed"]]
   scored <- scored_fields(settings, mapping)
-  scorer <- list(kind = settings$scoring)
-  scored_sql <- scored_pairs_sql(settings, scored, scorer, left, right %||% left)
+  scored_sql <- scored_pairs_sql(settings, scored, left, right %||% left)
   band <- band_sql(settings$upperThreshold, settings$lowerThreshold)
   exec("CREATE OR REPLACE TEMP TABLE exact AS
       SELECT a, b, list(rule_name ORDER BY rule_index) AS rules FROM exact_stage GROUP BY a, b",

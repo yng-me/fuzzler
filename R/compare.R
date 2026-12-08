@@ -143,9 +143,8 @@ sounds_sql <- function(scored, table) {
 
 # SQL for the Score of `scored` Fields under weighted scoring; NULL when every
 # Field is missing.
-score_sql <- function(scored, scorer, x, y) {
+score_sql <- function(scored, x, y) {
   if (length(scored) == 0) return("NULL::DOUBLE")
-  if (identical(scorer$kind, "probabilistic")) return(probabilistic_score_sql(scored, scorer, x, y))
   earned <- character()
   possible <- character()
   for (field in scored) {
@@ -175,14 +174,14 @@ vetoed_sql <- function(settings, x, y) {
 
 # SQL selecting, for each pair in table `pairs` with its Exact rules in table
 # `exact`, its rules, Score, levels and veto.
-scored_pairs_sql <- function(settings, scored, scorer, table_a, table_b) {
+scored_pairs_sql <- function(settings, scored, table_a, table_b) {
   levels <- vapply(scored, function(f) comparison_sql(f, "x", "y")$level, "")
   sprintf("SELECT p.a, p.b, coalesce(e.rules, []::VARCHAR[]) AS rules, %s AS score,
                 [%s]::VARCHAR[] AS levels, coalesce(%s, FALSE) AS vetoed
          FROM pairs p LEFT JOIN exact e USING (a, b)
          JOIN %s x ON x.record_id = p.a
          JOIN %s y ON y.record_id = p.b",
-    score_sql(scored, scorer, "x", "y"), paste(levels, collapse = ", "), vetoed_sql(settings, "x", "y"),
+    score_sql(scored, "x", "y"), paste(levels, collapse = ", "), vetoed_sql(settings, "x", "y"),
     sounds_sql(scored, table_a), sounds_sql(scored, table_b))
 }
 
@@ -191,6 +190,3 @@ band_sql <- function(upper, lower) {
               WHEN score >= %d THEN 'match' WHEN score >= %d THEN 'review'
               ELSE 'nonMatch' END", as.integer(upper), as.integer(lower))
 }
-
-# Placeholder for slice 6's probabilistic scoring.
-probabilistic_score_sql <- function(...) stop("unreachable")

@@ -19,7 +19,7 @@
 #' fz_exact_rule("name and birth year", "family_name", fz_term("dob", "year"))
 fz_exact_rule <- function(name, ..., enabled = TRUE) {
   terms <- lapply(list(...), function(t) if (inherits(t, "fuzzle_term")) unclass(t) else unclass(fz_term(t)))
-  structure(list(name = name, enabled = isTRUE(enabled), terms = terms), class = "fz_exact_rule")
+  structure(list(name = name, enabled = isTRUE(enabled), terms = terms), class = "fuzzle_exact_rule")
 }
 
 #' @rdname fz_exact_rule
@@ -32,7 +32,7 @@ fz_term <- function(field, part = NULL) {
 }
 
 #' @export
-print.fz_exact_rule <- function(x, ...) {
+print.fuzzle_exact_rule <- function(x, ...) {
   terms <- vapply(x$terms, function(t) if (is.null(t$part)) t$field else paste0(t$field, "$", t$part), "")
   cat(sprintf("<fuzzle exact rule> %s%s: %s\n", x$name, if (!x$enabled) " (off)" else "",
     paste(terms, collapse = " + ")))
@@ -44,7 +44,7 @@ print.fz_exact_rule <- function(x, ...) {
 #' @export
 fz_exact_rules <- function(p) {
   check_project(p)
-  lapply(stored_rules(p), structure, class = "fz_exact_rule")
+  lapply(stored_rules(p), structure, class = "fuzzle_exact_rule")
 }
 
 #' @rdname fz_exact_rule
@@ -52,7 +52,7 @@ fz_exact_rules <- function(p) {
 #' @export
 fz_save_exact_rules <- function(p, rules) {
   check_project(p)
-  if (inherits(rules, "fz_exact_rule")) rules <- list(rules)
+  if (inherits(rules, "fuzzle_exact_rule")) rules <- list(rules)
   rules <- lapply(rules, unclass)
   fields <- fz_mapping(p)$fields
   names <- character()

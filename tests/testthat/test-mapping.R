@@ -76,6 +76,14 @@ test_that("an invalid regular expression is refused", {
     cleaning = list(fz_step_replace("([", "", regex = TRUE)))), "INVALID_PATTERN")
 })
 
+test_that("an unknown cleaning step is refused", {
+  p <- people_project()
+  fz_choose_datasets(p, "people")
+  nope <- structure(list(enabled = TRUE, step = "nope"), class = "fuzzle_step")
+  expect_fuzzle_error(fz_save_mapping(p, fz_field("x", "free_text", "id", cleaning = list(nope))),
+    "UNKNOWN_CLEANING_STEP")
+})
+
 test_that("saving a mapping fits the Exact rules to its Fields", {
   p <- people_project()
   fz_choose_datasets(p, "people")
@@ -90,5 +98,5 @@ test_that("saving a mapping fits the Exact rules to its Fields", {
 test_that("field types are given in snake_case or the app's camelCase", {
   expect_equal(fz_field("a", "person_name")$fieldType, "personName")
   expect_equal(fz_field("a", "areaCode")$fieldType, "areaCode")
-  expect_error(fz_field("a", "nope"), "Unknown Field type")
+  expect_fuzzle_error(fz_field("a", "nope"), "UNKNOWN_FIELD_TYPE")
 })

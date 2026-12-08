@@ -160,7 +160,7 @@ column_names <- function(p, id) {
 field_type <- function(type) {
   camel <- gsub("_([a-z])", "\\U\\1", type, perl = TRUE)
   if (length(camel) != 1 || !camel %in% FIELD_TYPES) {
-    stop(sprintf("Unknown Field type '%s'.", format(type)), call. = FALSE)
+    fz_abort("UNKNOWN_FIELD_TYPE", sprintf("Unknown Field type '%s'.", format(type)))
   }
   camel
 }
