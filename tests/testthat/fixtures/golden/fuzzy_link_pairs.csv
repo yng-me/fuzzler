@@ -1,0 +1,12 @@
+a,b,vetoed,band,linked,dataset_a,dataset_b,lost_one_to_one,score,rules,levels,blocks
+1,1,false,match,true,1,2,false,100.0,same id,exact|exact|exact|exact|exact|exact|exact|exact|exact|exact|exact,family sound and birth year|postcode start|same email|nearby|same district
+2,2,false,match,true,1,2,false,91.542289,"",close|close|exact|exact|exact|exact|exact|exact|exact|partial|exact,family sound and birth year|postcode start|same email|nearby|same district
+3,3,false,review,false,1,2,false,77.412935,"",close|exact|close|disagree|exact|partial|exact|disagree|exact|close|close,family sound and birth year|postcode start|nearby|same district
+4,4,false,match,true,1,2,false,91.428571,same id,exact|close|exact|exact|missing|exact|exact|partial|exact|exact|close,family sound and birth year|postcode start|same email|nearby|same district
+5,4,true,nonMatch,false,1,2,false,39.506173,"",close|disagree|disagree|missing|missing|exact|exact|partial|exact|exact|missing,postcode start|nearby|same district
+6,5,false,match,true,1,2,false,100.0,same id,exact|exact|exact|exact|exact|exact|exact|exact|exact|exact|exact,family sound and birth year|postcode start|same email|nearby|same district
+7,5,false,review,false,1,2,false,69.552239,"",close|partial|close|disagree|exact|partial|exact|exact|exact|exact|close,family sound and birth year|postcode start|nearby|same district
+8,6,false,match,true,1,2,false,90.378378,"",close|close|exact|missing|exact|exact|exact|close|exact|exact|close,postcode start|nearby|same district
+9,6,false,review,false,1,2,true,80.648649,"",disagree|exact|exact|missing|disagree|exact|exact|close|exact|exact|close,family sound and birth year|postcode start|nearby|same district
+10,7,false,match,true,1,2,false,80.696517,"",close|close|exact|disagree|exact|partial|exact|close|exact|close|exact,family sound and birth year|postcode start|nearby|same district
+11,8,false,match,true,1,2,false,84.126984,"",disagree|exact|exact|exact|missing|missing|missing|missing|missing|missing|missing,family sound and birth year|same email

@@ -396,7 +396,7 @@ stage_fuzzy <- function(p, settings, blocking, mapping, left, right, limit, stag
   names <- paste(sprintf("CASE WHEN rules & %s <> 0 THEN %s END",
     format(2^(seq_along(blocking) - 1), scientific = FALSE), sql_string(vapply(blocking, `[[`, "", "name"))), collapse = ", ")
   exec(sprintf("CREATE OR REPLACE TEMP TABLE pair_blocks AS
-      SELECT a, b, list_filter([%s]::VARCHAR[], name -> name IS NOT NULL) AS blocks
+      SELECT a, b, list_filter([%s]::VARCHAR[], lambda name: name IS NOT NULL) AS blocks
       FROM (SELECT c.a, c.b, bit_or(1::UBIGINT << c.rule_index) AS rules
             FROM candidate_stage c JOIN (SELECT a, b FROM pair_stage) p USING (a, b)
             GROUP BY c.a, c.b)", names),

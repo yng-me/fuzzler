@@ -1,0 +1,10 @@
+ref,name,birth,mail,tel,post_code,addr,org,location,reg,dist,wd,age_years
+P001,"Lovelace, Ada",1815-12-10,ada@example.com,02079460001,SW1A1AA,12 Downing St London,Analytical Engines Limited,"51.5035, -0.1277",12,03,07,36
+P0021,Alan M Turing,1912-06-23,alan.turing@example.org,01614960002,M13 9PL,Oxford Rd Manchester,Univ of Manchester,"53.4670, -2.2340",12,05,,41
+X003,Dr Grace Hopper,1906-09-12,ghopper@navy.example,07700900003,NW1 6XF,221b Baker St London,United States Navy,"51.5240, -0.1590",12,03,08,86
+P004,Katharine Johnson,1918-08-26,kjohnson@nasa.example,,LS1 4AP,1 Park Row Leeds,NASA,"53.7997, -1.5492",14,01,02,102
+P006,John Smith,1980-02-01,john.smith@example.com,07700900006,B1 1AA,10 Broad Street Birmingham,Acme Corporation,"52.4797, -1.9027",16,02,03,44
+Q008,Wei Li,1990-05-15,,07700900008,EH1 1YZ,1 Princes St Edinburgh,Example Uni,"55.9533, -3.1883",18,01,01,35
+R010,Amira Hadad,1975-03-03,amira.h@example.com,07700900010,CF10 1AB,5 Queen St Cardiff,Cardiff City Council,"51.4817, -3.1790",20,04,06,49
+S100,Hannah Schmidt,1960-11-30,h.schmidt@example.de,,,,,,,,,
+S101,Peter Parker,2001-08-10,peter@example.com,07700900099,NY1 1AA,20 Ingram Street,Daily Bugle,"40.7128, -74.0060",30,01,01,23

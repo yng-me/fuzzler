@@ -1,0 +1,13 @@
+[
+  {"name": "id", "fieldType": "id", "sourceA": ["id"], "sourceB": ["ref"]},
+  {"name": "name", "fieldType": "personName", "sourceA": ["given", "family"], "sourceB": ["name"]},
+  {"name": "dob", "fieldType": "date", "sourceA": ["dob"], "sourceB": ["birth"]},
+  {"name": "email", "fieldType": "email", "sourceA": ["email"], "sourceB": ["mail"]},
+  {"name": "phone", "fieldType": "phone", "sourceA": ["phone"], "sourceB": ["tel"]},
+  {"name": "postcode", "fieldType": "postcode", "sourceA": ["postcode"], "sourceB": ["post_code"]},
+  {"name": "address", "fieldType": "address", "sourceA": ["address"], "sourceB": ["addr"]},
+  {"name": "employer", "fieldType": "organisationName", "sourceA": ["employer"], "sourceB": ["org"]},
+  {"name": "place", "fieldType": "coordinates", "sourceA": ["coords"], "sourceB": ["location"]},
+  {"name": "area", "fieldType": "areaCode", "sourceA": ["region", "district", "ward"], "sourceB": ["reg", "dist", "wd"]},
+  {"name": "age", "fieldType": "age", "sourceA": ["age"], "sourceB": ["age_years"]}
+]
