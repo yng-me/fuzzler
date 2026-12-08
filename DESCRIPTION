@@ -31,3 +31,5 @@ VignetteBuilder: knitr
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.1
+URL: https://yng-me.github.io/fuzzler/, https://github.com/yng-me/fuzzler
+BugReports: https://github.com/yng-me/fuzzler/issues
