@@ -85,8 +85,8 @@ other <code>fz_</code> function. <code>fz_close_project()</code> returns <code>N
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><code>fz_create_project()</code> adds the <code>.fuzzle</code> extension when <code>path</code> lacks it and
 refuses a file that already exists. <code>fz_open_project()</code> opens a Project the
-app or this package made; it refuses Sealed and Locked projects, Panel
-projects, and projects from another version of Fuzzle.</p>
+app or this package made; it refuses Sealed and Locked projects and
+projects from another version of Fuzzle.</p>
     </div>
 
     <div class="section level2">
@@ -95,7 +95,7 @@ projects, and projects from another version of Fuzzle.</p>
 <span class="r-in"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu">fz_create_project</span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="fz_project_about.html">fz_project_about</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $title</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "file1b9b54609d0d"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "file1ce11f827ea3"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $description</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] ""</span>

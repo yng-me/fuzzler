@@ -42,7 +42,7 @@ A `fuzzle_project` handle, passed as the first argument to every other
 `fz_create_project()` adds the `.fuzzle` extension when `path` lacks it
 and refuses a file that already exists. `fz_open_project()` opens a
 Project the app or this package made; it refuses Sealed and Locked
-projects, Panel projects, and projects from another version of Fuzzle.
+projects and projects from another version of Fuzzle.
 
 ## Examples
 
@@ -51,7 +51,7 @@ path <- tempfile(fileext = ".fuzzle")
 p <- fz_create_project(path)
 fz_project_about(p)
 #> $title
-#> [1] "file1b9b54609d0d"
+#> [1] "file1ce11f827ea3"
 #> 
 #> $description
 #> [1] ""

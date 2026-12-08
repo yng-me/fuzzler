@@ -3,7 +3,10 @@
 Finds every pair of Records that a switched-on Exact rule matches,
 classifies them, builds the Match groups and stores the result,
 replacing the last run's. Cleaning must be applied and up to date first.
-Pairs with a Verdict are always kept, so their Verdicts still apply.
+Pairs with a Verdict are always kept, so their Verdicts still apply. A
+Panel keeps each link between two Waves whose Records and settings have
+not changed since the last run (by R or the app), and links only the
+rest again.
 
 ## Usage
 

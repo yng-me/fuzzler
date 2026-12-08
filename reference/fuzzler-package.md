@@ -17,6 +17,16 @@ Messages about each step can be silenced with
 `$code` and a class `fuzzler_<code>`, such as
 `fuzzler_dataset_name_taken`.
 
+## See also
+
+Useful links:
+
+- <https://yng-me.github.io/fuzzler/>
+
+- <https://github.com/yng-me/fuzzler>
+
+- Report bugs at <https://github.com/yng-me/fuzzler/issues>
+
 ## Author
 
 **Maintainer**: Bhas Abdulsamad <aeabdulsamad@gmail.com>

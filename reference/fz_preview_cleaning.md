@@ -35,7 +35,8 @@ fz_cleaned_records(p, side = "a", n = Inf)
 
 - side:
 
-  `"a"` or `"b"`: which Dataset of the Mapping.
+  `"a"` or `"b"`: which Dataset of the Mapping. In a Panel, the name or
+  id of a Wave's Dataset.
 
 - changed_only:
 
