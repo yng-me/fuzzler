@@ -32,3 +32,18 @@ fz_save_project_about(p, title, description = "")
 
 `fz_project_about()`: a list with `title` and `description`.
 `fz_save_project_about()`: `p`, invisibly.
+
+## Examples
+
+``` r
+p <- fz_create_project(tempfile(fileext = ".fuzzle"))
+fz_save_project_about(p, "Clinic linkage", "Clinic patients against the registry")
+fz_project_about(p)
+#> $title
+#> [1] "Clinic linkage"
+#> 
+#> $description
+#> [1] "Clinic patients against the registry"
+#> 
+fz_close_project(p)
+```

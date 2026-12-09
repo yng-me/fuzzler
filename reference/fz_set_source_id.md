@@ -35,3 +35,21 @@ fz_set_source_id(p, dataset, columns)
 
 A list of counts: `duplicated_values` (distinct values on more than one
 Record) and `blank_rows` (Records with a part missing or blank).
+
+## Examples
+
+``` r
+p <- fz_create_project(tempfile(fileext = ".fuzzle"))
+fz_import_csv(p, system.file("extdata", "clinic.csv", package = "fuzzler"), name = "clinic")
+#> Imported 'clinic': 12 records.
+fz_import_csv(p, system.file("extdata", "registry.csv", package = "fuzzler"), name = "registry")
+#> Imported 'registry': 10 records.
+fz_set_source_id(p, "clinic", "patient_id")
+#> $duplicated_values
+#> [1] 0
+#> 
+#> $blank_rows
+#> [1] 0
+#> 
+fz_close_project(p)
+```

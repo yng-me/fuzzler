@@ -42,3 +42,22 @@ fz_preview_parquet(p, path, key = NULL)
 
 `fz_import_parquet()`: `p`, invisibly. `fz_preview_parquet()`: a list
 with the suggested `name` and the first 100 `rows`.
+
+## Examples
+
+``` r
+p <- fz_create_project(tempfile(fileext = ".fuzzle"))
+parquet <- tempfile(fileext = ".parquet")
+DBI::dbExecute(p$con, sprintf(
+  "COPY (SELECT 1 AS id, 'Ada' AS name) TO '%s' (FORMAT parquet)", parquet))
+#> [1] 1
+fz_preview_parquet(p, parquet)$rows
+#>   id name
+#> 1  1  Ada
+fz_import_parquet(p, parquet, name = "people")
+#> Imported 'people': 1 records.
+fz_records(p, "people")
+#>   record_id id name
+#> 1         1  1  Ada
+fz_close_project(p)
+```

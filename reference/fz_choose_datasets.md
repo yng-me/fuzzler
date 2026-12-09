@@ -42,3 +42,31 @@ fz_mapping(p)
 
 `fz_mapping()`: a list with `datasets` (its `mode`, and the Dataset IDs)
 and `fields`, or `NULL` before any is saved. The others: `p`, invisibly.
+
+## Examples
+
+``` r
+p <- fz_create_project(tempfile(fileext = ".fuzzle"))
+fz_import_csv(p, system.file("extdata", "clinic.csv", package = "fuzzler"), name = "clinic")
+#> Imported 'clinic': 12 records.
+fz_import_csv(p, system.file("extdata", "registry.csv", package = "fuzzler"), name = "registry")
+#> Imported 'registry': 10 records.
+fz_choose_datasets(p, "clinic", "registry")
+fz_save_mapping(p, list(
+  fz_field("clinic_id", "id", a = "patient_id", b = "clinic_id"),
+  fz_field("name", "person_name", a = c("first_name", "last_name"), b = "full_name"),
+  fz_field("dob", "date", a = "date_of_birth", b = "birth_date"),
+  fz_field("postcode", "postcode", a = "postcode", b = "post_code")
+))
+fz_mapping(p)$datasets
+#> $mode
+#> [1] "link"
+#> 
+#> $a
+#> [1] 1
+#> 
+#> $b
+#> [1] 2
+#> 
+fz_close_project(p)
+```

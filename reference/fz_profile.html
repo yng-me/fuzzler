@@ -74,6 +74,24 @@ distinct values in Record order) and <code>top_values</code> (a list of data fra
 of the most common <code>value</code>s and their <code>count</code>).</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="fz_create_project.html">fz_create_project</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".fuzzle"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="fz_import_csv.html">fz_import_csv</a></span><span class="op">(</span><span class="va">p</span>, <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"clinic.csv"</span>, package <span class="op">=</span> <span class="st">"fuzzler"</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"clinic"</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Imported 'clinic': 12 records.</span>
+<span class="r-in"><span><span class="fu"><a href="fz_import_csv.html">fz_import_csv</a></span><span class="op">(</span><span class="va">p</span>, <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"registry.csv"</span>, package <span class="op">=</span> <span class="st">"fuzzler"</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"registry"</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Imported 'registry': 10 records.</span>
+<span class="r-in"><span><span class="fu">fz_profile</span><span class="op">(</span><span class="va">p</span>, <span class="st">"clinic"</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"blank_count"</span>, <span class="st">"value_kind"</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            name blank_count value_kind</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    patient_id           0       text</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    first_name           0       text</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     last_name           0       text</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 date_of_birth           0       text</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5      postcode           0       text</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6         email           4      email</span>
+<span class="r-in"><span><span class="fu"><a href="fz_create_project.html">fz_close_project</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

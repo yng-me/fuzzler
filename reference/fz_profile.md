@@ -33,3 +33,22 @@ A data frame with a row per column: `name`, `row_count`, `blank_count`,
 of filled values fit), `samples` (a list of the first distinct values in
 Record order) and `top_values` (a list of data frames of the most common
 `value`s and their `count`).
+
+## Examples
+
+``` r
+p <- fz_create_project(tempfile(fileext = ".fuzzle"))
+fz_import_csv(p, system.file("extdata", "clinic.csv", package = "fuzzler"), name = "clinic")
+#> Imported 'clinic': 12 records.
+fz_import_csv(p, system.file("extdata", "registry.csv", package = "fuzzler"), name = "registry")
+#> Imported 'registry': 10 records.
+fz_profile(p, "clinic")[, c("name", "blank_count", "value_kind")]
+#>            name blank_count value_kind
+#> 1    patient_id           0       text
+#> 2    first_name           0       text
+#> 3     last_name           0       text
+#> 4 date_of_birth           0       text
+#> 5      postcode           0       text
+#> 6         email           4      email
+fz_close_project(p)
+```

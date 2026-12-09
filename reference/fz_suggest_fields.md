@@ -39,3 +39,27 @@ fz_suggest_fields(p, a, b = NULL)
 ## Value
 
 A list of `fuzzle_field`s, each with the type's default Cleaning.
+
+## Examples
+
+``` r
+p <- fz_create_project(tempfile(fileext = ".fuzzle"))
+fz_import_csv(p, system.file("extdata", "clinic.csv", package = "fuzzler"), name = "clinic")
+#> Imported 'clinic': 12 records.
+fz_import_csv(p, system.file("extdata", "registry.csv", package = "fuzzler"), name = "registry")
+#> Imported 'registry': 10 records.
+fz_suggest_fields(p, "clinic", "registry")
+#> [[1]]
+#> <fuzzle field> date_of_birth (date)
+#>   A: date_of_birth 
+#>   B: birth_date 
+#>   cleaning: placeholders, trim, readDate 
+#> 
+#> [[2]]
+#> <fuzzle field> postcode (postcode)
+#>   A: postcode 
+#>   B: post_code 
+#>   cleaning: placeholders, uppercase, lettersAndDigits 
+#> 
+fz_close_project(p)
+```

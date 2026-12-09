@@ -77,6 +77,23 @@ the counts returned say what is wrong.</p>
 than one Record) and <code>blank_rows</code> (Records with a part missing or blank).</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="fz_create_project.html">fz_create_project</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".fuzzle"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="fz_import_csv.html">fz_import_csv</a></span><span class="op">(</span><span class="va">p</span>, <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"clinic.csv"</span>, package <span class="op">=</span> <span class="st">"fuzzler"</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"clinic"</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Imported 'clinic': 12 records.</span>
+<span class="r-in"><span><span class="fu"><a href="fz_import_csv.html">fz_import_csv</a></span><span class="op">(</span><span class="va">p</span>, <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"registry.csv"</span>, package <span class="op">=</span> <span class="st">"fuzzler"</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"registry"</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Imported 'registry': 10 records.</span>
+<span class="r-in"><span><span class="fu">fz_set_source_id</span><span class="op">(</span><span class="va">p</span>, <span class="st">"clinic"</span>, <span class="st">"patient_id"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $duplicated_values</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $blank_rows</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span><span class="fu"><a href="fz_create_project.html">fz_close_project</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

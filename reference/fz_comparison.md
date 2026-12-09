@@ -61,3 +61,62 @@ A `fuzzle_comparison`.
 Comparators: `"jaro_winkler"`, `"person_name"`, `"date"`, `"address"`,
 `"id"`, `"email"`, `"phone"`, `"postcode"`, `"organisation"`, `"exact"`,
 `"distance"` (with `distance`), `"area_code"` and `"age"`.
+
+## Examples
+
+``` r
+fz_comparison("name", "person_name", weight = 3)
+#> $field
+#> [1] "name"
+#> 
+#> $comparator
+#> [1] "personName"
+#> 
+#> $weight
+#> [1] 3
+#> 
+#> $close
+#> NULL
+#> 
+#> $partial
+#> NULL
+#> 
+#> $distance
+#> NULL
+#> 
+#> $enabled
+#> [1] TRUE
+#> 
+#> $term_frequency
+#> [1] FALSE
+#> 
+#> attr(,"class")
+#> [1] "fuzzle_comparison"
+fz_comparison("dob", close = 0.9, partial = 0.8)
+#> $field
+#> [1] "dob"
+#> 
+#> $comparator
+#> NULL
+#> 
+#> $weight
+#> NULL
+#> 
+#> $close
+#> [1] 0.9
+#> 
+#> $partial
+#> [1] 0.8
+#> 
+#> $distance
+#> NULL
+#> 
+#> $enabled
+#> [1] TRUE
+#> 
+#> $term_frequency
+#> [1] FALSE
+#> 
+#> attr(,"class")
+#> [1] "fuzzle_comparison"
+```

@@ -32,3 +32,29 @@ fz_hard_rule(field, part = NULL, amount = NULL, enabled = TRUE)
 ## Value
 
 A `fuzzle_hard_rule`.
+
+## Examples
+
+``` r
+# birth years more than a year apart can never match
+fz_hard_rule("dob", "year", amount = 1)
+#> $field
+#> [1] "dob"
+#> 
+#> $part
+#> [1] "year"
+#> 
+#> $condition
+#> $condition$kind
+#> [1] "differsByMoreThan"
+#> 
+#> $condition$amount
+#> [1] 1
+#> 
+#> 
+#> $enabled
+#> [1] TRUE
+#> 
+#> attr(,"class")
+#> [1] "fuzzle_hard_rule"
+```

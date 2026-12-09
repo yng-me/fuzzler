@@ -32,3 +32,18 @@ fz_save_match_settings(p, common_value_limit = 1000, large_group_size = 10)
 
 `fz_match_settings()`: a list of the settings.
 `fz_save_match_settings()`: `p`, invisibly.
+
+## Examples
+
+``` r
+p <- fz_create_project(tempfile(fileext = ".fuzzle"))
+fz_save_match_settings(p, common_value_limit = 100)
+fz_match_settings(p)
+#> $commonValueLimit
+#> [1] 100
+#> 
+#> $largeGroupSize
+#> [1] 10
+#> 
+fz_close_project(p)
+```

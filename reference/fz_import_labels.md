@@ -43,3 +43,78 @@ A Panel's file also has columns `wave_a` and `wave_b`, naming each
 Record's Wave by its Dataset's name or its reference date
 (`"YYYY-MM-DD"`); a pair is kept earlier Wave first, and one naming no
 Wave, or one Wave twice, is invalid.
+
+## Examples
+
+``` r
+p <- fz_create_project(tempfile(fileext = ".fuzzle"))
+fz_import_csv(p, system.file("extdata", "clinic.csv", package = "fuzzler"), name = "clinic")
+#> Imported 'clinic': 12 records.
+fz_import_csv(p, system.file("extdata", "registry.csv", package = "fuzzler"), name = "registry")
+#> Imported 'registry': 10 records.
+fz_choose_datasets(p, "clinic", "registry")
+fz_save_mapping(p, list(
+  fz_field("clinic_id", "id", a = "patient_id", b = "clinic_id"),
+  fz_field("name", "person_name", a = c("first_name", "last_name"), b = "full_name"),
+  fz_field("dob", "date", a = "date_of_birth", b = "birth_date"),
+  fz_field("postcode", "postcode", a = "postcode", b = "post_code")
+))
+fz_apply_cleaning(p)
+#> Cleaned 12 records (A).
+#> Cleaned 10 records (B).
+fz_save_fuzzy_settings(p,
+  blocking_rules = list(
+    fz_blocking_rule("family name sound", fz_key("name", "family", "soundex")),
+    fz_blocking_rule("birth year", fz_key("dob", transform = "year"))
+  ),
+  hard_rules = list(fz_hard_rule("dob", "year", amount = 1))
+)
+fz_run_matching(p)
+#> Blocking rule 'family name sound': 9 Candidate pairs.
+#> Blocking rule 'birth year': 10 Candidate pairs.
+#> Matching found 9 Match groups of two or more, holding 19 records.
+fz_set_source_id(p, "clinic", "patient_id")
+#> $duplicated_values
+#> [1] 0
+#> 
+#> $blank_rows
+#> [1] 0
+#> 
+fz_set_source_id(p, "registry", "registry_ref")
+#> $duplicated_values
+#> [1] 0
+#> 
+#> $blank_rows
+#> [1] 0
+#> 
+labels <- tempfile(fileext = ".csv")
+writeLines(c("a,b,match", "P-0009,R-107,yes", "P-0011,R-109,yes", "P-0010,R-100,no"), labels)
+fz_import_labels(p, labels)
+#> $labels
+#> [1] 3
+#> 
+#> $records_not_found
+#> [1] 0
+#> 
+#> $invalid_rows
+#> [1] 0
+#> 
+e <- fz_evaluate(p)
+e[c("true_positives", "false_positives", "precision", "recall")]
+#> $true_positives
+#> [1] 2
+#> 
+#> $false_positives
+#> [1] 1
+#> 
+#> $precision
+#> [1] 0.6666667
+#> 
+#> $recall
+#> [1] 1
+#> 
+e$false_positive_pairs
+#>    a b score  band missed_by_blocking kept
+#> 1 10 1    90 match              FALSE TRUE
+fz_close_project(p)
+```

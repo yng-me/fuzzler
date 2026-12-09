@@ -87,6 +87,35 @@ app's shape (<code>prior</code>, and per Field the <code>m</code> and <code>u</c
 <code>NULL</code> from <code>fz_model()</code> before any Training.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="fz_create_project.html">fz_create_project</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".fuzzle"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="fz_import_csv.html">fz_import_csv</a></span><span class="op">(</span><span class="va">p</span>, <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"clinic.csv"</span>, package <span class="op">=</span> <span class="st">"fuzzler"</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"clinic"</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Imported 'clinic': 12 records.</span>
+<span class="r-in"><span><span class="fu"><a href="fz_import_csv.html">fz_import_csv</a></span><span class="op">(</span><span class="va">p</span>, <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"registry.csv"</span>, package <span class="op">=</span> <span class="st">"fuzzler"</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"registry"</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Imported 'registry': 10 records.</span>
+<span class="r-in"><span><span class="fu"><a href="fz_choose_datasets.html">fz_choose_datasets</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"clinic"</span>, <span class="st">"registry"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="fz_choose_datasets.html">fz_save_mapping</a></span><span class="op">(</span><span class="va">p</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="fz_field.html">fz_field</a></span><span class="op">(</span><span class="st">"clinic_id"</span>, <span class="st">"id"</span>, a <span class="op">=</span> <span class="st">"patient_id"</span>, b <span class="op">=</span> <span class="st">"clinic_id"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="fz_field.html">fz_field</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"person_name"</span>, a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"first_name"</span>, <span class="st">"last_name"</span><span class="op">)</span>, b <span class="op">=</span> <span class="st">"full_name"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="fz_field.html">fz_field</a></span><span class="op">(</span><span class="st">"dob"</span>, <span class="st">"date"</span>, a <span class="op">=</span> <span class="st">"date_of_birth"</span>, b <span class="op">=</span> <span class="st">"birth_date"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="fz_field.html">fz_field</a></span><span class="op">(</span><span class="st">"postcode"</span>, <span class="st">"postcode"</span>, a <span class="op">=</span> <span class="st">"postcode"</span>, b <span class="op">=</span> <span class="st">"post_code"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="fz_apply_cleaning.html">fz_apply_cleaning</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Cleaned 12 records (A).</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Cleaned 10 records (B).</span>
+<span class="r-in"><span><span class="fu"><a href="fz_save_fuzzy_settings.html">fz_save_fuzzy_settings</a></span><span class="op">(</span><span class="va">p</span>,</span></span>
+<span class="r-in"><span>  blocking_rules <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="fz_blocking_rule.html">fz_blocking_rule</a></span><span class="op">(</span><span class="st">"birth year"</span>, <span class="fu"><a href="fz_blocking_rule.html">fz_key</a></span><span class="op">(</span><span class="st">"dob"</span>, transform <span class="op">=</span> <span class="st">"year"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  scoring <span class="op">=</span> <span class="st">"probabilistic"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">fz_train_model</span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Blocking rule 'birth year': 10 Candidate pairs.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Training the probabilistic Model.</span>
+<span class="r-in"><span><span class="va">model</span><span class="op">$</span><span class="va">prior</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.01666664</span>
+<span class="r-in"><span><span class="fu"><a href="fz_create_project.html">fz_close_project</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

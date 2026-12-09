@@ -97,6 +97,49 @@ raw value Cleaning turned blank). <code>fz_cleaned_records()</code>: a data fram
 <code>record_id</code>, each Field and each part (<code>&lt;field&gt;__&lt;part&gt;</code>).</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="fz_create_project.html">fz_create_project</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".fuzzle"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="fz_import_csv.html">fz_import_csv</a></span><span class="op">(</span><span class="va">p</span>, <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"clinic.csv"</span>, package <span class="op">=</span> <span class="st">"fuzzler"</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"clinic"</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Imported 'clinic': 12 records.</span>
+<span class="r-in"><span><span class="fu"><a href="fz_import_csv.html">fz_import_csv</a></span><span class="op">(</span><span class="va">p</span>, <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"registry.csv"</span>, package <span class="op">=</span> <span class="st">"fuzzler"</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"registry"</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Imported 'registry': 10 records.</span>
+<span class="r-in"><span><span class="fu"><a href="fz_choose_datasets.html">fz_choose_datasets</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"clinic"</span>, <span class="st">"registry"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="fz_choose_datasets.html">fz_save_mapping</a></span><span class="op">(</span><span class="va">p</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="fz_field.html">fz_field</a></span><span class="op">(</span><span class="st">"clinic_id"</span>, <span class="st">"id"</span>, a <span class="op">=</span> <span class="st">"patient_id"</span>, b <span class="op">=</span> <span class="st">"clinic_id"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="fz_field.html">fz_field</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"person_name"</span>, a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"first_name"</span>, <span class="st">"last_name"</span><span class="op">)</span>, b <span class="op">=</span> <span class="st">"full_name"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="fz_field.html">fz_field</a></span><span class="op">(</span><span class="st">"dob"</span>, <span class="st">"date"</span>, a <span class="op">=</span> <span class="st">"date_of_birth"</span>, b <span class="op">=</span> <span class="st">"birth_date"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="fz_field.html">fz_field</a></span><span class="op">(</span><span class="st">"postcode"</span>, <span class="st">"postcode"</span>, a <span class="op">=</span> <span class="st">"postcode"</span>, b <span class="op">=</span> <span class="st">"post_code"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">fz_preview_cleaning</span><span class="op">(</span><span class="va">p</span>, <span class="st">"dob"</span>, side <span class="op">=</span> <span class="st">"a"</span><span class="op">)</span><span class="op">$</span><span class="va">rows</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    record_id        raw    cleaned year month  day</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1          1 03/04/1987 1987-04-03 1987    04   03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2          2 1975-11-30 1975-11-30 1975    11   30</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3          3 12/09/1990 1990-09-12 1990    09   12</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4          4 21/01/1968 1968-01-21 1968    01   21</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5          5 05/06/2001 2001-06-05 2001    06   05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6          6 30/12/1955 1955-12-30 1955    12   30</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7          7 17/08/1983 1983-08-17 1983    08   17</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8          8    unknown       &lt;NA&gt; &lt;NA&gt;  &lt;NA&gt; &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9          9 09/02/1979 1979-02-09 1979    02   09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10        10 03/04/1987 1987-04-03 1987    04   03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11        11 25/07/1994 1994-07-25 1994    07   25</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12        12 14/03/1962 1962-03-14 1962    03   14</span>
+<span class="r-in"><span><span class="fu"><a href="fz_apply_cleaning.html">fz_apply_cleaning</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Cleaned 12 records (A).</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Cleaned 10 records (B).</span>
+<span class="r-in"><span><span class="fu">fz_cleaned_records</span><span class="op">(</span><span class="va">p</span>, side <span class="op">=</span> <span class="st">"b"</span>, n <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   record_id clinic_id            name name__given name__middle name__family</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1         1     P0001    amira haddad       amira         &lt;NA&gt;       haddad</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2         2      &lt;NA&gt; tomasz kowalski      tomasz         &lt;NA&gt;     kowalski</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3         3     P0003    grace oneill       grace         &lt;NA&gt;       oneill</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          dob dob__year dob__month dob__day postcode</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 1987-04-03      1987         04       03   LS14AP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 1975-11-30      1975         11       30    M12AB</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 1990-09-12      1990         09       12   NW16XE</span>
+<span class="r-in"><span><span class="fu"><a href="fz_create_project.html">fz_close_project</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

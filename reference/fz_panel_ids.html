@@ -80,6 +80,52 @@ a Panel. <code>fz_panel_id_changes()</code>: a data frame of <code>changed_at</c
 and <code>reason</code> (<code>"split"</code>, <code>"joined"</code> or <code>"broughtInClash"</code>).</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="fz_create_project.html">fz_create_project</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".fuzzle"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="fz_import_csv.html">fz_import_csv</a></span><span class="op">(</span><span class="va">p</span>, <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"clinic.csv"</span>, package <span class="op">=</span> <span class="st">"fuzzler"</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"clinic"</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Imported 'clinic': 12 records.</span>
+<span class="r-in"><span><span class="fu"><a href="fz_import_csv.html">fz_import_csv</a></span><span class="op">(</span><span class="va">p</span>, <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"registry.csv"</span>, package <span class="op">=</span> <span class="st">"fuzzler"</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"registry"</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Imported 'registry': 10 records.</span>
+<span class="r-in"><span><span class="fu"><a href="fz_choose_datasets.html">fz_choose_datasets</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"clinic"</span>, <span class="st">"registry"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="fz_choose_datasets.html">fz_save_mapping</a></span><span class="op">(</span><span class="va">p</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="fz_field.html">fz_field</a></span><span class="op">(</span><span class="st">"clinic_id"</span>, <span class="st">"id"</span>, a <span class="op">=</span> <span class="st">"patient_id"</span>, b <span class="op">=</span> <span class="st">"clinic_id"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="fz_field.html">fz_field</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"person_name"</span>, a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"first_name"</span>, <span class="st">"last_name"</span><span class="op">)</span>, b <span class="op">=</span> <span class="st">"full_name"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="fz_field.html">fz_field</a></span><span class="op">(</span><span class="st">"dob"</span>, <span class="st">"date"</span>, a <span class="op">=</span> <span class="st">"date_of_birth"</span>, b <span class="op">=</span> <span class="st">"birth_date"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="fz_field.html">fz_field</a></span><span class="op">(</span><span class="st">"postcode"</span>, <span class="st">"postcode"</span>, a <span class="op">=</span> <span class="st">"postcode"</span>, b <span class="op">=</span> <span class="st">"post_code"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="fz_apply_cleaning.html">fz_apply_cleaning</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Cleaned 12 records (A).</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Cleaned 10 records (B).</span>
+<span class="r-in"><span><span class="fu"><a href="fz_save_fuzzy_settings.html">fz_save_fuzzy_settings</a></span><span class="op">(</span><span class="va">p</span>,</span></span>
+<span class="r-in"><span>  blocking_rules <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="fz_blocking_rule.html">fz_blocking_rule</a></span><span class="op">(</span><span class="st">"family name sound"</span>, <span class="fu"><a href="fz_blocking_rule.html">fz_key</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"family"</span>, <span class="st">"soundex"</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    <span class="fu"><a href="fz_blocking_rule.html">fz_blocking_rule</a></span><span class="op">(</span><span class="st">"birth year"</span>, <span class="fu"><a href="fz_blocking_rule.html">fz_key</a></span><span class="op">(</span><span class="st">"dob"</span>, transform <span class="op">=</span> <span class="st">"year"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  hard_rules <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="fz_hard_rule.html">fz_hard_rule</a></span><span class="op">(</span><span class="st">"dob"</span>, <span class="st">"year"</span>, amount <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="fz_wave.html">fz_convert_to_panel</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"2024-01-01"</span>, <span class="st">"2025-01-01"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="fz_apply_cleaning.html">fz_apply_cleaning</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Cleaned 12 records (Wave 1).</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Cleaned 10 records (Wave 2).</span>
+<span class="r-in"><span><span class="fu"><a href="fz_run_matching.html">fz_run_matching</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Blocking rule 'family name sound' (Waves 1–2): 9 Candidate pairs.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Blocking rule 'birth year' (Waves 1–2): 10 Candidate pairs.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Matching found 9 Match groups of two or more, holding 18 records.</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">fz_panel_ids</span><span class="op">(</span><span class="va">p</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   dataset record_id panel_id</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1       1         1        1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2       1         2        2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3       1         3        3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4       1         4        4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5       1         5        5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6       1         6        6</span>
+<span class="r-in"><span><span class="fu">fz_panel_id_changes</span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] changed_at dataset    record_id  old        new        reason    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;0 rows&gt; (or 0-length row.names)</span>
+<span class="r-in"><span><span class="fu"><a href="fz_create_project.html">fz_close_project</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 
