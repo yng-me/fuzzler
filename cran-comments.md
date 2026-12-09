@@ -7,3 +7,5 @@
 ## Test environments
 
 * local macOS 26.5, R 4.6.2
+* GitHub Actions: macOS (release), Windows (release),
+  Ubuntu (devel, release, oldrel-1)
