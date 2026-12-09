@@ -11,13 +11,13 @@ Authors@R: c(
       role = c("aut", "cre", "cph")
     )
   )
-Author: Bhas Abdulsamad [aut, cre, cph] (<https://orcid.org/0009-0002-5891-8124>)
 Description: Finds records referring to the same real-world person or
     organisation, either across datasets (linkage) or within one dataset
     (deduplication). Works on the same '.fuzzle' project files as the
     Fuzzle desktop application, using 'DuckDB' for storage and matching.
 License: MIT + file LICENSE
 Encoding: UTF-8
+Language: en-GB
 Depends: R (>= 4.1.0)
 Imports:
     DBI,
