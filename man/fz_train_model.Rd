@@ -13,8 +13,7 @@ fz_model(p)
 \item{p}{A \code{fuzzle_project} from \code{fz_create_project()} or \code{fz_open_project()}.}
 }
 \value{
-\code{fz_train_model()} and \code{fz_model()}: the Model as a list in the
-app's shape (\code{prior}, and per Field the \code{m} and \code{u} of each level), or
+\code{fz_train_model()} and \code{fz_model()}: the Model as a list (\code{prior}, and per Field the \code{m} and \code{u} of each level), or
 \code{NULL} from \code{fz_model()} before any Training.
 }
 \description{

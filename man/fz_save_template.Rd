@@ -23,8 +23,7 @@ of the Template's columns).
 }
 \description{
 \code{fz_save_template()} writes the Mapping's Fields and Cleaning, the Exact
-rules, and the fuzzy and matching settings to a JSON file the Fuzzle app
-reads too. It names source columns but holds no Dataset IDs, paths or data
+rules, and the fuzzy and matching settings to a JSON file. It names source columns but holds no Dataset IDs, paths or data
 values. A Panel's Fields each keep the columns most of its Waves read, the
 earliest Wave's on a tie, as one set for every Wave.
 }

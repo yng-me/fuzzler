@@ -29,13 +29,13 @@ other \code{fz_} function. \code{fz_close_project()} returns \code{NULL} invisib
 \description{
 A Project is one \code{.fuzzle} file holding the imported Datasets, matching
 configuration, results and review decisions for a single matching job. It
-is the same file the Fuzzle desktop app opens.
+is a DuckDB database.
 }
 \details{
 \code{fz_create_project()} adds the \code{.fuzzle} extension when \code{path} lacks it and
-refuses a file that already exists. \code{fz_open_project()} opens a Project the
-app or this package made; it refuses Sealed and Locked projects and
-projects from another version of Fuzzle.
+refuses a file that already exists. \code{fz_open_project()} opens an existing
+Project; it refuses Sealed and Locked projects and projects from another
+schema version.
 }
 \examples{
 path <- tempfile(fileext = ".fuzzle")

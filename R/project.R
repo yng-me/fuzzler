@@ -6,12 +6,12 @@ open_projects <- new.env(parent = emptyenv())
 #'
 #' A Project is one `.fuzzle` file holding the imported Datasets, matching
 #' configuration, results and review decisions for a single matching job. It
-#' is the same file the Fuzzle desktop app opens.
+#' is a DuckDB database.
 #'
 #' `fz_create_project()` adds the `.fuzzle` extension when `path` lacks it and
-#' refuses a file that already exists. `fz_open_project()` opens a Project the
-#' app or this package made; it refuses Sealed and Locked projects and
-#' projects from another version of Fuzzle.
+#' refuses a file that already exists. `fz_open_project()` opens an existing
+#' Project; it refuses Sealed and Locked projects and projects from another
+#' schema version.
 #'
 #' @param path Path to the `.fuzzle` file.
 #' @param threads Threads DuckDB may use; `NULL` lets DuckDB decide.
@@ -55,14 +55,14 @@ fz_open_project <- function(path, threads = NULL, memory_limit = NULL) {
   # Sealed or Locked project's file is also JSON (sealed_project.rs).
   if (identical(first, charToRaw("{")) && is_json_file(path)) {
     fz_abort("PROJECT_SEALED_OR_LOCKED", sprintf(
-      "'%s' is a Sealed or Locked project; open it in the Fuzzle app.", path
+      "'%s' is a Sealed or Locked project, which fuzzler cannot open.", path
     ))
   }
   p <- tryCatch(
     connect(path, threads, memory_limit),
     error = function(e) {
       if (inherits(e, "fuzzler_error")) stop(e)
-      fz_abort("NOT_A_FUZZLE_PROJECT", sprintf("'%s' is not a Fuzzle project.", path))
+      fz_abort("NOT_A_FUZZLE_PROJECT", sprintf("'%s' is not a fuzzler Project.", path))
     }
   )
   ok <- FALSE
@@ -70,15 +70,15 @@ fz_open_project <- function(path, threads = NULL, memory_limit = NULL) {
   has_version <- query_value(p$con, "SELECT count(*) > 0 FROM duckdb_tables()
     WHERE schema_name = 'main' AND table_name = 'schema_version'")
   if (!has_version) {
-    fz_abort("NOT_A_FUZZLE_PROJECT", sprintf("'%s' is not a Fuzzle project.", path))
+    fz_abort("NOT_A_FUZZLE_PROJECT", sprintf("'%s' is not a fuzzler Project.", path))
   }
   version <- query_value(p$con, "SELECT version FROM schema_version")
   if (version > SCHEMA_VERSION) {
-    fz_abort("PROJECT_TOO_NEW", "This project was saved by a newer Fuzzle; update the fuzzle package.")
+    fz_abort("PROJECT_TOO_NEW", "This project was saved by a newer version; update the fuzzler package.")
   }
   # shortcut: no schema upgrades, as agreed for v1; port project.rs UPGRADES if old files turn up.
   if (version < SCHEMA_VERSION) {
-    fz_abort("PROJECT_TOO_OLD", "This project was saved by an older Fuzzle; open it once in the Fuzzle app to upgrade it.")
+    fz_abort("PROJECT_TOO_OLD", "This project was saved by an older version, which this version of fuzzler cannot open.")
   }
   ok <- TRUE
   p

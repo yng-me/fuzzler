@@ -142,7 +142,7 @@ fz_hard_rule <- function(field, part = NULL, amount = NULL, enabled = TRUE) {
 #' @param scoring `"weighted"` (each Field's weight times the credit its level
 #'   earns) or `"probabilistic"`.
 #' @return `fz_save_fuzzy_settings()`: `p`, invisibly. `fz_fuzzy_settings()`:
-#'   the settings as a list in the app's shape, or `NULL`.
+#'   the settings as a list, or `NULL`.
 #' @export
 #' @example man-roxygen/ex-import.R
 #' @example man-roxygen/ex-mapping.R

@@ -36,7 +36,7 @@ RUN_TEMP_TABLES <- c("exact_stage", "group_stage", "candidate_stage", "pairs", "
 #' the last run's. Cleaning must be applied and up to date first. Pairs with a
 #' Verdict are always kept, so their Verdicts still apply. A Panel keeps each
 #' link between two Waves whose Records and settings have not changed since
-#' the last run (by R or the app), and links only the rest again.
+#' the last run, and links only the rest again.
 #'
 #' `fz_matching_status()` says whether the stored result matches the current
 #' rules, settings and Cleaning. `fz_matching_summary()` gives the last run's
@@ -45,7 +45,7 @@ RUN_TEMP_TABLES <- c("exact_stage", "group_stage", "candidate_stage", "pairs", "
 #' @inheritParams fz_close_project
 #' @return `fz_run_matching()`: `p`, invisibly. `fz_matching_status()`: one of
 #'   `"not_run"`, `"up_to_date"` or `"out_of_date"`. `fz_matching_summary()`:
-#'   a list as the app stores it, or `NULL` before any run.
+#'   a list, or `NULL` before any run.
 #' @export
 #' @example man-roxygen/ex-import.R
 #' @example man-roxygen/ex-mapping.R

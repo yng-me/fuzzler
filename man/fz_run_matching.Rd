@@ -18,7 +18,7 @@ fz_matching_summary(p)
 \value{
 \code{fz_run_matching()}: \code{p}, invisibly. \code{fz_matching_status()}: one of
 \code{"not_run"}, \code{"up_to_date"} or \code{"out_of_date"}. \code{fz_matching_summary()}:
-a list as the app stores it, or \code{NULL} before any run.
+a list, or \code{NULL} before any run.
 }
 \description{
 Finds every pair of Records that a switched-on Exact rule matches,
@@ -26,7 +26,7 @@ classifies them, builds the Match groups and stores the result, replacing
 the last run's. Cleaning must be applied and up to date first. Pairs with a
 Verdict are always kept, so their Verdicts still apply. A Panel keeps each
 link between two Waves whose Records and settings have not changed since
-the last run (by R or the app), and links only the rest again.
+the last run, and links only the rest again.
 }
 \details{
 \code{fz_matching_status()} says whether the stored result matches the current

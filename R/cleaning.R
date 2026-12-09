@@ -174,7 +174,7 @@ unclass_steps <- function(steps) {
 
 #' The default Cleaning of a Field type
 #'
-#' The steps a new Field of `type` starts with, as in the app.
+#' The steps a new Field of `type` starts with.
 #'
 #' @inheritParams fz_field
 #' @return A list of `fuzzle_step`s.

@@ -10,10 +10,11 @@
 
 fuzzler finds Records that refer to the same real-world person or
 organisation, either across two Datasets (linkage) or within one
-(deduplication). Its functions follow the steps of the **Fuzzle**
-desktop app and read and write the same `.fuzzle` Project files, so a
-Project started in R can be continued in the app, and the other way
-round. Storage and matching run in [DuckDB](https://duckdb.org).
+(deduplication). Each matching job lives in one `.fuzzle` Project file
+that you can close and pick up again later. Storage and matching run in
+[DuckDB](https://duckdb.org).
+
+Topics: `r` · `r-package` · `cran` · `record-linkage` · `deduplication` · `entity-resolution` · `fuzzy-matching` · `probabilistic-record-linkage` · `fellegi-sunter` · `duckdb` · `data-cleaning` · `panel-data`
 
 ## Installation
 
@@ -43,7 +44,7 @@ pak::pak("yng-me/fuzzler")
   Labels.
 - **Follow people over time** in Panels: Waves linked one after another,
   Panel IDs kept across runs, and Households.
-- **Reuse** a setup on new data with Templates the app reads too.
+- **Reuse** a setup on new data with Templates.
 
 ## Example
 
@@ -108,8 +109,7 @@ fz_close_project(p)
 ```
 
 The Project is an ordinary `.fuzzle` file: open it again with
-`fz_open_project()`, or in the Fuzzle app, to carry on where you left
-off.
+`fz_open_project()` to carry on where you left off.
 
 See `vignette("matching-two-datasets", package = "fuzzler")` for the
 full walkthrough: column profiles and suggested Fields, cleaning

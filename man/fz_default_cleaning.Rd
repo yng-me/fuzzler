@@ -10,13 +10,13 @@ fz_default_cleaning(type)
 \item{type}{The Field type: one of \code{"person_name"}, \code{"given_name"},
 \code{"family_name"}, \code{"organisation_name"}, \code{"date"}, \code{"address"},
 \code{"postcode"}, \code{"coordinates"}, \code{"area_code"}, \code{"age"}, \code{"id"}, \code{"phone"},
-\code{"email"}, \code{"free_text"} or \code{"categorical"} (or the app's camelCase).}
+\code{"email"}, \code{"free_text"} or \code{"categorical"} (or camelCase).}
 }
 \value{
 A list of \code{fuzzle_step}s.
 }
 \description{
-The steps a new Field of \code{type} starts with, as in the app.
+The steps a new Field of \code{type} starts with.
 }
 \examples{
 fz_default_cleaning("person_name")
