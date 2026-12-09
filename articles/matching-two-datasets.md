@@ -2,10 +2,8 @@
 
 **`fuzzler`** finds Records that refer to the same real-world person or
 organisation, either across two Datasets (linkage) or within one
-(deduplication). Its functions follow the steps of the **Fuzzle**
-desktop app (not published yet), and they read and write the same
-`.fuzzle` Project files, so you can start a Project in R and continue it
-in the app, or the other way round.
+(deduplication). Each matching job lives in one `.fuzzle` Project file
+that you can close and pick up again later.
 
 This vignette links two small, made-up Datasets: a clinic’s patient
 list, and a registry that should hold the same people. Neither was typed
@@ -494,8 +492,8 @@ unlist(fz_band_counts(p, upper = 90, lower = 60))
 ## 8. Results
 
 [`fz_results()`](https://yng-me.github.io/fuzzler/reference/fz_results.md)
-gives the results as the app exports them. The Long table has one row
-per Record, with its Match group and status, and the Fields as imported:
+gives the results as data frames. The Long table has one row per Record,
+with its Match group and status, and the Fields as imported:
 
 ``` r
 
@@ -551,8 +549,7 @@ list.files(folder)
 ## 9. Reuse the setup with a Template
 
 A Template saves the Mapping, its Cleaning, the rules and the settings
-as a JSON file, without any data, to reuse on next year’s files. The
-Fuzzle app reads the same Templates.
+as a JSON file, without any data, to reuse on next year’s files.
 
 ``` r
 
@@ -617,8 +614,8 @@ fz_close_project(q)
 
 The Project is an ordinary file. Close it when done, and open it again,
 in R with
-[`fz_open_project()`](https://yng-me.github.io/fuzzler/reference/fz_create_project.md)
-or in the Fuzzle app, to carry on where you left off:
+[`fz_open_project()`](https://yng-me.github.io/fuzzler/reference/fz_create_project.md),
+to carry on where you left off:
 
 ``` r
 

@@ -1,7 +1,7 @@
 # fuzzler: Record Linkage and Deduplication with 'DuckDB'
 
-Functions follow the Fuzzle desktop app's workflow and work on its
-`.fuzzle` Project files. Start with
+Functions work on `.fuzzle` Project files, one per matching job. Start
+with
 [`fz_create_project()`](https://yng-me.github.io/fuzzler/reference/fz_create_project.md)
 or
 [`fz_open_project()`](https://yng-me.github.io/fuzzler/reference/fz_create_project.md),
@@ -13,9 +13,8 @@ or
 ## Details
 
 Messages about each step can be silenced with
-`options(fuzzler.quiet = TRUE)`. Errors carry the engine's code in
-`$code` and a class `fuzzler_<code>`, such as
-`fuzzler_dataset_name_taken`.
+`options(fuzzler.quiet = TRUE)`. Errors carry a code in `$code` and a
+class `fuzzler_<code>`, such as `fuzzler_dataset_name_taken`.
 
 ## See also
 

@@ -29,9 +29,9 @@ fz_model(p)
 
 ## Value
 
-`fz_train_model()` and `fz_model()`: the Model as a list in the app's
-shape (`prior`, and per Field the `m` and `u` of each level), or `NULL`
-from `fz_model()` before any Training.
+`fz_train_model()` and `fz_model()`: the Model as a list (`prior`, and
+per Field the `m` and `u` of each level), or `NULL` from `fz_model()`
+before any Training.
 
 ## Examples
 

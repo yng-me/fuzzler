@@ -67,7 +67,7 @@ fz_fuzzy_settings(p)
 ## Value
 
 `fz_save_fuzzy_settings()`: `p`, invisibly. `fz_fuzzy_settings()`: the
-settings as a list in the app's shape, or `NULL`.
+settings as a list, or `NULL`.
 
 ## Examples
 

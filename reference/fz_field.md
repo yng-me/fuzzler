@@ -28,8 +28,7 @@ fz_field(
   The Field type: one of `"person_name"`, `"given_name"`,
   `"family_name"`, `"organisation_name"`, `"date"`, `"address"`,
   `"postcode"`, `"coordinates"`, `"area_code"`, `"age"`, `"id"`,
-  `"phone"`, `"email"`, `"free_text"` or `"categorical"` (or the app's
-  camelCase).
+  `"phone"`, `"email"`, `"free_text"` or `"categorical"` (or camelCase).
 
 - a:
 

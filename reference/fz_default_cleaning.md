@@ -1,6 +1,6 @@
 # The default Cleaning of a Field type
 
-The steps a new Field of `type` starts with, as in the app.
+The steps a new Field of `type` starts with.
 
 ## Usage
 
@@ -15,8 +15,7 @@ fz_default_cleaning(type)
   The Field type: one of `"person_name"`, `"given_name"`,
   `"family_name"`, `"organisation_name"`, `"date"`, `"address"`,
   `"postcode"`, `"coordinates"`, `"area_code"`, `"age"`, `"id"`,
-  `"phone"`, `"email"`, `"free_text"` or `"categorical"` (or the app's
-  camelCase).
+  `"phone"`, `"email"`, `"free_text"` or `"categorical"` (or camelCase).
 
 ## Value
 

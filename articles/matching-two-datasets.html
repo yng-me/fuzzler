@@ -66,11 +66,9 @@
     
 <p><strong><code>fuzzler</code></strong> finds Records that refer to the
 same real-world person or organisation, either across two Datasets
-(linkage) or within one (deduplication). Its functions follow the steps
-of the <strong>Fuzzle</strong> desktop app (not published yet), and they
-read and write the same <code>.fuzzle</code> Project files, so you can
-start a Project in R and continue it in the app, or the other way
-round.</p>
+(linkage) or within one (deduplication). Each matching job lives in one
+<code>.fuzzle</code> Project file that you can close and pick up again
+later.</p>
 <p>This vignette links two small, made-up Datasets: a clinic’s patient
 list, and a registry that should hold the same people. Neither was typed
 the same way:</p>
@@ -470,9 +468,9 @@ and <code><a href="../reference/fz_band_counts.html">fz_apply_thresholds()</a></
 <div class="section level2">
 <h2 id="results">8. Results<a class="anchor" aria-label="anchor" href="#results"></a>
 </h2>
-<p><code><a href="../reference/fz_results.html">fz_results()</a></code> gives the results as the app exports them.
-The Long table has one row per Record, with its Match group and status,
-and the Fields as imported:</p>
+<p><code><a href="../reference/fz_results.html">fz_results()</a></code> gives the results as data frames. The Long
+table has one row per Record, with its Match group and status, and the
+Fields as imported:</p>
 <div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">long</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fz_results.html">fz_results</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"long"</span><span class="op">)</span></span>
 <span><span class="va">long</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group_id"</span>, <span class="st">"dataset"</span>, <span class="st">"record_id"</span>, <span class="st">"match_status"</span>, <span class="st">"name"</span>, <span class="st">"dob"</span><span class="op">)</span><span class="op">]</span></span>
@@ -522,7 +520,7 @@ with a manifest of the settings that made it:</p>
 </h2>
 <p>A Template saves the Mapping, its Cleaning, the rules and the
 settings as a JSON file, without any data, to reuse on next year’s
-files. The Fuzzle app reads the same Templates.</p>
+files.</p>
 <div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">template</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"clinic-linkage.json"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/fz_save_template.html">fz_save_template</a></span><span class="op">(</span><span class="va">p</span>, <span class="va">template</span><span class="op">)</span></span></code></pre></div>
@@ -570,8 +568,8 @@ earlier system, and follow Households through a Wave’s Household column
 <h2 id="come-back-later">11. Come back later<a class="anchor" aria-label="anchor" href="#come-back-later"></a>
 </h2>
 <p>The Project is an ordinary file. Close it when done, and open it
-again, in R with <code><a href="../reference/fz_create_project.html">fz_open_project()</a></code> or in the Fuzzle app, to
-carry on where you left off:</p>
+again, in R with <code><a href="../reference/fz_create_project.html">fz_open_project()</a></code>, to carry on where you
+left off:</p>
 <div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="va">path</span></span>
 <span><span class="fu"><a href="../reference/fz_create_project.html">fz_close_project</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>

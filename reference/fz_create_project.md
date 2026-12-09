@@ -2,7 +2,7 @@
 
 A Project is one `.fuzzle` file holding the imported Datasets, matching
 configuration, results and review decisions for a single matching job.
-It is the same file the Fuzzle desktop app opens.
+It is a DuckDB database.
 
 ## Usage
 
@@ -40,9 +40,9 @@ A `fuzzle_project` handle, passed as the first argument to every other
 ## Details
 
 `fz_create_project()` adds the `.fuzzle` extension when `path` lacks it
-and refuses a file that already exists. `fz_open_project()` opens a
-Project the app or this package made; it refuses Sealed and Locked
-projects and projects from another version of Fuzzle.
+and refuses a file that already exists. `fz_open_project()` opens an
+existing Project; it refuses Sealed and Locked projects and projects
+from another schema version.
 
 ## Examples
 
@@ -51,7 +51,7 @@ path <- tempfile(fileext = ".fuzzle")
 p <- fz_create_project(path)
 fz_project_about(p)
 #> $title
-#> [1] "file1b9f31484254"
+#> [1] "file1ba161e116f9"
 #> 
 #> $description
 #> [1] ""

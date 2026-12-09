@@ -1,6 +1,6 @@
 # Export matching results
 
-The last run's results, as the app exports them:
+The last run's results:
 
 - `summary`: one row of the run's and review's figures.
 

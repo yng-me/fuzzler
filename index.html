@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Record Linkage and Deduplication with DuckDB">
-<meta name="description" content="Finds records referring to the same real-world person or organisation, either across datasets (linkage) or within one dataset (deduplication). Works on the same .fuzzle project files as the Fuzzle desktop application, using DuckDB for storage and matching.">
-<meta property="og:description" content="Finds records referring to the same real-world person or organisation, either across datasets (linkage) or within one dataset (deduplication). Works on the same .fuzzle project files as the Fuzzle desktop application, using DuckDB for storage and matching.">
+<meta name="description" content="Finds records referring to the same real-world person or organisation, either across datasets (linkage) or within one dataset (deduplication). Keeps each matching job in a .fuzzle project file, using DuckDB for storage and matching.">
+<meta property="og:description" content="Finds records referring to the same real-world person or organisation, either across datasets (linkage) or within one dataset (deduplication). Keeps each matching job in a .fuzzle project file, using DuckDB for storage and matching.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -56,7 +56,8 @@
 </h1></div>
 <!-- badges: start -->
 
-<p>fuzzler finds Records that refer to the same real-world person or organisation, either across two Datasets (linkage) or within one (deduplication). Its functions follow the steps of the <strong>Fuzzle</strong> desktop app and read and write the same <code>.fuzzle</code> Project files, so a Project started in R can be continued in the app, and the other way round. Storage and matching run in <a href="https://duckdb.org" class="external-link">DuckDB</a>.</p>
+<p>fuzzler finds Records that refer to the same real-world person or organisation, either across two Datasets (linkage) or within one (deduplication). Each matching job lives in one <code>.fuzzle</code> Project file that you can close and pick up again later. Storage and matching run in <a href="https://duckdb.org" class="external-link">DuckDB</a>.</p>
+<p>Topics: <code>r</code> · <code>r-package</code> · <code>cran</code> · <code>record-linkage</code> · <code>deduplication</code> · <code>entity-resolution</code> · <code>fuzzy-matching</code> · <code>probabilistic-record-linkage</code> · <code>fellegi-sunter</code> · <code>duckdb</code> · <code>data-cleaning</code> · <code>panel-data</code></p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -82,7 +83,7 @@
 <li>
 <strong>Follow people over time</strong> in Panels: Waves linked one after another, Panel IDs kept across runs, and Households.</li>
 <li>
-<strong>Reuse</strong> a setup on new data with Templates the app reads too.</li>
+<strong>Reuse</strong> a setup on new data with Templates.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -144,7 +145,7 @@
 <span><span class="co">#&gt; 11        5 registry      matched          Wei Li  2001-06-05</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/fz_create_project.html">fz_close_project</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></code></pre></div>
-<p>The Project is an ordinary <code>.fuzzle</code> file: open it again with <code><a href="reference/fz_create_project.html">fz_open_project()</a></code>, or in the Fuzzle app, to carry on where you left off.</p>
+<p>The Project is an ordinary <code>.fuzzle</code> file: open it again with <code><a href="reference/fz_create_project.html">fz_open_project()</a></code> to carry on where you left off.</p>
 <p>See <code><a href="articles/matching-two-datasets.html">vignette("matching-two-datasets", package = "fuzzler")</a></code> for the full walkthrough: column profiles and suggested Fields, cleaning previews, fuzzy matching, trying a pair, Review, exports, Templates and Panels.</p>
 </div>
 </div>
