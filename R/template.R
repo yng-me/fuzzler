@@ -11,8 +11,7 @@ HOUSEHOLD_COLUMN <- "Household column"
 #' Templates: reuse a setup on new data
 #'
 #' `fz_save_template()` writes the Mapping's Fields and Cleaning, the Exact
-#' rules, and the fuzzy and matching settings to a JSON file the Fuzzle app
-#' reads too. It names source columns but holds no Dataset IDs, paths or data
+#' rules, and the fuzzy and matching settings to a JSON file. It names source columns but holds no Dataset IDs, paths or data
 #' values. A Panel's Fields each keep the columns most of its Waves read, the
 #' earliest Wave's on a tie, as one set for every Wave.
 #'
@@ -159,12 +158,12 @@ most_named <- function(named) {
 # A Template read from `path`, its version checked before the rest so a newer
 # format is reported as too new rather than as not a Template.
 read_template <- function(path) {
-  not_a_template <- function(...) fz_abort("NOT_A_TEMPLATE", "This file is not a Fuzzle Template.")
+  not_a_template <- function(...) fz_abort("NOT_A_TEMPLATE", "This file is not a fuzzler Template.")
   template <- tryCatch(jsonlite::fromJSON(path, simplifyVector = FALSE), error = not_a_template)
   version <- if (is.list(template)) template$fuzzleTemplate
   if (!is.numeric(version) || length(version) != 1) not_a_template()
   if (version > TEMPLATE_VERSION) {
-    fz_abort("TEMPLATE_TOO_NEW", "This Template was made by a newer Fuzzle; update fuzzler to load it.")
+    fz_abort("TEMPLATE_TOO_NEW", "This Template was made by a newer version; update fuzzler to load it.")
   }
   fields_ok <- is.list(template$fields) && all(vapply(template$fields, function(f) {
     is.character(f$name) && is.character(f$fieldType)

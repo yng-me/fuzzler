@@ -18,7 +18,7 @@ fz_field(
 \item{type}{The Field type: one of \code{"person_name"}, \code{"given_name"},
 \code{"family_name"}, \code{"organisation_name"}, \code{"date"}, \code{"address"},
 \code{"postcode"}, \code{"coordinates"}, \code{"area_code"}, \code{"age"}, \code{"id"}, \code{"phone"},
-\code{"email"}, \code{"free_text"} or \code{"categorical"} (or the app's camelCase).}
+\code{"email"}, \code{"free_text"} or \code{"categorical"} (or camelCase).}
 
 \item{a}{Columns of Dataset A (the deduplicated Dataset) that make it.}
 

@@ -36,7 +36,7 @@ spreadsheet would run as a formula.}
 invisibly.
 }
 \description{
-The last run's results, as the app exports them:
+The last run's results:
 \itemize{
 \item \code{summary}: one row of the run's and review's figures.
 \item \code{long}: a row per Record, with its Match group, its match status

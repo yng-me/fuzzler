@@ -26,8 +26,7 @@ PROBABILITY_FLOOR <- 1e-6
 #' `fz_model()` returns the saved Model.
 #'
 #' @inheritParams fz_close_project
-#' @return `fz_train_model()` and `fz_model()`: the Model as a list in the
-#'   app's shape (`prior`, and per Field the `m` and `u` of each level), or
+#' @return `fz_train_model()` and `fz_model()`: the Model as a list (`prior`, and per Field the `m` and `u` of each level), or
 #'   `NULL` from `fz_model()` before any Training.
 #' @export
 #' @example man-roxygen/ex-import.R

@@ -38,7 +38,7 @@ earns) or \code{"probabilistic"}.}
 }
 \value{
 \code{fz_save_fuzzy_settings()}: \code{p}, invisibly. \code{fz_fuzzy_settings()}:
-the settings as a list in the app's shape, or \code{NULL}.
+the settings as a list, or \code{NULL}.
 }
 \description{
 \code{fz_save_fuzzy_settings()} replaces how Candidate pairs are found and

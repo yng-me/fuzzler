@@ -19,7 +19,7 @@ FIELD_TYPES <- c(
 #' @param type The Field type: one of `"person_name"`, `"given_name"`,
 #'   `"family_name"`, `"organisation_name"`, `"date"`, `"address"`,
 #'   `"postcode"`, `"coordinates"`, `"area_code"`, `"age"`, `"id"`, `"phone"`,
-#'   `"email"`, `"free_text"` or `"categorical"` (or the app's camelCase).
+#'   `"email"`, `"free_text"` or `"categorical"` (or camelCase).
 #' @param a Columns of Dataset A (the deduplicated Dataset) that make it.
 #' @param b Columns of Dataset B that make it; empty when deduplicating.
 #' @param cleaning A list of Cleaning steps, run in order; by default the
@@ -281,7 +281,7 @@ mapping_ids <- function(datasets) {
   switch(datasets$mode,
     dedupe = datasets$dataset,
     link = c(datasets$a, datasets$b),
-    fz_abort("PANEL_NOT_SUPPORTED", "This is not supported for Panels yet; use the Fuzzle app.")
+    fz_abort("PANEL_NOT_SUPPORTED", "This is not supported for Panels yet.")
   )
 }
 

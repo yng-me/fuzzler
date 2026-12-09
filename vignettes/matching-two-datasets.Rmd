@@ -14,9 +14,8 @@ options(fuzzler.quiet = TRUE)
 
 **`fuzzler`** finds Records that refer to the same real-world person or
 organisation, either across two Datasets (linkage) or within one
-(deduplication). Its functions follow the steps of the **Fuzzle** desktop app (not published yet),
-and they read and write the same `.fuzzle` Project files, so you can start
-a Project in R and continue it in the app, or the other way round.
+(deduplication). Each matching job lives in one `.fuzzle` Project file
+that you can close and pick up again later.
 
 This vignette links two small, made-up Datasets: a clinic's patient list,
 and a registry that should hold the same people. Neither was typed the
@@ -298,7 +297,7 @@ unlist(fz_band_counts(p, upper = 90, lower = 60))
 
 ## 8. Results
 
-`fz_results()` gives the results as the app exports them. The Long table has
+`fz_results()` gives the results as data frames. The Long table has
 one row per Record, with its Match group and status, and the Fields as
 imported:
 
@@ -327,8 +326,7 @@ list.files(folder)
 ## 9. Reuse the setup with a Template
 
 A Template saves the Mapping, its Cleaning, the rules and the settings as a
-JSON file, without any data, to reuse on next year's files. The Fuzzle app
-reads the same Templates.
+JSON file, without any data, to reuse on next year's files.
 
 ```{r}
 template <- file.path(tempdir(), "clinic-linkage.json")
@@ -379,8 +377,7 @@ fz_close_project(q)
 ## 11. Come back later
 
 The Project is an ordinary file. Close it when done, and open it again, in
-R with `fz_open_project()` or in the Fuzzle app, to carry on where you left
-off:
+R with `fz_open_project()`, to carry on where you left off:
 
 ```{r}
 path <- p$path
