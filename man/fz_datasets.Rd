@@ -29,3 +29,11 @@ A data frame. \code{fz_datasets()} has one row per Dataset, with its
 \code{search}, only those holding it in any column (ignoring case) or having it
 as their Record ID.
 }
+\examples{
+p <- fz_create_project(tempfile(fileext = ".fuzzle"))
+fz_import_csv(p, system.file("extdata", "clinic.csv", package = "fuzzler"), name = "clinic")
+fz_import_csv(p, system.file("extdata", "registry.csv", package = "fuzzler"), name = "registry")
+fz_datasets(p)[, c("id", "name", "row_count")]
+fz_records(p, "clinic", search = "amira")
+fz_close_project(p)
+}

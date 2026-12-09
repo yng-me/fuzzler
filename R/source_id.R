@@ -13,6 +13,10 @@
 #' @return A list of counts: `duplicated_values` (distinct values on more
 #'   than one Record) and `blank_rows` (Records with a part missing or blank).
 #' @export
+#' @example man-roxygen/ex-import.R
+#' @examples
+#' fz_set_source_id(p, "clinic", "patient_id")
+#' fz_close_project(p)
 fz_set_source_id <- function(p, dataset, columns) {
   check_project(p)
   id <- dataset_id(p, dataset)

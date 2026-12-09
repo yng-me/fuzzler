@@ -30,6 +30,17 @@ PROBABILITY_FLOOR <- 1e-6
 #'   app's shape (`prior`, and per Field the `m` and `u` of each level), or
 #'   `NULL` from `fz_model()` before any Training.
 #' @export
+#' @example man-roxygen/ex-import.R
+#' @example man-roxygen/ex-mapping.R
+#' @examples
+#' fz_apply_cleaning(p)
+#' fz_save_fuzzy_settings(p,
+#'   blocking_rules = list(fz_blocking_rule("birth year", fz_key("dob", transform = "year"))),
+#'   scoring = "probabilistic"
+#' )
+#' model <- fz_train_model(p)
+#' model$prior
+#' fz_close_project(p)
 fz_train_model <- function(p) {
   check_project(p)
   switch(fz_cleaning_status(p),

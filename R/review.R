@@ -75,6 +75,19 @@ undoable_sql <- function(datasets) {
 #'   pair's `dataset_a` and `dataset_b`. `fz_review_status()`: a
 #'   list of counts. `fz_update_groups()`: `p`, invisibly.
 #' @export
+#' @example man-roxygen/ex-import.R
+#' @example man-roxygen/ex-mapping.R
+#' @example man-roxygen/ex-fuzzy.R
+#' @examples
+#' fz_run_matching(p)
+#' pair <- fz_matched_pairs(p, n = 1)
+#' fz_set_verdicts(p, a = pair$a[1], b = pair$b[1], verdict = "matched")
+#' fz_review_status(p)
+#' fz_decisions(p)
+#' fz_undo(p)
+#' fz_review_pairs(p, n = 3)
+#' fz_update_groups(p)
+#' fz_close_project(p)
 fz_set_verdicts <- function(p, a, b, verdict, dataset_a = NULL, dataset_b = NULL) {
   check_project(p)
   if (!is.null(verdict) && !(length(verdict) == 1 && verdict %in% VERDICTS)) {
@@ -225,6 +238,15 @@ fz_update_groups <- function(p) {
 #'   `vetoed`, `verdict`, `decided_at` and `lost_one_to_one`; in a Panel,
 #'   `across_gap` too: whether the pair skips a Wave.
 #' @export
+#' @example man-roxygen/ex-import.R
+#' @example man-roxygen/ex-mapping.R
+#' @example man-roxygen/ex-fuzzy.R
+#' @examples
+#' fz_run_matching(p)
+#' pair <- fz_matched_pairs(p, n = 1)
+#' details <- fz_pair_details(p, pair$a[1], pair$b[1])
+#' details$fields[, c("field", "a", "b", "level")]
+#' fz_close_project(p)
 fz_pair_details <- function(p, a, b, dataset_a = NULL, dataset_b = NULL) {
   check_project(p)
   datasets <- run_datasets(p)
@@ -324,6 +346,14 @@ compare_pair <- function(p, settings, mapping, table_a, a, table_b, b, years = 0
 #'   when no Field could be compared), `match_weight` (under probabilistic
 #'   scoring), `band` (from the Score and hard rules) and `vetoed`.
 #' @export
+#' @example man-roxygen/ex-import.R
+#' @example man-roxygen/ex-mapping.R
+#' @example man-roxygen/ex-fuzzy.R
+#' @examples
+#' trial <- fz_try_pair(p, 1, 1)
+#' trial$fields[, c("field", "a", "b", "level")]
+#' trial[c("score", "band")]
+#' fz_close_project(p)
 fz_try_pair <- function(p, a, b, settings = fz_fuzzy_settings(p)) {
   check_project(p)
   mapping <- applied_mapping(p)

@@ -23,3 +23,10 @@ in its source system. Exports carry it, and \code{\link[=fz_import_labels]{fz_im
 Records by it. Columns with duplicated or blank values are still accepted;
 the counts returned say what is wrong.
 }
+\examples{
+p <- fz_create_project(tempfile(fileext = ".fuzzle"))
+fz_import_csv(p, system.file("extdata", "clinic.csv", package = "fuzzler"), name = "clinic")
+fz_import_csv(p, system.file("extdata", "registry.csv", package = "fuzzler"), name = "registry")
+fz_set_source_id(p, "clinic", "patient_id")
+fz_close_project(p)
+}

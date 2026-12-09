@@ -86,6 +86,9 @@ print.fuzzle_blocking_rule <- function(x, ...) {
 #'   agreement by how rare the shared value is.
 #' @return A `fuzzle_comparison`.
 #' @export
+#' @examples
+#' fz_comparison("name", "person_name", weight = 3)
+#' fz_comparison("dob", close = 0.9, partial = 0.8)
 fz_comparison <- function(field, comparator = NULL, weight = NULL, close = NULL, partial = NULL,
                           distance = NULL, enabled = TRUE, term_frequency = FALSE) {
   if (!is.null(comparator)) {
@@ -110,6 +113,9 @@ fz_comparison <- function(field, comparator = NULL, weight = NULL, close = NULL,
 #' @param enabled Whether the rule applies.
 #' @return A `fuzzle_hard_rule`.
 #' @export
+#' @examples
+#' # birth years more than a year apart can never match
+#' fz_hard_rule("dob", "year", amount = 1)
 fz_hard_rule <- function(field, part = NULL, amount = NULL, enabled = TRUE) {
   condition <- if (is.null(amount)) list(kind = "differs") else list(kind = "differsByMoreThan", amount = as.numeric(amount))
   structure(list(field = field, part = part, condition = condition, enabled = isTRUE(enabled)),
@@ -138,6 +144,12 @@ fz_hard_rule <- function(field, part = NULL, amount = NULL, enabled = TRUE) {
 #' @return `fz_save_fuzzy_settings()`: `p`, invisibly. `fz_fuzzy_settings()`:
 #'   the settings as a list in the app's shape, or `NULL`.
 #' @export
+#' @example man-roxygen/ex-import.R
+#' @example man-roxygen/ex-mapping.R
+#' @example man-roxygen/ex-fuzzy.R
+#' @examples
+#' fz_fuzzy_settings(p)$upperThreshold
+#' fz_close_project(p)
 fz_save_fuzzy_settings <- function(p, blocking_rules, comparisons = list(), hard_rules = list(),
                                    upper_threshold = 85, lower_threshold = 60, keep_from = 40,
                                    one_to_one = FALSE, scoring = "weighted") {
