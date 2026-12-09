@@ -84,7 +84,7 @@ fz_export <- function(p, folder, tables = EXPORT_DEFAULT, format = c("csv", "tsv
     manifest$file <- basename(file)
     path <- file.path(folder, paste0(table, ".manifest.json"))
     written <- c(written, path)
-    writeLines(as.character(jsonlite::prettify(to_json(manifest), indent = 2)), path, useBytes = TRUE)
+    writeBin(charToRaw(jsonlite::prettify(to_json(manifest), indent = 2)), path)
   }
   done <- TRUE
   invisible(written)

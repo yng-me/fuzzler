@@ -59,7 +59,8 @@ fz_save_template <- function(p, path) {
     stored("SELECT settings FROM fuzzy_settings", "null"),
     stored("SELECT settings FROM match_settings", "{\"commonValueLimit\":1000,\"largeGroupSize\":10}"),
     if (is.null(household)) "" else paste0(",\"householdColumn\":", to_json(household)))
-  writeLines(serde_pretty(json), path, sep = "", useBytes = TRUE)
+  # writeBin, not writeLines: text mode writes \r\n on Windows
+  writeBin(charToRaw(serde_pretty(json)), path)
   invisible(p)
 }
 
