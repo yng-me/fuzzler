@@ -24,3 +24,9 @@ fz_save_project_about(p, title, description = "")
 Until a title is saved, a Project is titled after its file's name and has
 no description. Renaming a Project leaves its file's name alone.
 }
+\examples{
+p <- fz_create_project(tempfile(fileext = ".fuzzle"))
+fz_save_project_about(p, "Clinic linkage", "Clinic patients against the registry")
+fz_project_about(p)
+fz_close_project(p)
+}

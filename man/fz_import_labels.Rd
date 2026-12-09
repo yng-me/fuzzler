@@ -34,3 +34,33 @@ Record's Wave by its Dataset's name or its reference date
 (\code{"YYYY-MM-DD"}); a pair is kept earlier Wave first, and one naming no
 Wave, or one Wave twice, is invalid.
 }
+\examples{
+p <- fz_create_project(tempfile(fileext = ".fuzzle"))
+fz_import_csv(p, system.file("extdata", "clinic.csv", package = "fuzzler"), name = "clinic")
+fz_import_csv(p, system.file("extdata", "registry.csv", package = "fuzzler"), name = "registry")
+fz_choose_datasets(p, "clinic", "registry")
+fz_save_mapping(p, list(
+  fz_field("clinic_id", "id", a = "patient_id", b = "clinic_id"),
+  fz_field("name", "person_name", a = c("first_name", "last_name"), b = "full_name"),
+  fz_field("dob", "date", a = "date_of_birth", b = "birth_date"),
+  fz_field("postcode", "postcode", a = "postcode", b = "post_code")
+))
+fz_apply_cleaning(p)
+fz_save_fuzzy_settings(p,
+  blocking_rules = list(
+    fz_blocking_rule("family name sound", fz_key("name", "family", "soundex")),
+    fz_blocking_rule("birth year", fz_key("dob", transform = "year"))
+  ),
+  hard_rules = list(fz_hard_rule("dob", "year", amount = 1))
+)
+fz_run_matching(p)
+fz_set_source_id(p, "clinic", "patient_id")
+fz_set_source_id(p, "registry", "registry_ref")
+labels <- tempfile(fileext = ".csv")
+writeLines(c("a,b,match", "P-0009,R-107,yes", "P-0011,R-109,yes", "P-0010,R-100,no"), labels)
+fz_import_labels(p, labels)
+e <- fz_evaluate(p)
+e[c("true_positives", "false_positives", "precision", "recall")]
+e$false_positive_pairs
+fz_close_project(p)
+}

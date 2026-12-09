@@ -46,3 +46,7 @@ Comparators: \code{"jaro_winkler"}, \code{"person_name"}, \code{"date"}, \code{"
 \code{"id"}, \code{"email"}, \code{"phone"}, \code{"postcode"}, \code{"organisation"}, \code{"exact"},
 \code{"distance"} (with \code{distance}), \code{"area_code"} and \code{"age"}.
 }
+\examples{
+fz_comparison("name", "person_name", weight = 3)
+fz_comparison("dob", close = 0.9, partial = 0.8)
+}

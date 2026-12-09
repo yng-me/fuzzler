@@ -32,6 +32,20 @@ HOUSEHOLD_COLUMN <- "Household column"
 #'   Panel), `wave` (in a Panel, the Wave's Dataset ID) and `columns` (a list
 #'   of the Template's columns).
 #' @export
+#' @example man-roxygen/ex-import.R
+#' @example man-roxygen/ex-mapping.R
+#' @example man-roxygen/ex-fuzzy.R
+#' @examples
+#' template <- tempfile(fileext = ".json")
+#' fz_save_template(p, template)
+#'
+#' q <- fz_create_project(tempfile(fileext = ".fuzzle"))
+#' fz_import_csv(q, system.file("extdata", "clinic.csv", package = "fuzzler"), name = "clinic")
+#' fz_import_csv(q, system.file("extdata", "registry.csv", package = "fuzzler"), name = "registry")
+#' fz_choose_datasets(q, "clinic", "registry")
+#' fz_load_template(q, template)
+#' fz_close_project(q)
+#' fz_close_project(p)
 fz_save_template <- function(p, path) {
   check_project(p)
   mapping <- fz_mapping(p)

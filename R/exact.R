@@ -85,6 +85,11 @@ fz_save_exact_rules <- function(p, rules) {
 #' @return `fz_match_settings()`: a list of the settings.
 #'   `fz_save_match_settings()`: `p`, invisibly.
 #' @export
+#' @examples
+#' p <- fz_create_project(tempfile(fileext = ".fuzzle"))
+#' fz_save_match_settings(p, common_value_limit = 100)
+#' fz_match_settings(p)
+#' fz_close_project(p)
 fz_match_settings <- function(p) {
   check_project(p)
   json <- query_value(p$con, "SELECT settings FROM match_settings")

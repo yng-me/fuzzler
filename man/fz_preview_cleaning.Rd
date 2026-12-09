@@ -40,3 +40,19 @@ Field of one Dataset: the first Records, or with \code{changed_only} the first
 changed ones, with counts over the whole Dataset. \code{fz_cleaned_records()}
 returns the cleaned values the last applied Cleaning stored.
 }
+\examples{
+p <- fz_create_project(tempfile(fileext = ".fuzzle"))
+fz_import_csv(p, system.file("extdata", "clinic.csv", package = "fuzzler"), name = "clinic")
+fz_import_csv(p, system.file("extdata", "registry.csv", package = "fuzzler"), name = "registry")
+fz_choose_datasets(p, "clinic", "registry")
+fz_save_mapping(p, list(
+  fz_field("clinic_id", "id", a = "patient_id", b = "clinic_id"),
+  fz_field("name", "person_name", a = c("first_name", "last_name"), b = "full_name"),
+  fz_field("dob", "date", a = "date_of_birth", b = "birth_date"),
+  fz_field("postcode", "postcode", a = "postcode", b = "post_code")
+))
+fz_preview_cleaning(p, "dob", side = "a")$rows
+fz_apply_cleaning(p)
+fz_cleaned_records(p, side = "b", n = 3)
+fz_close_project(p)
+}

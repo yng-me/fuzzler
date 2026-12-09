@@ -423,6 +423,13 @@ clean_table <- function(id) sprintf("ds_%d_clean", as.integer(id))
 #'   of `"not_applied"`, `"up_to_date"` or `"out_of_date"`.
 #'   `fz_field_cleaning()`: a data frame of `field` and `status`.
 #' @export
+#' @example man-roxygen/ex-import.R
+#' @example man-roxygen/ex-mapping.R
+#' @examples
+#' fz_apply_cleaning(p)
+#' fz_cleaning_status(p)
+#' fz_field_cleaning(p)
+#' fz_close_project(p)
 fz_apply_cleaning <- function(p) {
   check_project(p)
   mapping <- fz_mapping(p)
@@ -535,6 +542,13 @@ fz_field_cleaning <- function(p) {
 #'   raw value Cleaning turned blank). `fz_cleaned_records()`: a data frame of
 #'   `record_id`, each Field and each part (`<field>__<part>`).
 #' @export
+#' @example man-roxygen/ex-import.R
+#' @example man-roxygen/ex-mapping.R
+#' @examples
+#' fz_preview_cleaning(p, "dob", side = "a")$rows
+#' fz_apply_cleaning(p)
+#' fz_cleaned_records(p, side = "b", n = 3)
+#' fz_close_project(p)
 fz_preview_cleaning <- function(p, field, side = "a", changed_only = FALSE, n = PREVIEW_RECORDS) {
   check_project(p)
   mapping <- fz_mapping(p)

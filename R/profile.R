@@ -48,6 +48,10 @@ SYNONYMS <- list(
 #'   distinct values in Record order) and `top_values` (a list of data frames
 #'   of the most common `value`s and their `count`).
 #' @export
+#' @example man-roxygen/ex-import.R
+#' @examples
+#' fz_profile(p, "clinic")[, c("name", "blank_count", "value_kind")]
+#' fz_close_project(p)
 fz_profile <- function(p, dataset) {
   check_project(p)
   id <- dataset_id(p, dataset)
@@ -124,6 +128,10 @@ saved_profiles <- function(p, id) {
 #' @inheritParams fz_choose_datasets
 #' @return A list of `fuzzle_field`s, each with the type's default Cleaning.
 #' @export
+#' @example man-roxygen/ex-import.R
+#' @examples
+#' fz_suggest_fields(p, "clinic", "registry")
+#' fz_close_project(p)
 fz_suggest_fields <- function(p, a, b = NULL) {
   check_project(p)
   a <- dataset_id(p, a)

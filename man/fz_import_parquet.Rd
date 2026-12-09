@@ -30,3 +30,13 @@ list with the suggested \code{name} and the first 100 \code{rows}.
 Copies a Parquet file into the Project as a new Dataset. Columns keep their
 Parquet types, and Records are numbered from 1 in file order.
 }
+\examples{
+p <- fz_create_project(tempfile(fileext = ".fuzzle"))
+parquet <- tempfile(fileext = ".parquet")
+DBI::dbExecute(p$con, sprintf(
+  "COPY (SELECT 1 AS id, 'Ada' AS name) TO '\%s' (FORMAT parquet)", parquet))
+fz_preview_parquet(p, parquet)$rows
+fz_import_parquet(p, parquet, name = "people")
+fz_records(p, "people")
+fz_close_project(p)
+}

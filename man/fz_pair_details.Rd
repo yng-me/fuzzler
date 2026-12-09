@@ -27,3 +27,28 @@ and the pair's \code{score}, \code{match_weight}, \code{band}, \code{rules}, \co
 One of the last run's pairs: both Records as imported, and how each
 compared Field scored under the run's settings.
 }
+\examples{
+p <- fz_create_project(tempfile(fileext = ".fuzzle"))
+fz_import_csv(p, system.file("extdata", "clinic.csv", package = "fuzzler"), name = "clinic")
+fz_import_csv(p, system.file("extdata", "registry.csv", package = "fuzzler"), name = "registry")
+fz_choose_datasets(p, "clinic", "registry")
+fz_save_mapping(p, list(
+  fz_field("clinic_id", "id", a = "patient_id", b = "clinic_id"),
+  fz_field("name", "person_name", a = c("first_name", "last_name"), b = "full_name"),
+  fz_field("dob", "date", a = "date_of_birth", b = "birth_date"),
+  fz_field("postcode", "postcode", a = "postcode", b = "post_code")
+))
+fz_apply_cleaning(p)
+fz_save_fuzzy_settings(p,
+  blocking_rules = list(
+    fz_blocking_rule("family name sound", fz_key("name", "family", "soundex")),
+    fz_blocking_rule("birth year", fz_key("dob", transform = "year"))
+  ),
+  hard_rules = list(fz_hard_rule("dob", "year", amount = 1))
+)
+fz_run_matching(p)
+pair <- fz_matched_pairs(p, n = 1)
+details <- fz_pair_details(p, pair$a[1], pair$b[1])
+details$fields[, c("field", "a", "b", "level")]
+fz_close_project(p)
+}

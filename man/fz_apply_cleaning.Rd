@@ -27,3 +27,19 @@ Cleaning stays as it was. \code{fz_cleaning_status()} says whether the stored
 values match the current Mapping, and \code{fz_field_cleaning()} says so per
 Field.
 }
+\examples{
+p <- fz_create_project(tempfile(fileext = ".fuzzle"))
+fz_import_csv(p, system.file("extdata", "clinic.csv", package = "fuzzler"), name = "clinic")
+fz_import_csv(p, system.file("extdata", "registry.csv", package = "fuzzler"), name = "registry")
+fz_choose_datasets(p, "clinic", "registry")
+fz_save_mapping(p, list(
+  fz_field("clinic_id", "id", a = "patient_id", b = "clinic_id"),
+  fz_field("name", "person_name", a = c("first_name", "last_name"), b = "full_name"),
+  fz_field("dob", "date", a = "date_of_birth", b = "birth_date"),
+  fz_field("postcode", "postcode", a = "postcode", b = "post_code")
+))
+fz_apply_cleaning(p)
+fz_cleaning_status(p)
+fz_field_cleaning(p)
+fz_close_project(p)
+}

@@ -24,3 +24,10 @@ Summarises each column of a Dataset's values to guide matching setup, and
 saves the result, which \code{\link[=fz_suggest_fields]{fz_suggest_fields()}} reads. Blank values (missing
 or only whitespace) are counted but left out of every other figure.
 }
+\examples{
+p <- fz_create_project(tempfile(fileext = ".fuzzle"))
+fz_import_csv(p, system.file("extdata", "clinic.csv", package = "fuzzler"), name = "clinic")
+fz_import_csv(p, system.file("extdata", "registry.csv", package = "fuzzler"), name = "registry")
+fz_profile(p, "clinic")[, c("name", "blank_count", "value_kind")]
+fz_close_project(p)
+}

@@ -23,6 +23,21 @@
 #'   Wave. `fz_household_events()`: `household_id`, `dataset`, `kind` and
 #'   `other`, in order.
 #' @export
+#' @example man-roxygen/ex-import.R
+#' @example man-roxygen/ex-mapping.R
+#' @example man-roxygen/ex-fuzzy.R
+#' @examples
+#' fz_convert_to_panel(p, "2024-01-01", "2025-01-01")
+#' waves <- fz_mapping(p)$datasets$waves
+#' waves[[1]]$householdColumn <- "postcode"
+#' waves[[2]]$householdColumn <- "post_code"
+#' fz_choose_waves(p, waves)
+#' fz_wave_households(p)
+#' fz_apply_cleaning(p)
+#' fz_run_matching(p)
+#' head(fz_household_ids(p))
+#' head(fz_household_events(p))
+#' fz_close_project(p)
 fz_wave_households <- function(p) {
   check_project(p)
   datasets <- fz_mapping(p)$datasets

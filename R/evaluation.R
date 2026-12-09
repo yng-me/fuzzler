@@ -33,6 +33,20 @@ EVALUATION_SAMPLES <- 50
 #'   `invalid_rows` (rows whose flag is unclear, or pairing a Record with
 #'   itself).
 #' @export
+#' @example man-roxygen/ex-import.R
+#' @example man-roxygen/ex-mapping.R
+#' @example man-roxygen/ex-fuzzy.R
+#' @examples
+#' fz_run_matching(p)
+#' fz_set_source_id(p, "clinic", "patient_id")
+#' fz_set_source_id(p, "registry", "registry_ref")
+#' labels <- tempfile(fileext = ".csv")
+#' writeLines(c("a,b,match", "P-0009,R-107,yes", "P-0011,R-109,yes", "P-0010,R-100,no"), labels)
+#' fz_import_labels(p, labels)
+#' e <- fz_evaluate(p)
+#' e[c("true_positives", "false_positives", "precision", "recall")]
+#' e$false_positive_pairs
+#' fz_close_project(p)
 fz_import_labels <- function(p, path) {
   check_project(p)
   mapping <- fz_mapping(p)
@@ -140,6 +154,20 @@ record_keys <- function(p, id) {
 #'   the figures per pair of Waves, nearest first, then those judged by
 #'   Panel ID (with no Datasets).
 #' @export
+#' @example man-roxygen/ex-import.R
+#' @example man-roxygen/ex-mapping.R
+#' @example man-roxygen/ex-fuzzy.R
+#' @examples
+#' fz_run_matching(p)
+#' fz_set_source_id(p, "clinic", "patient_id")
+#' fz_set_source_id(p, "registry", "registry_ref")
+#' labels <- tempfile(fileext = ".csv")
+#' writeLines(c("a,b,match", "P-0009,R-107,yes", "P-0011,R-109,yes", "P-0010,R-100,no"), labels)
+#' fz_import_labels(p, labels)
+#' # a stricter upper threshold sends the 90-point false positive to review
+#' e <- fz_evaluate(p, upper = 95, lower = 60)
+#' e[c("true_positives", "false_positives", "precision", "recall")]
+#' fz_close_project(p)
 fz_evaluate <- function(p, upper = NULL, lower = NULL) {
   check_project(p)
   fuzzy <- fuzzy_run(p)

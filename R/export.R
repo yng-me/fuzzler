@@ -46,6 +46,17 @@ EXPORT_DEFAULT <- c("long", "wide", "pairs", "decisions")
 #' @return `fz_results()`: a data frame. `fz_export()`: the paths written,
 #'   invisibly.
 #' @export
+#' @example man-roxygen/ex-import.R
+#' @example man-roxygen/ex-mapping.R
+#' @example man-roxygen/ex-fuzzy.R
+#' @examples
+#' fz_run_matching(p)
+#' head(fz_results(p, "long"))
+#' folder <- tempfile()
+#' dir.create(folder)
+#' fz_export(p, folder, tables = c("summary", "pairs"))
+#' list.files(folder)
+#' fz_close_project(p)
 fz_results <- function(p, table) {
   check_project(p)
   table <- match.arg(table, EXPORT_TABLES)

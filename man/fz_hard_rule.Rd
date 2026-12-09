@@ -24,3 +24,7 @@ say, when its condition holds: the Field's values are both filled and
 differ, or are numbers (or years) more than \code{amount} apart. A Verdict
 overrides it.
 }
+\examples{
+# birth years more than a year apart can never match
+fz_hard_rule("dob", "year", amount = 1)
+}

@@ -20,6 +20,14 @@ VETOED_BIN <- -1L
 #' @return `fz_band_counts()`: a list of `matched`, `review` and `nonMatch`.
 #'   `fz_apply_thresholds()`: `p`, invisibly.
 #' @export
+#' @example man-roxygen/ex-import.R
+#' @example man-roxygen/ex-mapping.R
+#' @example man-roxygen/ex-fuzzy.R
+#' @examples
+#' fz_run_matching(p)
+#' fz_band_counts(p, upper = 90, lower = 60)
+#' fz_apply_thresholds(p, upper = 90, lower = 60)
+#' fz_close_project(p)
 fz_band_counts <- function(p, upper, lower) {
   check_project(p)
   fuzzy <- fuzzy_run(p)

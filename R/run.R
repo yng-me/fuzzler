@@ -47,6 +47,14 @@ RUN_TEMP_TABLES <- c("exact_stage", "group_stage", "candidate_stage", "pairs", "
 #'   `"not_run"`, `"up_to_date"` or `"out_of_date"`. `fz_matching_summary()`:
 #'   a list as the app stores it, or `NULL` before any run.
 #' @export
+#' @example man-roxygen/ex-import.R
+#' @example man-roxygen/ex-mapping.R
+#' @example man-roxygen/ex-fuzzy.R
+#' @examples
+#' fz_run_matching(p)
+#' fz_matching_status(p)
+#' fz_matching_summary(p)$groups
+#' fz_close_project(p)
 fz_run_matching <- function(p) {
   check_project(p)
   started <- proc.time()[["elapsed"]]
@@ -162,6 +170,13 @@ fz_matching_summary <- function(p) {
 #' @return A data frame of `a` and `b` (Record IDs in Dataset A and B; the
 #'   lower and higher when deduplicating) and `rules`, a list column.
 #' @export
+#' @example man-roxygen/ex-import.R
+#' @example man-roxygen/ex-mapping.R
+#' @example man-roxygen/ex-fuzzy.R
+#' @examples
+#' fz_run_matching(p)
+#' fz_matched_pairs(p, n = 5)
+#' fz_close_project(p)
 fz_matched_pairs <- function(p, n = Inf) {
   check_project(p)
   limit <- if (is.finite(n)) sprintf(" LIMIT %d", as.integer(n)) else ""

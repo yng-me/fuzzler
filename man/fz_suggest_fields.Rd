@@ -27,3 +27,10 @@ Field. Linking, columns pair up by meaning, then by nearly identical names,
 and a column with no partner gets none. For a Panel, suggest from its
 first Wave.
 }
+\examples{
+p <- fz_create_project(tempfile(fileext = ".fuzzle"))
+fz_import_csv(p, system.file("extdata", "clinic.csv", package = "fuzzler"), name = "clinic")
+fz_import_csv(p, system.file("extdata", "registry.csv", package = "fuzzler"), name = "registry")
+fz_suggest_fields(p, "clinic", "registry")
+fz_close_project(p)
+}

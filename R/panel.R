@@ -18,6 +18,16 @@
 #'   `dataset`, `record_id`, `old` (for a clash, the ID brought in), `new`
 #'   and `reason` (`"split"`, `"joined"` or `"broughtInClash"`).
 #' @export
+#' @example man-roxygen/ex-import.R
+#' @example man-roxygen/ex-mapping.R
+#' @example man-roxygen/ex-fuzzy.R
+#' @examples
+#' fz_convert_to_panel(p, "2024-01-01", "2025-01-01")
+#' fz_apply_cleaning(p)
+#' fz_run_matching(p)
+#' head(fz_panel_ids(p))
+#' fz_panel_id_changes(p)
+#' fz_close_project(p)
 fz_panel_ids <- function(p) {
   check_project(p)
   inputs <- query_value(p$con, "SELECT inputs FROM matching_run")

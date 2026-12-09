@@ -109,6 +109,11 @@ fz_close_project <- function(p) {
 #' @return `fz_project_about()`: a list with `title` and `description`.
 #'   `fz_save_project_about()`: `p`, invisibly.
 #' @export
+#' @examples
+#' p <- fz_create_project(tempfile(fileext = ".fuzzle"))
+#' fz_save_project_about(p, "Clinic linkage", "Clinic patients against the registry")
+#' fz_project_about(p)
+#' fz_close_project(p)
 fz_project_about <- function(p) {
   check_project(p)
   about <- DBI::dbGetQuery(p$con, "SELECT title, description FROM about")

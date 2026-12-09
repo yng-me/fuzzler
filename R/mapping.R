@@ -68,6 +68,11 @@ print.fuzzle_field <- function(x, ...) {
 #'   Dataset IDs) and `fields`, or `NULL` before any is saved. The others: `p`,
 #'   invisibly.
 #' @export
+#' @example man-roxygen/ex-import.R
+#' @example man-roxygen/ex-mapping.R
+#' @examples
+#' fz_mapping(p)$datasets
+#' fz_close_project(p)
 fz_choose_datasets <- function(p, a, b = NULL) {
   check_project(p)
   datasets <- if (is.null(b)) {
@@ -136,6 +141,16 @@ fz_mapping <- function(p) {
 #' @param date_a,date_b The reference dates of Datasets A and B.
 #' @return `fz_wave()`: a list. The others: `p`, invisibly.
 #' @export
+#' @example man-roxygen/ex-import.R
+#' @example man-roxygen/ex-mapping.R
+#' @examples
+#' fz_wave("clinic", "2024-01-01", panel_id_column = "patient_id")
+#'
+#' fz_convert_to_panel(p, "2024-01-01", "2025-01-01")
+#' waves <- fz_mapping(p)$datasets$waves
+#' waves[[1]]$panelIdColumn <- "patient_id"
+#' fz_choose_waves(p, waves)
+#' fz_close_project(p)
 fz_wave <- function(dataset, date, sources = list(), panel_id_column = NULL, household_column = NULL) {
   wave <- list(dataset = dataset, referenceDate = format(as.Date(date), "%Y-%m-%d"),
     sources = lapply(sources, function(s) as.list(as.character(s))), panelIdColumn = panel_id_column)

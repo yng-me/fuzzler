@@ -63,6 +63,15 @@ fz_preview_csv <- function(p, path, delimiter = NULL, header = NULL, encoding = 
 #' @return `fz_import_parquet()`: `p`, invisibly. `fz_preview_parquet()`: a
 #'   list with the suggested `name` and the first 100 `rows`.
 #' @export
+#' @examples
+#' p <- fz_create_project(tempfile(fileext = ".fuzzle"))
+#' parquet <- tempfile(fileext = ".parquet")
+#' DBI::dbExecute(p$con, sprintf(
+#'   "COPY (SELECT 1 AS id, 'Ada' AS name) TO '%s' (FORMAT parquet)", parquet))
+#' fz_preview_parquet(p, parquet)$rows
+#' fz_import_parquet(p, parquet, name = "people")
+#' fz_records(p, "people")
+#' fz_close_project(p)
 fz_import_parquet <- function(p, path, name = NULL, columns = NULL, key = NULL) {
   check_project(p)
   reader <- parquet_reader(p, path, key)
@@ -103,6 +112,11 @@ fz_preview_parquet <- function(p, path, key = NULL) {
 #'   `kind` of source and list columns `columns` and `source_id_columns`.
 #'   `fz_records()` has `record_id` and then the Dataset's columns.
 #' @export
+#' @example man-roxygen/ex-import.R
+#' @examples
+#' fz_datasets(p)[, c("id", "name", "row_count")]
+#' fz_records(p, "clinic", search = "amira")
+#' fz_close_project(p)
 fz_datasets <- function(p) {
   check_project(p)
   d <- DBI::dbGetQuery(p$con, "SELECT d.id, d.name, o.origin, d.row_count, d.source_path,
